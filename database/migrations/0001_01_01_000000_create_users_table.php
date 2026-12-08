@@ -23,7 +23,7 @@ return new class extends Migration
                 'student',
                 'teacher',
                 'admin'
-            ]);
+            ])->default('student');
 
             $table->boolean('is_active')->default(true);
 

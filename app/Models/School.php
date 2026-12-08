@@ -42,4 +42,14 @@ class School extends Model
     {
         return $this->hasMany(TeacherProfile::class);
     }
+
+    public function userSchoolRoles(): HasMany
+    {
+        return $this->hasMany(UserSchoolRole::class);
+    }
+
+    public function templates(): HasMany
+    {
+        return $this->hasMany(Template::class);
+    }
 }
