@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class TemplateSection extends Model
 {
@@ -34,18 +35,40 @@ class TemplateSection extends Model
         ];
     }
 
-    public function templateVersion(): BelongsTo
+     public function templateVersion(): BelongsTo
     {
         return $this->belongsTo(TemplateVersion::class);
     }
 
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(TemplateSection::class, 'parent_id');
+        return $this->belongsTo(
+            TemplateSection::class,
+            'parent_id'
+        );
     }
 
     public function children(): HasMany
     {
-        return $this->hasMany(TemplateSection::class, 'parent_id');
+        return $this->hasMany(
+            TemplateSection::class,
+            'parent_id'
+        )->orderBy('sequence_number');
+    }
+
+    public function fields(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            TemplateField::class,
+            'template_field_sections'
+        )
+        ->using(TemplateFieldSection::class)
+        ->withPivot([
+            'id',
+            'sequence_number',
+            'settings',
+        ])
+        ->withTimestamps()
+        ->orderByPivot('sequence_number');
     }
 }
