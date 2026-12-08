@@ -7,6 +7,28 @@ use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\ReportGeneratorController;
 use App\Http\Controllers\Student\ReportEditorController;
 
+use App\Http\Controllers\AuthController;
+
+// Halaman login
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
+
+// Pendaftaran siswa dan guru
+Route::get('/register', [AuthController::class, 'showRegister'])
+    ->name('register');
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.process');
+
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+
 // Halaman utama
 Route::get('/', function () {
     return view('dashboard');
