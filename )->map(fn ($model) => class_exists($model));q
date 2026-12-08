@@ -1,0 +1,12 @@
+[90m= [39m[
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mUser[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mSchool[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mStudentProfile[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mTeacherProfile[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mTeacherAssignment[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mUserActivity[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mUserSchoolRole[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mTemplate[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mTemplateVersion[39m[32m"[39m,
+    [32m"[39m[32mApp[39m\\[32mModels[39m\\[32mTemplateSection[39m[32m"[39m,
+  ]
