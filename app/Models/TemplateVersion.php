@@ -47,4 +47,14 @@ class TemplateVersion extends Model
     {
         return $this->hasMany(TemplateSection::class);
     }
+
+    public function fields(): HasMany
+    {
+        return $this->hasMany(TemplateField::class);
+    }
+
+    public function assets(): HasMany
+    {
+        return $this->hasMany(TemplateAsset::class);
+    }
 }
