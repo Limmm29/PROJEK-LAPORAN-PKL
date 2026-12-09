@@ -6,6 +6,8 @@ use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\ReportGeneratorController;
 use App\Http\Controllers\Student\ReportEditorController;
+use App\Http\Controllers\Student\ReportAttachmentController;
+use App\Http\Controllers\Student\ReportDownloadController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -119,6 +121,15 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
     Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])
         ->name('generate');
 
+    Route::get('/{reportId}/attachments', [ReportAttachmentController::class, 'index'])
+    ->name('attachments.index');
+
+    Route::post('/{reportId}/attachments', [ReportAttachmentController::class, 'store'])
+        ->name('attachments.store');
+
+    Route::delete('/{reportId}/attachments/{attachmentId}', [ReportAttachmentController::class, 'destroy'])
+        ->name('attachments.destroy');
+
     // Editor dan penyimpanan laporan
     Route::get('/{id}/editor', [ReportEditorController::class, 'edit'])
         ->name('editor');
@@ -135,4 +146,8 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
 
     Route::delete('/{id}', [ReportController::class, 'destroy'])
         ->name('destroy');
+
+    // Download laporan PDF
+    Route::get('/{id}/download', [ReportDownloadController::class, 'download'])
+        ->name('download');
 });

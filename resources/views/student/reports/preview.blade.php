@@ -101,9 +101,13 @@
            class="btn btn-outline-secondary">
             ← Kembali ke Editor
         </a>
+        
+        <a href="{{ route('student.reports.download', $report->id) }}"
+        class="btn btn-success">
+            Download PDF
+        </a>
 
-        <button onclick="window.print()"
-                class="btn btn-primary">
+        <button onclick="window.print()" class="btn btn-primary">
             Cetak / Simpan PDF
         </button>
 
