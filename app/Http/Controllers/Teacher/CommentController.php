@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
-use App\Models\TeacherProfile;
 use App\Models\ReportReview;
 use App\Models\ReviewComment;
 use Illuminate\Http\Request;
@@ -11,30 +10,24 @@ use Illuminate\Support\Facades\Auth;
 
 class CommentController extends Controller
 {
-    
     public function index()
     {
-        $teacher = TeacherProfile::where('user_id', Auth::id())
-            ->firstOrFail();
-
         $comments = ReviewComment::with([
             'review.submission.report',
             'reportSection',
             'commenter',
         ])
-            ->whereHas('review', function ($query) use ($teacher) {
-                $query->where('reviewed_by', $teacher->id);
+            ->whereHas('review', function ($query) {
+                $query->where('reviewer_id', Auth::id());
             })
             ->latest()
             ->paginate(10);
 
         return view('teacher.comments.index', compact(
-            'teacher',
             'comments'
         ));
     }
 
-    
     public function store(Request $request)
     {
         $request->validate([
@@ -44,11 +37,8 @@ class CommentController extends Controller
             'comment_type' => 'required|in:general,revision',
         ]);
 
-        $teacher = TeacherProfile::where('user_id', Auth::id())
-            ->firstOrFail();
-
         $review = ReportReview::where('id', $request->review_id)
-            ->where('reviewed_by', $teacher->id)
+            ->where('reviewer_id', Auth::id())
             ->firstOrFail();
 
         ReviewComment::create([
