@@ -1,58 +1,51 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+namespace App\Models;
 
-return new class extends Migration
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ReportSubmission extends Model
 {
-    public function up(): void
+    protected $fillable = [
+        'report_id',
+        'submitted_by',
+        'recipient_teacher_id',
+        'submission_number',
+        'student_note',
+        'status',
+        'submitted_at',
+    ];
+
+    protected function casts(): array
     {
-        Schema::create('report_submissions', function (Blueprint $table) {
-            $table->id();
-
-            $table->foreignId('report_id')
-                ->constrained('reports')
-                ->restrictOnDelete();
-
-            $table->foreignId('submitted_by')
-                ->constrained('users')
-                ->restrictOnDelete();
-
-            $table->foreignId('recipient_teacher_id')
-                ->constrained('teacher_profiles')
-                ->restrictOnDelete();
-
-            $table->unsignedInteger('submission_number');
-
-            $table->text('student_note')->nullable();
-
-            $table->enum('status', [
-                'submitted',
-                'under_review',
-                'revision_requested',
-                'approved',
-                'rejected'
-            ])->default('submitted');
-
-            $table->timestamp('submitted_at');
-
-            $table->timestamps();
-
-            $table->unique([
-                'report_id',
-                'submission_number'
-            ]);
-
-            $table->index([
-                'recipient_teacher_id',
-                'status'
-            ]);
-        });
+        return [
+            'submission_number' => 'integer',
+            'submitted_at' => 'datetime',
+        ];
     }
 
-    public function down(): void
+    public function report(): BelongsTo
     {
-        Schema::dropIfExists('report_submissions');
+        return $this->belongsTo(Report::class);
     }
-};
+
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(
+            TeacherProfile::class,
+            'recipient_teacher_id'
+        );
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ReportReview::class, 'submission_id');
+    }
+}
