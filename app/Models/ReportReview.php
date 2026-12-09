@@ -10,9 +10,10 @@ class ReportReview extends Model
 {
     protected $fillable = [
         'submission_id',
-        'reviewed_by',
-        'review_status',
-        'general_feedback',
+        'reviewer_id',
+        'review_number',
+        'decision',
+        'general_comment',
         'reviewed_at',
     ];
 
@@ -20,6 +21,7 @@ class ReportReview extends Model
     {
         return [
             'reviewed_at' => 'datetime',
+            'review_number' => 'integer',
         ];
     }
 
@@ -30,7 +32,7 @@ class ReportReview extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(TeacherProfile::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewer_id');
     }
 
     public function comments(): HasMany

@@ -111,6 +111,11 @@
             Cetak / Simpan PDF
         </button>
 
+        <a href="{{ route('student.reports.exports', $report->id) }}"
+            class="btn btn-info">
+                Riwayat Ekspor
+        </a>
+
     </div>
 </div>
 

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ReportSubmission extends Model
 {
@@ -47,8 +47,8 @@ class ReportSubmission extends Model
         return $this->belongsTo(TeacherProfile::class, 'teacher_id');
     }
 
-    public function review(): HasOne
+    public function reviews(): HasMany
     {
-        return $this->hasOne(ReportReview::class, 'submission_id');
+        return $this->hasMany(ReportReview::class, 'submission_id');
     }
 }

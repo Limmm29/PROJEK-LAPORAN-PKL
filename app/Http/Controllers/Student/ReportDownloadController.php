@@ -7,6 +7,7 @@ use App\Models\Report;
 use App\Models\ReportVersion;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ReportDownloadController extends Controller
 {
@@ -27,32 +28,33 @@ class ReportDownloadController extends Controller
         ->findOrFail($id);
     }
 
+    
     public function download($id)
     {
         $report = $this->getStudentReport($id);
 
-        // Ambil versi laporan terbaru.
-        $reportVersion = $report->versions()
-            ->latest('version_number')
-            ->first();
+        // Tentukan nomor versi berikutnya.
+        $latestVersion = $report->versions()
+            ->max('version_number') ?? 0;
 
-        // Buat snapshot jika laporan belum memiliki versi.
-        if (!$reportVersion) {
-            $reportVersion = ReportVersion::create([
-                'report_id' => $report->id,
-                'version_number' => 1,
-                'version_name' => 'Versi pertama',
-                'version_type' => 'export',
-                'snapshot_data' => [
-                    'report_title' => $report->report_title,
-                    'report_code' => $report->report_code,
-                    'status' => $report->status,
-                    'sections' => $report->sections->toArray(),
-                ],
-                'change_notes' => 'Snapshot otomatis saat ekspor PDF.',
-                'created_by' => auth()->id(),
-            ]);
-        }
+        $versionNumber = $latestVersion + 1;
+
+        // Buat snapshot terbaru setiap kali ekspor.
+        $reportVersion = ReportVersion::create([
+            'report_id' => $report->id,
+            'version_number' => $versionNumber,
+            'version_name' => 'Ekspor ke-' . $versionNumber,
+            'version_type' => 'export',
+            'snapshot_data' => [
+                'report_title' => $report->report_title,
+                'report_code' => $report->report_code,
+                'status' => $report->status,
+                'school_snapshot' => $report->school_snapshot,
+                'sections' => $report->sections->toArray(),
+            ],
+            'change_notes' => 'Snapshot otomatis saat ekspor PDF.',
+            'created_by' => auth()->id(),
+        ]);
 
         $fileName = 'Laporan-PKL-' . $report->report_code . '.pdf';
 
@@ -63,12 +65,13 @@ class ReportDownloadController extends Controller
 
         $pdfContent = $pdf->output();
 
-        // Simpan PDF ke storage.
-        $filePath = 'report-exports/' . $fileName;
+        // Simpan PDF dengan nama internal unik.
+        $filePath = 'report-exports/' . $report->id . '/'
+            . Str::uuid() . '.pdf';
 
-        Storage::disk('public')->put($filePath, $pdfContent);
+        Storage::disk('local')->put($filePath, $pdfContent);
 
-        // Catat riwayat ekspor.
+        // Simpan riwayat ekspor.
         $report->exports()->create([
             'report_version_id' => $reportVersion->id,
             'exported_by' => auth()->id(),
@@ -79,9 +82,54 @@ class ReportDownloadController extends Controller
             'export_status' => 'completed',
         ]);
 
-        return response()->download(
-            Storage::disk('public')->path($filePath),
+        return Storage::disk('local')->download(
+            $filePath,
             $fileName
+        );
+    }
+
+
+    public function history($id)
+    {
+        $report = $this->getStudentReport($id);
+
+        $exports = $report->exports()
+            ->with('exporter')
+            ->latest()
+            ->get();
+
+        return view('student.reports.exports', compact(
+            'report',
+            'exports'
+        ));
+    }
+
+    public function downloadExport($id, $exportId)
+    {
+        $report = $this->getStudentReport($id);
+
+        $export = $report->exports()
+            ->whereKey($exportId)
+            ->where('export_status', 'completed')
+            ->firstOrFail();
+
+        if (Storage::disk('local')->exists($export->file_path)) {
+            return Storage::disk('local')->download(
+                $export->file_path,
+                $export->file_name
+            );
+        }
+
+        // Mendukung file ekspor lama yang tersimpan di public.
+        abort_unless(
+            Storage::disk('public')->exists($export->file_path),
+            404,
+            'File PDF tidak ditemukan.'
+        );
+
+        return Storage::disk('public')->download(
+            $export->file_path,
+            $export->file_name
         );
     }
 }

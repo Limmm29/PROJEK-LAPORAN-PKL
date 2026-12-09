@@ -34,6 +34,10 @@
             text-align: center;
         }
 
+        .identity p {
+            text-align: center;
+        }
+
         .chapter {
             margin-bottom: 30px;
         }
@@ -43,10 +47,7 @@
             margin-bottom: 15px;
         }
 
-        .chapter-content {
-            text-align: justify;
-        }
-
+        .chapter-content,
         p {
             text-align: justify;
         }
@@ -63,7 +64,20 @@
 
         img {
             max-width: 100%;
-            height: auto;
+            max-height: 500px;
+        }
+
+        .attachments {
+            page-break-before: always;
+        }
+
+        .attachment {
+            margin-bottom: 20px;
+        }
+
+        .attachment img {
+            max-width: 100%;
+            max-height: 400px;
         }
     </style>
 </head>
@@ -74,12 +88,21 @@
         <h1>{{ $report->report_title }}</h1>
 
         <div class="identity">
+            <p><strong>{{ $report->student->full_name ?? '-' }}</strong></p>
+            <p>NISN: {{ $report->student->nisn ?? '-' }}</p>
+            <p>Kelas: {{ $report->student->class_name ?? '-' }}</p>
+            <p>Jurusan: {{ $report->student->major ?? '-' }}</p>
+
+            <br>
+
             <p>
-                {{ $report->student->full_name ?? '-' }}
+                <strong>
+                    {{ $report->school_snapshot['school_name'] ?? $report->school->school_name ?? '-' }}
+                </strong>
             </p>
 
             <p>
-                {{ $report->school_snapshot['school_name'] ?? $report->school->school_name ?? '-' }}
+                {{ $report->school_snapshot['address'] ?? $report->school->address ?? '-' }}
             </p>
         </div>
     </div>
@@ -94,6 +117,36 @@
         @endforelse
     </div>
 
+    @php
+        $attachments = $report->attachments->where('is_active', true);
+    @endphp
+
+    @if($attachments->isNotEmpty())
+        <div class="attachments">
+            <h3>Lampiran</h3>
+
+            @foreach($attachments as $attachment)
+                <div class="attachment">
+                    <p><strong>{{ $attachment->file_name }}</strong></p>
+
+                    @if(in_array(strtolower($attachment->file_type), ['jpg', 'jpeg', 'png']))
+                        @php
+                            $imagePath = storage_path('app/public/' . $attachment->file_path);
+                        @endphp
+
+                        @if(file_exists($imagePath))
+                            <img src="{{ $imagePath }}">
+                        @endif
+                    @else
+                        <p>
+                            File PDF:
+                            {{ $attachment->file_name }}
+                        </p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    @endif
+
 </body>
 </html>
-
