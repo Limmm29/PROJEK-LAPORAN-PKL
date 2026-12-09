@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Preview Laporan PKL</title>
+
+    <title>Preview - {{ $report->report_title }}</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -24,14 +25,13 @@
         }
 
         .chapter {
-            margin-bottom: 50px;
-            padding-bottom: 30px;
-            border-bottom: 1px solid #eee;
+            margin-bottom: 35px;
             overflow-wrap: anywhere;
         }
 
-        .chapter:last-child {
-            border-bottom: none;
+        .chapter-content {
+            line-height: 1.8;
+            text-align: justify;
         }
 
         .chapter-content img {
@@ -59,6 +59,11 @@
         }
 
         @media print {
+            @page {
+                size: A4;
+                margin: 20mm;
+            }
+
             body {
                 background: white;
             }
@@ -71,10 +76,16 @@
                 box-shadow: none;
                 margin: 0;
                 max-width: none;
-                padding: 20mm;
+                padding: 0;
+                min-height: auto;
             }
 
             .chapter {
+                break-inside: auto;
+            }
+
+            .chapter-content img,
+            .chapter-content table {
                 break-inside: avoid;
             }
         }
@@ -85,7 +96,8 @@
 
 <div class="container py-3 no-print">
     <div class="d-flex flex-wrap justify-content-between gap-2">
-        <a href="{{ route('student.reports.editor') }}"
+
+        <a href="{{ route('student.reports.editor', $report->id) }}"
            class="btn btn-outline-secondary">
             ← Kembali ke Editor
         </a>
@@ -94,83 +106,41 @@
                 class="btn btn-primary">
             Cetak / Simpan PDF
         </button>
+
     </div>
 </div>
 
 <div class="paper">
 
+    <!-- Judul laporan -->
     <div class="text-center mb-5">
-        <h2 class="fw-bold" id="previewTitle">
-            LAPORAN PRAKTIK KERJA LAPANGAN
+        <h2 class="fw-bold">
+            {{ $report->report_title }}
         </h2>
-        <p class="text-muted">Pratinjau Dokumen Laporan PKL</p>
-    </div>
 
-    <div id="previewContent">
-        <p class="text-center text-muted">
-            Belum ada draft yang tersimpan.
-            Silakan kembali ke editor dan simpan laporan terlebih dahulu.
+        <p class="text-muted">
+            Pratinjau Dokumen Laporan PKL
         </p>
     </div>
 
+    <hr class="mb-5">
+
+    <!-- Isi laporan dari database -->
+    @forelse($sections as $section)
+
+        @include('student.reports.partials.preview-section', [
+            'section' => $section
+        ])
+
+    @empty
+
+        <p class="text-center text-muted">
+            Belum ada struktur laporan yang tersimpan.
+        </p>
+
+    @endforelse
+
 </div>
-
-<script>
-    const storageKey = 'laporan_pkl_editor_demo';
-
-    const chapters = [
-        { id: 'editor_cover', title: 'Cover' },
-        { id: 'editor_bab1', title: 'BAB I – Pendahuluan' },
-        { id: 'editor_bab2', title: 'BAB II – Gambaran Umum' },
-        { id: 'editor_bab3', title: 'BAB III – Pelaksanaan PKL' },
-        { id: 'editor_bab4', title: 'BAB IV – Hasil dan Pembahasan' },
-        { id: 'editor_bab5', title: 'BAB V – Penutup' },
-        { id: 'editor_pustaka', title: 'Daftar Pustaka' },
-        { id: 'editor_lampiran', title: 'Lampiran' }
-    ];
-
-    let draft = null;
-
-    try {
-        draft = JSON.parse(localStorage.getItem(storageKey) || 'null');
-    } catch (error) {
-        draft = null;
-    }
-
-    if (draft) {
-        document.getElementById('previewTitle').textContent =
-            draft.title || 'Laporan Praktik Kerja Lapangan';
-
-        const container = document.getElementById('previewContent');
-        container.innerHTML = '';
-
-        chapters.forEach(chapter => {
-            const content = draft.sections?.[chapter.id];
-
-            if (content && content.trim()) {
-                const section = document.createElement('section');
-                section.className = 'chapter';
-
-                const heading = document.createElement('h4');
-                heading.className = 'fw-bold mb-4';
-                heading.textContent = chapter.title;
-
-                const body = document.createElement('div');
-                body.className = 'chapter-content';
-                body.innerHTML = content;
-
-                section.appendChild(heading);
-                section.appendChild(body);
-
-                container.appendChild(section);
-            }
-        });
-
-        if (!container.children.length) {
-            container.textContent = 'Belum ada isi laporan.';
-        }
-    }
-</script>
 
 </body>
 </html>

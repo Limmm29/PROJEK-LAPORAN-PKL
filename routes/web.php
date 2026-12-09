@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\ReportGeneratorController;
+use App\Http\Controllers\Student\ReportEditorController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -105,22 +106,33 @@ Route::get('/admin', function () {
     ]);
 });
 
+
 // Modul laporan siswa
 Route::prefix('student/reports')->name('student.reports.')->group(function () {
+
     Route::get('/', [ReportController::class, 'index'])->name('index');
+
     Route::get('/create', [ReportController::class, 'create'])->name('create');
+
     Route::post('/', [ReportController::class, 'store'])->name('store');
-    Route::get('/{id}', [ReportController::class, 'show'])->name('show');
-    Route::delete('/{id}', [ReportController::class, 'destroy'])->name('destroy');
-    Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])->name('generate');
+
+    Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])
+        ->name('generate');
+
+    // Editor dan penyimpanan laporan
+    Route::get('/{id}/editor', [ReportEditorController::class, 'edit'])
+        ->name('editor');
+
+    Route::put('/{id}/editor', [ReportEditorController::class, 'update'])
+        ->name('editor.update');
+
+    // Preview laporan
+    Route::get('/{id}/preview', [ReportEditorController::class, 'preview'])
+        ->name('preview');
+
+    Route::get('/{id}', [ReportController::class, 'show'])
+        ->name('show');
+
+    Route::delete('/{id}', [ReportController::class, 'destroy'])
+        ->name('destroy');
 });
-
-
-// Editor dan preview sementara
-Route::get('/student/reports/editor', function () {
-    return view('student.reports.editor');
-})->name('student.reports.editor');
-
-Route::get('/student/reports/preview', function () {
-    return view('student.reports.preview');
-})->name('student.reports.preview');
