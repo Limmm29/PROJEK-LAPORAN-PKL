@@ -36,8 +36,10 @@ Route::get('/', function () {
 });
 
 // Dashboard siswa
-Route::get('/student/dashboard', [DashboardController::class, 'index'])
-    ->name('student.dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/student/dashboard', [DashboardController::class, 'index'])
+        ->name('student.dashboard');
+});
 
 // Halaman mockup umum
 Route::get('/template', function () {
