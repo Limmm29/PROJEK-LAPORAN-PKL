@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\AuthController;
 
 // Controller Siswa
@@ -56,18 +55,6 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::get('/', function () {
     return view('dashboard');
-});
-
-
-// ==========================================
-// DASHBOARD SISWA
-// ==========================================
-
-Route::middleware('auth')->group(function () {
-
-    Route::get('/student/dashboard', [DashboardController::class, 'index'])
-        ->name('student.dashboard');
-
 });
 
 
@@ -166,12 +153,24 @@ Route::get('/admin', function () {
 
 
 // ==========================================
+// DASHBOARD SISWA
+// ==========================================
+
+Route::middleware(['auth', 'role:student'])->group(function () {
+
+    Route::get('/student/dashboard', [DashboardController::class, 'index'])
+        ->name('student.dashboard');
+
+});
+
+
+// ==========================================
 // MODUL LAPORAN SISWA
 // ==========================================
 
 Route::prefix('student/reports')
     ->name('student.reports.')
-    ->middleware('auth')
+    ->middleware(['auth', 'role:student'])
     ->group(function () {
 
         Route::get('/', [ReportController::class, 'index'])
@@ -234,7 +233,7 @@ Route::prefix('student/reports')
 // MODUL ADMIN
 // ==========================================
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
@@ -259,46 +258,59 @@ Route::middleware('auth')->group(function () {
 // MODUL GURU (PUTRI)
 // ==========================================
 
-Route::middleware('auth')
+Route::middleware(['auth', 'role:teacher'])
     ->prefix('teacher')
     ->name('teacher.')
     ->group(function () {
 
-        // Dashboard guru
-        Route::get('/dashboard', [TeacherDashboardController::class, 'index'])
-            ->name('dashboard');
+        Route::get('/dashboard', [
+            TeacherDashboardController::class,
+            'index'
+        ])->name('dashboard');
 
-        // Siswa bimbingan
-        Route::get('/students', [TeacherStudentController::class, 'index'])
-            ->name('students.index');
+        Route::get('/students', [
+            TeacherStudentController::class,
+            'index'
+        ])->name('students.index');
 
-        // Monitoring laporan
-        Route::get('/reports', [TeacherReportController::class, 'index'])
-            ->name('reports.index');
+        Route::get('/reports', [
+            TeacherReportController::class,
+            'index'
+        ])->name('reports.index');
 
-        // Komentar
-        Route::get('/comments', [TeacherCommentController::class, 'index'])
-            ->name('comments.index');
+        Route::get('/comments', [
+            TeacherCommentController::class,
+            'index'
+        ])->name('comments.index');
 
-        Route::post('/comments', [TeacherCommentController::class, 'store'])
-            ->name('comments.store');
+        Route::post('/comments', [
+            TeacherCommentController::class,
+            'store'
+        ])->name('comments.store');
 
-        // Revisi
-        Route::get('/revisions', [TeacherRevisionController::class, 'index'])
-            ->name('revisions.index');
+        Route::get('/revisions', [
+            TeacherRevisionController::class,
+            'index'
+        ])->name('revisions.index');
 
-        // Persetujuan
-        Route::get('/approvals', [TeacherApprovalController::class, 'index'])
-            ->name('approvals.index');
+        Route::get('/approvals', [
+            TeacherApprovalController::class,
+            'index'
+        ])->name('approvals.index');
 
-        // Notifikasi
-        Route::get('/notifications', [TeacherNotificationController::class, 'index'])
-            ->name('notifications.index');
+        Route::get('/notifications', [
+            TeacherNotificationController::class,
+            'index'
+        ])->name('notifications.index');
 
-        Route::patch('/notifications/{id}/read', [TeacherNotificationController::class, 'markAsRead'])
-            ->name('notifications.read');
+        Route::patch('/notifications/{id}/read', [
+            TeacherNotificationController::class,
+            'markAsRead'
+        ])->name('notifications.read');
 
-        Route::patch('/notifications/read-all', [TeacherNotificationController::class, 'markAllAsRead'])
-            ->name('notifications.read-all');
+        Route::patch('/notifications/read-all', [
+            TeacherNotificationController::class,
+            'markAllAsRead'
+        ])->name('notifications.read-all');
 
     });
