@@ -9,38 +9,30 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('report_versions', function (Blueprint $table) {
+        Schema::create('report_field_values', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('report_id')
                 ->constrained('reports')
                 ->cascadeOnDelete();
 
-            $table->unsignedInteger('version_number');
-
-            $table->string('version_name', 150)->nullable();
-
-            $table->string('version_type', 50);
-
-            $table->json('snapshot_data');
-
-            $table->text('change_notes')->nullable();
-
-            $table->foreignId('created_by')
-                ->constrained('users')
+            $table->foreignId('template_field_id')
+                ->constrained('template_fields')
                 ->restrictOnDelete();
 
-            $table->timestamp('created_at')->useCurrent();
+            $table->longText('field_value')->nullable();
+
+            $table->timestamps();
 
             $table->unique([
                 'report_id',
-                'version_number'
+                'template_field_id'
             ]);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('report_versions');
+        Schema::dropIfExists('report_field_values');
     }
 };
