@@ -4,288 +4,508 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RuangPKL - Dashboard Siswa</title>
-    
+    <title>RuangPKL - Sistem Informasi PKL</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: #f5f6fb;
-            color: #25243a;
-        }
-
-        .layout {
-            display: flex;
+            margin: 0;
+            background: #f4f7fb;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 250px;
-            background: #17172f;
-            color: white;
-            padding: 28px 18px;
-            position: fixed;
-            height: 100vh;
-        }
-
-        .brand {
-            font-size: 23px;
-            font-weight: 800;
-            margin: 0 10px 42px;
-        }
-
-        .brand span {
-            color: #a78bfa;
-        }
-
-        .menu-title {
-            color: #85849f;
-            font-size: 11px;
-            margin: 24px 12px 12px;
-            letter-spacing: 1px;
-        }
-
-        .menu a {
-            display: block;
-            text-decoration: none;
-            color: #c4c3d5;
-            padding: 13px 14px;
-            border-radius: 10px;
-            margin-bottom: 7px;
-            font-size: 13px;
-        }
-
-        .menu a.active,
-        .menu a:hover {
-            background: #343254;
-            color: white;
-        }
-
-        .main {
-            margin-left: 250px;
-            width: calc(100% - 250px);
-            padding: 30px 38px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 35px;
-            gap: 15px;
-        }
-
-        .topbar p {
-            color: #88879b;
-            font-size: 13px;
-            margin-top: 7px;
-        }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .avatar {
-            background: #e8e1ff;
-            color: #7651d5;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            font-weight: 800;
-        }
-
-        h1 {
-            font-size: 25px;
-        }
-
-        .welcome {
-            background: linear-gradient(120deg, #6250d9, #8872ed);
-            color: white;
-            padding: 30px;
-            border-radius: 18px;
-            margin-bottom: 25px;
-        }
-
-        .welcome h2 {
-            font-size: 21px;
-            margin-bottom: 10px;
-        }
-
-        .welcome p {
-            font-size: 13px;
-            opacity: .9;
-            line-height: 1.7;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            margin-bottom: 28px;
-        }
-
-        .stat-card, .panel {
-            background: white;
-            padding: 23px;
-            border-radius: 15px;
-            border: 1px solid #eeedf4;
-        }
-
-        .stat-card small {
-            color: #89889b;
-            font-size: 12px;
-        }
-
-        .stat-card h2 {
-            font-size: 27px;
-            margin-top: 12px;
-        }
-
-        .stat-icon {
-            font-size: 22px;
-            margin-bottom: 15px;
-        }
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 20px;
-        }
-
-        .panel h3 {
-            font-size: 16px;
-            margin-bottom: 20px;
-        }
-
-        .report {
-            padding: 16px 0;
-            border-top: 1px solid #f0eff5;
-        }
-
-        .report strong {
-            font-size: 13px;
-        }
-
-        .report p {
-            color: #9291a2;
-            font-size: 12px;
-            margin-top: 7px;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            margin-top: 10px;
-            background: #fff2d9;
-            color: #a66c00;
-        }
-
-        .status.done {
-            background: #dcfce7;
-            color: #168044;
-        }
-
-        .progress {
-            height: 9px;
-            background: #eeeaf8;
-            border-radius: 20px;
-            margin: 14px 0;
             overflow: hidden;
         }
 
-        .progress div {
-            height: 100%;
-            width: 65%;
-            background: #8068e8;
-            border-radius: 20px;
+        /* ================= NAVBAR ================= */
+
+        .navbar {
+            background: #142d4e;
+            padding: 17px 0;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 5px 20px rgba(20, 45, 78, .10);
+            animation: fadeIn .8s ease both;
         }
 
-        .teacher {
-            background: #f7f5ff;
-            border-radius: 12px;
-            padding: 16px;
-            line-height: 1.8;
-            font-size: 12px;
+        .navbar::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(
+                90deg,
+                #8db9e8,
+                #1e5b99,
+                #8db9e8
+            );
         }
 
-        .teacher strong {
-            display: block;
-            font-size: 14px;
-        }
-
-        .button {
-            display: inline-block;
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white !important;
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.8px;
             text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e5b99;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 14px;
+            font-size: 21px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+            transition: .3s;
+        }
+
+        .navbar-brand:hover .brand-icon {
+            transform: rotate(-8deg);
+            background: #2c70b1;
+        }
+
+        .brand-name {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .brand-name small {
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            color: #b8cce2;
+            margin-top: 4px;
+        }
+
+        .navbar-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-login {
+            color: white;
+            border: 1px solid rgba(255,255,255,.45);
+            border-radius: 10px;
+            padding: 11px 23px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        .btn-login:hover {
+            background: rgba(255,255,255,.12);
+            color: white;
+            border-color: white;
+        }
+
+        .btn-register {
+            background: #eaf2fb;
+            color: #142d4e;
+            border: 1px solid #eaf2fb;
+            border-radius: 10px;
+            padding: 11px 23px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .3s;
+        }
+
+        .btn-register:hover {
+            background: #ffffff;
+            color: #1e5b99;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,.15);
+        }
+
+        /* ================= HERO ================= */
+
+        .main-content {
+            min-height: calc(100vh - 78px);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-content::before {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            background: #e3edf9;
+            border-radius: 50%;
+            top: -230px;
+            left: -130px;
+            animation: circleMove 7s ease-in-out infinite;
+        }
+
+        .main-content::after {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: #e6edf7;
+            border-radius: 50%;
+            bottom: -220px;
+            right: -100px;
+            animation: circleMove 9s ease-in-out infinite reverse;
+        }
+
+        .content-area {
+            position: relative;
+            z-index: 2;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dce9f7;
+            color: #1e5b99;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            animation: slideUp .7s ease both;
+        }
+
+        .small-line {
+            width: 55px;
+            height: 5px;
+            background: #e7b86c;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            animation: slideUp .8s ease both;
+        }
+
+        .hero-title {
+            color: #142d4e;
+            font-size: 45px;
+            font-weight: 800;
+            letter-spacing: -1.8px;
+            line-height: 1.25;
+            animation: slideRight .9s ease both;
+        }
+
+        .hero-title span {
+            color: #1e5b99;
+        }
+
+        .hero-text {
+            color: #64748b;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.9;
+            max-width: 480px;
+            animation: slideUp 1s ease both;
+        }
+
+        .btn-start {
+            display: inline-block;
+            background: #1e5b99;
+            color: white;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 7px 17px rgba(30,91,153,.2);
+            transition: all .3s ease;
+            animation: slideUp 1.1s ease both;
+        }
+
+        .btn-start:hover {
+            background: #174675;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(20,45,78,.18);
+        }
+
+        .benefits {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            animation: fadeIn 1.4s ease both;
+        }
+
+        .benefits span {
+            color: #1e5b99;
+            margin-right: 4px;
+        }
+
+        /* ================= IMAGE ================= */
+
+        .hero-image-box {
+            position: relative;
+            max-width: 470px;
+            margin: auto;
+            padding: 15px;
+            animation: imageZoom 1.1s ease both;
+        }
+
+        .hero-image-box::before {
+            content: "";
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            background: #c9dbee;
+            border-radius: 25px;
+            top: 0;
+            right: 0;
+            transform: rotate(5deg);
+        }
+
+        .hero-image-box::after {
+            content: "";
+            position: absolute;
+            width: 65px;
+            height: 65px;
+            border: 10px solid #8baed2;
+            border-radius: 50%;
+            bottom: -5px;
+            left: -10px;
+        }
+
+        .image-frame {
+            position: relative;
+            z-index: 1;
             background: white;
-            color: #6854d7;
-            padding: 12px 17px;
-            border-radius: 9px;
+            padding: 10px;
+            border-radius: 22px;
+            box-shadow: 0 15px 35px rgba(20,45,78,.12);
+            transition: transform .4s ease;
+        }
+
+        .image-frame:hover {
+            transform: translateY(-5px);
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .image-placeholder {
+            height: 320px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #1e5b99;
+            background: #eaf1f9;
+            border-radius: 15px;
+            font-weight: 700;
+            padding: 20px;
+        }
+
+        /* ================= FLOATING CARD ================= */
+
+        .floating-card {
+            position: absolute;
+            z-index: 3;
+            background: white;
+            padding: 13px 17px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(20,45,78,.13);
+            color: #142d4e;
             font-size: 12px;
             font-weight: 700;
-            margin-top: 17px;
         }
 
-        @media(max-width: 850px) {
-            .sidebar {
-                width: 190px;
-            }
+        .card-top {
+            top: 45px;
+            left: -35px;
+            animation: floating 3s ease-in-out infinite;
+        }
 
-            .main {
-                margin-left: 190px;
-                width: calc(100% - 190px);
-                padding: 25px 20px;
-            }
+        .card-bottom {
+            bottom: 35px;
+            right: -25px;
+            animation: floating 3.5s ease-in-out infinite;
+            animation-delay: .5s;
+        }
 
-            .stats {
-                grid-template-columns: 1fr;
-            }
+        .card-icon {
+            display: inline-flex;
+            width: 32px;
+            height: 32px;
+            align-items: center;
+            justify-content: center;
+            background: #e4eef9;
+            border-radius: 9px;
+            margin-right: 7px;
+        }
 
-            .content-grid {
-                grid-template-columns: 1fr;
+        /* ================= DECORATION ================= */
+
+        .decoration-dots {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: 7%;
+            top: 10%;
+            opacity: .45;
+            background-image: radial-gradient(#1e5b99 2px, transparent 2px);
+            background-size: 15px 15px;
+            animation: fadeIn 1.5s ease both;
+        }
+
+        /* ================= ANIMATIONS ================= */
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
 
-        @media(max-width: 600px) {
-            .sidebar {
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes imageZoom {
+            from {
+                opacity: 0;
+                transform: scale(.94);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes circleMove {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            50% {
+                transform: translate(15px, 12px);
+            }
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 768px) {
+            body {
+                overflow: auto;
+            }
+
+            .main-content {
+                padding: 45px 0;
+            }
+
+            .hero-title {
+                font-size: 34px;
+                letter-spacing: -1px;
+            }
+
+            .hero-image {
+                height: 230px;
+            }
+
+            .image-placeholder {
+                height: 230px;
+            }
+
+            .card-top {
+                left: -5px;
+            }
+
+            .card-bottom {
+                right: -5px;
+            }
+
+            .decoration-dots {
                 display: none;
             }
+        }
 
-            .main {
-                margin-left: 0;
-                width: 100%;
-                padding: 22px 16px;
+        @media (max-width: 576px) {
+            .navbar {
+                padding: 13px 0;
             }
 
-            .topbar {
-                align-items: flex-start;
+            .navbar-brand {
+                font-size: 16px;
+                gap: 8px;
             }
 
-            .topbar h1 {
-                font-size: 19px;
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 17px;
             }
 
-            .profile span {
-                display: none;
+            .brand-name small {
+                font-size: 7px;
             }
 
-            .welcome {
-                padding: 23px;
+            .navbar-links {
+                gap: 7px;
+            }
+
+            .btn-login,
+            .btn-register {
+                padding: 9px 12px;
+                font-size: 11px;
+            }
+        }
+
+        /* Aksesibilitas: kurangi animasi jika diminta perangkat */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
             }
         }
     </style>
@@ -293,127 +513,111 @@
 
 <body>
 
-<div class="layout">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
 
-    <aside class="sidebar">
-        <div class="brand">Ruang<span>PKL.</span></div>
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">🎓</span>
 
-        <div class="menu-title">MENU UTAMA</div>
+                <span class="brand-name">
+                    <span>RUANG<span style="color:#8db9e8;">PKL</span></span>
+                    <small>SISTEM INFORMASI PKL</small>
+                </span>
+            </a>
 
-        <nav class="menu">
-            <a href="/" class="active">▦ &nbsp; Dashboard</a>
-            <a href="#laporan">▤ &nbsp; Laporan Saya</a>
-            <a href="#progres">◷ &nbsp; Progres Laporan</a>
-            <a href="#pembimbing">♙ &nbsp; Guru Pembimbing</a>
-        </nav>
+            <div class="navbar-links">
+                <a href="{{ url('/login') }}" class="btn btn-login">
+                    Masuk
+                </a>
 
-        <div class="menu-title">LAINNYA</div>
-
-        <nav class="menu">
-            <a href="/" class="active">▦ &nbsp; Dashboard</a>
-            <a href="/template">▤ &nbsp; Template Laporan</a>
-            <a href="/laporan">▤ &nbsp; Laporan Saya</a>
-            <a href="/editor">✍ &nbsp; Editor Laporan</a>
-            <a href="/preview">◷ &nbsp; Preview Laporan</a>
-            <a href="/pembimbing">♙ &nbsp; Guru Pembimbing</a>
-            <a href="/guru">♙ &nbsp; Dashboard Guru</a>
-            <a href="/admin">⚙ &nbsp; Dashboard Admin</a>
-        </nav>
-    </aside>
-
-    <main class="main">
-
-        <header class="topbar">
-            <div>
-                <h1>Dashboard</h1>
-                <p>Selamat datang di ruang penyusunan laporan PKL.</p>
+                <a href="{{ url('/register') }}" class="btn btn-register">
+                    Daftar Sekarang
+                </a>
             </div>
 
-            <div class="profile">
-                <div class="avatar">H</div>
-                <span>Halimah</span>
-            </div>
-        </header>
+        </div>
+    </nav>
 
-        <section class="welcome">
-            <h2>Halo, Halimah! 👋</h2>
-            <p>
-                Selamat datang kembali. Yuk, lanjutkan penyusunan
-                laporan PKL-mu dan selesaikan setiap bagiannya.
-            </p>
-            <a href="#laporan" class="button">Lihat Laporan Saya →</a>
-        </section>
+    <!-- HALAMAN UTAMA -->
+    <main class="main-content">
 
-        <section class="stats">
-            <div class="stat-card">
-                <div class="stat-icon">📄</div>
-                <small>Total Laporan</small>
-                <h2>1</h2>
-            </div>
+        <div class="decoration-dots"></div>
 
-            <div class="stat-card">
-                <div class="stat-icon">✍️</div>
-                <small>Sedang Dikerjakan</small>
-                <h2>1</h2>
-            </div>
+        <div class="container content-area">
+            <div class="row align-items-center g-5">
 
-            <div class="stat-card">
-                <div class="stat-icon">✅</div>
-                <small>Laporan Disetujui</small>
-                <h2>0</h2>
-            </div>
-        </section>
+                <!-- BAGIAN TEKS -->
+                <div class="col-md-6">
 
-        <section class="content-grid">
+                    <span class="tag">
+                        SISTEM INFORMASI PKL
+                    </span>
 
-            <div class="panel" id="laporan">
-                <h3>Laporan Terbaru</h3>
+                    <div class="small-line"></div>
 
-                <div class="report">
-                    <strong>Laporan Praktik Kerja Lapangan</strong>
-                    <p>PKL · Tahun Pelajaran 2026/2027</p>
-                    <span class="status">Sedang Dikerjakan</span>
+                    <h1 class="hero-title mb-3">
+                        Kelola Laporan PKL dengan
+                        <span>Lebih Mudah.</span>
+                    </h1>
+
+                    <p class="hero-text mb-4">
+                        RuangPKL membantu siswa mengelola dan menyusun
+                        laporan Praktik Kerja Lapangan secara mudah,
+                        rapi, dan terstruktur.
+                    </p>
+
+                    <a href="{{ url('/login') }}" class="btn-start">
+                        Mulai Sekarang →
+                    </a>
+
+                    <p class="benefits mt-4">
+                        <span>●</span> Praktis
+                        &nbsp;&nbsp;
+                        <span>●</span> Terstruktur
+                        &nbsp;&nbsp;
+                        <span>●</span> Terintegrasi
+                    </p>
+
                 </div>
 
-                <div class="report">
-                    <strong>Progres Penyusunan Laporan</strong>
-                    <p>65% bagian laporan telah diselesaikan.</p>
+                <!-- BAGIAN GAMBAR -->
+                <div class="col-md-6">
 
-                    <div class="progress" id="progres">
-                        <div></div>
+                    <div class="hero-image-box">
+
+                        <div class="floating-card card-top">
+                            <span class="card-icon">📄</span>
+                            Laporan PKL
+                        </div>
+
+                        <div class="image-frame">
+
+                            <img
+                                src="{{ asset('images/ruangpkl-hero.png') }}"
+                                alt="Ilustrasi kegiatan PKL"
+                                class="hero-image"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+
+                            <div class="image-placeholder">
+                                Tambahkan gambar siswa SMK di sini
+                            </div>
+
+                        </div>
+
+                        <div class="floating-card card-bottom">
+                            <span class="card-icon">✓</span>
+                            Lebih Terorganisir
+                        </div>
+
                     </div>
 
-                    <small>65% selesai</small>
-                </div>
-            </div>
-
-            <div class="panel" id="pembimbing">
-                <h3>Guru Pembimbing</h3>
-
-                <div class="teacher">
-                    <strong>👩‍🏫 Ibu Siti Rahmawati</strong>
-                    Guru Pembimbing PKL
-                    <br>
-                    Status: Aktif
                 </div>
 
-                <br>
-
-                <h3>Informasi</h3>
-                <p style="font-size:12px; color:#88879b; line-height:1.8;">
-                    Pastikan laporan PKL disusun sesuai template
-                    yang telah ditentukan sekolah.
-                </p>
             </div>
-
-        </section>
-
-        <footer style="text-align:center; color:#aaa; font-size:11px; margin-top:35px;">
-            © 2026 RuangPKL. Sistem Pengelolaan Laporan PKL.
-        </footer>
+        </div>
 
     </main>
-</div>
 
 </body>
 </html>
