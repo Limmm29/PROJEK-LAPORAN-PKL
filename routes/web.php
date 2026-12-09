@@ -2,6 +2,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Student\DashboardController;
+
+Route::get('/student/dashboard', [DashboardController::class, 'index'])
+    ->name('student.dashboard');
 
 Route::get('/', function () {
     return view('dashboard');
@@ -97,3 +101,72 @@ Route::get('/admin', function () {
         ]
     ]);
 });
+
+Route::get('/student/reports', function () {
+    $reports = [
+        [
+            'title' => 'Laporan PKL - PT Maju Jaya',
+            'date' => '09 Desember 2026',
+            'status' => 'Draft',
+        ],
+        [
+            'title' => 'Laporan PKL - Contoh Kedua',
+            'date' => '08 Desember 2026',
+            'status' => 'Diajukan',
+        ],
+    ];
+
+    return view('student.reports.index', compact('reports'));
+})->name('student.reports.index');
+
+Route::get('/student/reports/create', function () {
+
+    $templates = [
+        [
+            'id' => 1,
+            'name' => 'Template Laporan PKL SMK',
+            'description' => 'Format laporan PKL lengkap dari halaman awal hingga lampiran.',
+            'school' => 'Sekolah Sendiri',
+            'type' => 'private',
+            'structure' => 'BAB I - BAB V',
+        ],
+        [
+            'id' => 2,
+            'name' => 'Template Laporan PKL Umum',
+            'description' => 'Template standar yang dapat digunakan lintas sekolah.',
+            'school' => 'Template Publik',
+            'type' => 'public',
+            'structure' => 'BAB I - BAB V',
+        ],
+        [
+            'id' => 3,
+            'name' => 'Template Laporan PKL Industri',
+            'description' => 'Format laporan untuk kegiatan praktik di dunia industri.',
+            'school' => 'Template Publik',
+            'type' => 'public',
+            'structure' => 'BAB I - BAB V',
+        ],
+    ];
+
+    return view('student.reports.create', compact('templates'));
+
+})->name('student.reports.create');
+
+Route::get('/student/reports/generate/{template}', function ($template) {
+
+    $templateNames = [
+        1 => 'Template Laporan PKL SMK',
+        2 => 'Template Laporan PKL Umum',
+        3 => 'Template Laporan PKL Industri',
+    ];
+
+    if (!isset($templateNames[$template])) {
+        abort(404);
+    }
+
+    return view('student.reports.generator', [
+        'templateId' => $template,
+        'templateName' => $templateNames[$template],
+    ]);
+
+})->name('student.reports.generate');
