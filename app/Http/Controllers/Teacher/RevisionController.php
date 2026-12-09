@@ -15,7 +15,7 @@ class RevisionController extends Controller
         $teacher = TeacherProfile::where('user_id', Auth::id())
             ->firstOrFail();
 
-        // Mengambil komentar revisi dari pemeriksaan guru
+        
         $revisions = ReviewComment::with([
             'review.submission.report',
             'reportSection',
