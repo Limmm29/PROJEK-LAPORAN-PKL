@@ -61,15 +61,12 @@
         }
 
         .brand-icon {
-            width: 44px;
-            height: 44px;
-            background: var(--navy);
-            color: white;
-            border-radius: 13px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 22px;
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            background: transparent;
+            border-radius: 0;
+            display: block;
         }
 
         .brand-subtitle {
@@ -752,7 +749,7 @@
     <div class="container">
 
         <a class="navbar-brand" href="#beranda">
-            <span class="brand-icon">🎓</span>
+            <img src="{{ asset('images/logo.png') }}" alt="Logo RuangPKL" class="brand-icon">
             <span>
                 RUANG<span style="color:#1e5b99;">PKL</span>
                 <small class="brand-subtitle">PLATFORM LAPORAN DIGITAL</small>
