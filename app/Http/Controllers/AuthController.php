@@ -85,10 +85,10 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'role' => ['required', 'in:student,teacher'],
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'school_id' => ['required', 'exists:schools,id'],
-            'gender' => ['required', 'string', 'max:20'],
+            'gender' => ['required', 'string', 'in:male,female'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
 
             // Data siswa
@@ -117,7 +117,7 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'password' => Hash::make($data['password']),
+                'password' => $data['password'],
                 'role' => $data['role'],
 
                 // Akun guru menunggu aktivasi admin.
