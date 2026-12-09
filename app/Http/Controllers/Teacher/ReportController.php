@@ -11,16 +11,14 @@ class ReportController extends Controller
 {
     public function index()
     {
-        
         $teacher = TeacherProfile::where('user_id', Auth::id())
             ->firstOrFail();
 
-        
         $submissions = ReportSubmission::with([
             'report',
             'submitter',
         ])
-            ->where('teacher_id', $teacher->id)
+            ->where('recipient_teacher_id', $teacher->id)
             ->latest('submitted_at')
             ->paginate(10);
 
