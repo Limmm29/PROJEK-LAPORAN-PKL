@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReportVersion extends Model
 {
-    public $timestamps = false;
+    public const UPDATED_AT = null;
 
     protected $fillable = [
         'report_id',
@@ -23,6 +23,7 @@ class ReportVersion extends Model
     protected function casts(): array
     {
         return [
+            'version_number' => 'integer',
             'snapshot_data' => 'array',
             'created_at' => 'datetime',
         ];
