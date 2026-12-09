@@ -177,15 +177,26 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
         ->name('download');
 });
 
+
 // Dashboard Admin
 Route::middleware('auth')->group(function () {
+
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
 
     // Data Siswa Admin
     Route::get('/admin/students', [StudentController::class, 'index'])
         ->name('admin.students.index');
-    // Detail Siswa Admin
+
+    // Form Tambah Siswa
+    Route::get('/admin/students/create', [StudentController::class, 'create'])
+        ->name('admin.students.create');
+
+    // Proses Tambah Siswa
+    Route::post('/admin/students', [StudentController::class, 'store'])
+        ->name('admin.students.store');
+
+    // Detail Siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
-    ->name('admin.students.show');
+        ->name('admin.students.show');
 });

@@ -116,8 +116,12 @@
 
             <div class="mb-3">
                 <label class="form-label">Kelas</label>
-                <input type="text" name="class_name" class="form-control"
-                       value="{{ old('class_name') }}">
+                <select name="class_name" class="form-select" required>
+                    <option value="">Pilih Kelas</option>
+                    <option value="X">X</option>
+                    <option value="XI">XI</option>
+                    <option value="XII">XII</option>
+                </select>
             </div>
 
             <div class="mb-3">

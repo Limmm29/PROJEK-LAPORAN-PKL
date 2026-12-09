@@ -92,8 +92,24 @@
         <!-- Konten -->
         <div class="col-md-9 col-lg-10 main-content">
 
-            <h4 class="fw-bold mb-1">Data Siswa</h4>
-            <p class="text-muted mb-4">Daftar seluruh siswa yang terdaftar dalam sistem.</p>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="fw-bold mb-0">Data Siswa</h4>
+
+                <a href="{{ route('admin.students.create') }}" class="btn btn-primary">
+                    + Tambah Siswa
+                </a>
+            </div>
+
+            <p class="text-muted mb-4">
+                Daftar seluruh siswa yang terdaftar dalam sistem.
+            </p>
+
+            <!-- Pesan Sukses -->
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
 
             <div class="card content-card p-3 p-md-4">
 
@@ -118,7 +134,6 @@
                     </div>
                 </form>
 
-                
                 <!-- Tabel Siswa -->
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
@@ -148,7 +163,7 @@
                                     <td>{{ $student->school_name ?? '-' }}</td>
                                     <td>
                                         <a href="{{ route('admin.students.show', $student->id) }}"
-                                        class="btn btn-sm btn-primary">
+                                           class="btn btn-sm btn-primary">
                                             Detail
                                         </a>
                                     </td>
