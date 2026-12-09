@@ -226,10 +226,10 @@
                 Kembali
             </a>
 
-            <button type="button" class="btn btn-primary"
-                    onclick="alert('Tampilan formulir sudah siap. Penyimpanan dan integrasi editor akan kita kerjakan berikutnya.')">
-                Simpan dan Lanjut ke Editor →
-            </button>
+            <a href="{{ route('student.reports.editor') }}"
+                class="btn btn-primary">
+                Lanjut ke Editor →
+            </a>
 
         </div>
 
