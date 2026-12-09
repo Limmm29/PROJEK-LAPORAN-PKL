@@ -9,6 +9,7 @@ use App\Http\Controllers\Student\ReportEditorController;
 use App\Http\Controllers\Student\ReportAttachmentController;
 use App\Http\Controllers\Student\ReportDownloadController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -173,4 +174,10 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
     // Download laporan PDF
     Route::get('/{id}/download', [ReportDownloadController::class, 'download'])
         ->name('download');
+});
+
+// Dashboard Admin
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('admin.dashboard');
 });
