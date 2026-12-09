@@ -8,7 +8,6 @@ use App\Http\Controllers\Student\ReportGeneratorController;
 use App\Http\Controllers\Student\ReportEditorController;
 use App\Http\Controllers\Student\ReportAttachmentController;
 use App\Http\Controllers\Student\ReportDownloadController;
-
 use App\Http\Controllers\AuthController;
 
 // Halaman login
