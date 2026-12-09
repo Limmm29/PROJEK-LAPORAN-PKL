@@ -12,50 +12,46 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        
         $teacher = TeacherProfile::where(
             'user_id',
             Auth::id()
         )->firstOrFail();
 
-        
         $studentIds = TeacherAssignment::where(
             'teacher_id',
             $teacher->id
         )
-        ->whereNull('ended_at')
-        ->pluck('student_id');
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('end_date')
+                    ->orWhereDate('end_date', '>=', now()->toDateString());
+            })
+            ->pluck('student_id')
+            ->unique();
 
-        
         $submissions = ReportSubmission::with([
             'report',
             'submitter',
         ])
-        ->where('teacher_id', $teacher->id)
-        ->latest('submitted_at');
+            ->where('recipient_teacher_id', $teacher->id)
+            ->latest('submitted_at');
 
-        
         $totalStudents = $studentIds->count();
 
-        
         $totalSubmissions = (clone $submissions)->count();
 
-        
         $pendingReports = (clone $submissions)
-            ->where('status', 'pending')
+            ->whereIn('status', ['submitted', 'under_review'])
             ->count();
 
-        
         $revisionReports = (clone $submissions)
-            ->where('status', 'revision')
+            ->where('status', 'revision_requested')
             ->count();
 
-        
         $approvedReports = (clone $submissions)
             ->where('status', 'approved')
             ->count();
 
-        
         $recentSubmissions = (clone $submissions)
             ->take(5)
             ->get();
