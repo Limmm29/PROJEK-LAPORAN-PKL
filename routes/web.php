@@ -4,6 +4,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ReportController;
+use App\Http\Controllers\Student\ReportGeneratorController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -111,7 +112,9 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
     Route::post('/', [ReportController::class, 'store'])->name('store');
     Route::get('/{id}', [ReportController::class, 'show'])->name('show');
     Route::delete('/{id}', [ReportController::class, 'destroy'])->name('destroy');
+    Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])->name('generate');
 });
+
 
 // Editor dan preview sementara
 Route::get('/student/reports/editor', function () {

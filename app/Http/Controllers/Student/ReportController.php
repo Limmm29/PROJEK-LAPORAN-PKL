@@ -12,9 +12,6 @@ use Illuminate\Support\Str;
 
 class ReportController extends Controller
 {
-    /**
-     * Menampilkan seluruh laporan milik siswa yang login.
-     */
     public function index()
     {
         $student = auth()->user()->studentProfile;
@@ -28,9 +25,6 @@ class ReportController extends Controller
         return view('student.reports.index', compact('reports'));
     }
 
-    /**
-     * Menampilkan template yang tersedia untuk siswa.
-     */
     public function create()
     {
         $student = auth()->user()->studentProfile;
@@ -55,9 +49,6 @@ class ReportController extends Controller
         return view('student.reports.create', compact('templates'));
     }
 
-    /**
-     * Menyimpan laporan baru berdasarkan template.
-     */
     public function store(Request $request)
     {
         $student = auth()->user()->studentProfile;
@@ -67,6 +58,8 @@ class ReportController extends Controller
         $validated = $request->validate([
             'template_version_id' => ['required', 'exists:template_versions,id'],
             'report_title' => ['required', 'string', 'max:200'],
+            'field_values' => ['nullable', 'array'],
+            'field_values.*' => ['nullable', 'string', 'max:10000'],
         ]);
 
         $version = TemplateVersion::with('template')
@@ -85,11 +78,20 @@ class ReportController extends Controller
 
         abort_unless($school, 422, 'Data sekolah siswa belum tersedia.');
 
+        $allowedFieldIds = $version->fields()
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+
+        $fieldValues = collect($validated['field_values'] ?? [])
+            ->filter(fn ($value, $id) => in_array((string) $id, $allowedFieldIds, true));
+
         $report = DB::transaction(function () use (
             $student,
             $school,
             $version,
-            $validated
+            $validated,
+            $fieldValues
         ) {
             $report = Report::create([
                 'student_id' => $student->id,
@@ -111,22 +113,17 @@ class ReportController extends Controller
             ]);
 
             $sections = $version->sections()
+                ->with(['children.children', 'fields'])
+                ->whereNull('parent_id')
                 ->orderBy('sequence_number')
                 ->get();
 
-            foreach ($sections as $section) {
-                $report->sections()->create([
-                    'template_section_id' => $section->id,
-                    'parent_id' => null,
-                    'section_code' => $section->section_code,
-                    'section_title' => $section->section_title,
-                    'section_type' => $section->section_type,
-                    'content' => $section->default_content,
-                    'sequence_number' => $section->sequence_number,
-                    'is_required' => $section->is_required,
-                    'is_editable' => $section->is_editable,
-                    'is_custom' => false,
-                    'is_completed' => false,
+            $this->copySections($report, $sections);
+
+            foreach ($fieldValues as $fieldId => $value) {
+                $report->fieldValues()->create([
+                    'template_field_id' => $fieldId,
+                    'field_value' => $value,
                 ]);
             }
 
@@ -135,12 +132,34 @@ class ReportController extends Controller
 
         return redirect()
             ->route('student.reports.index')
-            ->with('success', 'Laporan berhasil dibuat.');
+            ->with('success', 'Laporan dan jawaban formulir berhasil disimpan.');
     }
 
-    /**
-     * Menampilkan detail laporan milik siswa.
-     */
+    private function copySections($report, $sections, $parentId = null)
+    {
+        foreach ($sections as $section) {
+            $reportSection = $report->sections()->create([
+                'template_section_id' => $section->id,
+                'parent_id' => $parentId,
+                'section_code' => $section->section_code,
+                'section_title' => $section->section_title,
+                'section_type' => $section->section_type,
+                'content' => $section->default_content,
+                'sequence_number' => $section->sequence_number,
+                'is_required' => $section->is_required,
+                'is_editable' => $section->is_editable,
+                'is_custom' => false,
+                'is_completed' => false,
+            ]);
+
+            $this->copySections(
+                $report,
+                $section->children,
+                $reportSection->id
+            );
+        }
+    }
+
     public function show($id)
     {
         $student = auth()->user()->studentProfile;
@@ -154,9 +173,6 @@ class ReportController extends Controller
         return view('student.reports.show', compact('report'));
     }
 
-    /**
-     * Menghapus laporan yang masih berstatus draft.
-     */
     public function destroy($id)
     {
         $student = auth()->user()->studentProfile;
@@ -174,4 +190,3 @@ class ReportController extends Controller
             ->with('success', 'Laporan draft berhasil dihapus.');
     }
 }
-
