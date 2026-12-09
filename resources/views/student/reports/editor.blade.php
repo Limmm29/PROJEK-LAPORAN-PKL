@@ -53,19 +53,25 @@
 <body>
 
 <div class="container-fluid px-3 px-md-4 py-4">
-
     <div class="d-flex gap-2 flex-wrap mb-4">
+
         <a href="{{ route('student.reports.index') }}"
-           class="btn btn-outline-secondary">
+        class="btn btn-outline-secondary">
             Kembali
         </a>
 
         <a href="{{ route('student.reports.preview', $report->id) }}"
-           class="btn btn-outline-primary">
+        class="btn btn-outline-primary">
             Preview Laporan
         </a>
 
-        <button type="button" class="btn btn-primary"
+        <a href="{{ route('student.reports.attachments.index', $report->id) }}"
+        class="btn btn-outline-success">
+            Kelola Lampiran
+        </a>
+
+        <button type="button"
+                class="btn btn-primary"
                 onclick="saveDraft()">
             Simpan Draft
         </button>
