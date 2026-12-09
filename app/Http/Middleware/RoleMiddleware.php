@@ -14,10 +14,12 @@ class RoleMiddleware
         Closure $next,
         string $role
     ): Response {
+
         $user = $request->user();
 
         
         if (!$user || !$user->is_active) {
+
             if ($user) {
                 Auth::logout();
 
