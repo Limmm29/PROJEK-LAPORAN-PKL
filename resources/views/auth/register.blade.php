@@ -45,15 +45,10 @@
         }
 
         .brand-icon {
-            width: 55px;
-            height: 55px;
-            background: var(--navy);
-            color: var(--gold);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 25px;
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+            display: block;
             margin: 0 auto 12px;
         }
 
@@ -271,7 +266,7 @@
 <div class="container">
 
     <div class="brand">
-        <div class="brand-icon">🎓</div>
+        <img src="{{ asset('images/logo.png') }}" alt="Logo RuangPKL" class="brand-icon">
         <h1>RUANGPKL</h1>
         <p>PLATFORM LAPORAN DIGITAL</p>
     </div>
