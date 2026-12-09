@@ -10,6 +10,7 @@ use App\Http\Controllers\Student\ReportAttachmentController;
 use App\Http\Controllers\Student\ReportDownloadController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\StudentController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -180,4 +181,11 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
+
+    // Data Siswa Admin
+    Route::get('/admin/students', [StudentController::class, 'index'])
+        ->name('admin.students.index');
+    // Detail Siswa Admin
+    Route::get('/admin/students/{id}', [StudentController::class, 'show'])
+    ->name('admin.students.show');
 });

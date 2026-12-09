@@ -14,7 +14,7 @@ class StudentController extends Controller
             ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
             ->select(
                 'student_profiles.*',
-                'schools.name as school_name'
+                'schools.school_name as school_name'
             )
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
@@ -28,5 +28,25 @@ class StudentController extends Controller
             ->withQueryString();
 
         return view('admin.students.index', compact('students'));
+    }
+
+    public function show($id)
+    {
+        $student = DB::table('student_profiles')
+            ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
+            ->leftJoin('users', 'student_profiles.user_id', '=', 'users.id')
+            ->select(
+                'student_profiles.*',
+                'schools.school_name',
+                'users.email'
+            )
+            ->where('student_profiles.id', $id)
+            ->first();
+
+        if (!$student) {
+            abort(404);
+        }
+
+        return view('admin.students.show', compact('student'));
     }
 }

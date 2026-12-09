@@ -105,7 +105,7 @@
             <h5 class="fw-bold mb-4">🎓 SISTEM PKL</h5>
 
             <a href="{{ route('admin.dashboard') }}" class="active">Dashboard</a>
-            <a href="#">Data Siswa</a>
+            <a href="{{ route('admin.students.index') }}">Data Siswa</a>
             <a href="#">Data Guru</a>
             <a href="#">Data Sekolah</a>
             <a href="#">Jurusan</a>
