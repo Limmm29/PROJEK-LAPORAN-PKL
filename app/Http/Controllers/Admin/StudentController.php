@@ -13,6 +13,8 @@ class StudentController extends Controller
     {
         $students = DB::table('student_profiles')
             ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
+            ->join('users', 'student_profiles.user_id', '=', 'users.id')
+            ->where('users.is_active', true)
             ->select(
                 'student_profiles.*',
                 'schools.school_name as school_name'
@@ -30,6 +32,25 @@ class StudentController extends Controller
 
         return view('admin.students.index', compact('students'));
     }
+
+    public function archive()
+    {
+        $students = DB::table('student_profiles')
+            ->join('users', 'student_profiles.user_id', '=', 'users.id')
+            ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
+            ->where('users.is_active', false)
+            ->where('users.role', 'student')
+            ->select(
+                'student_profiles.*',
+                'users.email',
+                'schools.school_name as school_name'
+            )
+            ->orderBy('student_profiles.full_name')
+            ->paginate(10);
+
+        return view('admin.students.archive', compact('students'));
+    }
+
 
     public function show($id)
     {
@@ -133,7 +154,7 @@ class StudentController extends Controller
             ->with('success', 'Data siswa berhasil ditambahkan.');
     }
 
-    
+
     public function update(Request $request, $id)
     {
         $student = DB::table('student_profiles')
@@ -186,5 +207,26 @@ class StudentController extends Controller
 
         return redirect()->route('admin.students.index')
             ->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $student = DB::table('student_profiles')
+            ->where('id', $id)
+            ->first();
+
+        if (!$student) {
+            abort(404);
+        }
+
+        DB::table('users')
+            ->where('id', $student->user_id)
+            ->update([
+                'is_active' => false,
+                'updated_at' => now(),
+            ]);
+
+        return redirect()->route('admin.students.index')
+            ->with('success', 'Akun siswa berhasil dinonaktifkan.');
     }
 }

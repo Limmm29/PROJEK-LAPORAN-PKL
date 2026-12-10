@@ -256,6 +256,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/students/{id}', [StudentController::class, 'update'])
         ->name('admin.students.update');
 
+    // Hapus (nonaktifkan) akun siswa
+    Route::delete('/admin/students/{id}', [StudentController::class, 'destroy'])
+        ->name('admin.students.destroy');
+
     // Detail siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');

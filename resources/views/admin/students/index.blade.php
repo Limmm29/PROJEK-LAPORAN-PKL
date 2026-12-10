@@ -172,6 +172,17 @@
                                             class="btn btn-sm btn-warning">
                                                 Edit
                                             </a>
+
+                                            <form action="{{ route('admin.students.destroy', $student->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Yakin ingin menonaktifkan akun siswa ini?')">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    Hapus
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
