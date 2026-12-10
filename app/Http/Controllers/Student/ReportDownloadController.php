@@ -84,4 +84,19 @@ class ReportDownloadController extends Controller
             $fileName
         );
     }
+
+    public function history($id)
+    {
+        $report = $this->getStudentReport($id);
+
+        $exports = $report->exports()
+            ->with('exporter')
+            ->latest()
+            ->get();
+
+        return view('student.reports.exports', compact(
+            'report',
+            'exports'
+        ));
+    }
 }

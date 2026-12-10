@@ -150,4 +150,14 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
     // Download laporan PDF
     Route::get('/{id}/download', [ReportDownloadController::class, 'download'])
         ->name('download');
+    
+    // Riwayat ekspor PDF
+    Route::get('/{id}/exports', [ReportDownloadController::class, 'history'])
+        ->name('exports');
+    
+    Route::get('/{id}/exports/{exportId}/download', [
+        ReportDownloadController::class,
+        'downloadExport'
+    ])->name('exports.download');
 });
+
