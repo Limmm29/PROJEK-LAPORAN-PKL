@@ -61,6 +61,29 @@ class StudentController extends Controller
         return view('admin.students.create', compact('schools'));
     }
 
+    public function edit($id)
+    {
+        $student = DB::table('student_profiles')
+            ->leftJoin('users', 'student_profiles.user_id', '=', 'users.id')
+            ->select(
+                'student_profiles.*',
+                'users.email'
+            )
+            ->where('student_profiles.id', $id)
+            ->first();
+
+        if (!$student) {
+            abort(404);
+        }
+
+        $schools = DB::table('schools')
+            ->where('is_active', true)
+            ->orderBy('school_name')
+            ->get();
+
+        return view('admin.students.edit', compact('student', 'schools'));
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -108,5 +131,60 @@ class StudentController extends Controller
 
         return redirect()->route('admin.students.index')
             ->with('success', 'Data siswa berhasil ditambahkan.');
+    }
+
+    
+    public function update(Request $request, $id)
+    {
+        $student = DB::table('student_profiles')
+            ->where('id', $id)
+            ->first();
+
+        if (!$student) {
+            abort(404);
+        }
+
+        $request->validate([
+            'full_name' => 'required|string|max:255',
+            'nis' => 'required|unique:student_profiles,nis,' . $id,
+            'nisn' => 'required|unique:student_profiles,nisn,' . $id,
+            'email' => 'required|email|unique:users,email,' . $student->user_id,
+            'gender' => 'required|in:male,female',
+            'class_name' => 'required',
+            'major' => 'required',
+            'school_id' => 'required|exists:schools,id',
+            'school_year' => 'required',
+        ]);
+
+        DB::transaction(function () use ($request, $student) {
+            DB::table('users')
+                ->where('id', $student->user_id)
+                ->update([
+                    'name' => $request->full_name,
+                    'email' => $request->email,
+                    'updated_at' => now(),
+                ]);
+
+            DB::table('student_profiles')
+                ->where('id', $student->id)
+                ->update([
+                    'full_name' => $request->full_name,
+                    'nis' => $request->nis,
+                    'nisn' => $request->nisn,
+                    'gender' => $request->gender,
+                    'class_name' => $request->class_name,
+                    'major' => $request->major,
+                    'school_id' => $request->school_id,
+                    'school_year' => $request->school_year,
+                    'birth_place' => $request->birth_place,
+                    'birth_date' => $request->birth_date,
+                    'phone' => $request->phone,
+                    'address' => $request->address,
+                    'updated_at' => now(),
+                ]);
+        });
+
+        return redirect()->route('admin.students.index')
+            ->with('success', 'Data siswa berhasil diperbarui.');
     }
 }

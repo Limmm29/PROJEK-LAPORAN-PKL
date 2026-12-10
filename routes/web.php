@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
+
 // Controller Siswa
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ReportController;
@@ -250,6 +251,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');
+
+    // Persetujuan akun guru
+    Route::get('/admin/teachers/pending', [TeacherApprovalController::class, 'index'])
+        ->name('admin.teachers.pending');
+
+    Route::patch('/admin/teachers/{id}/activate', [TeacherApprovalController::class, 'activate'])
+        ->name('admin.teachers.activate');
 
 });
 
