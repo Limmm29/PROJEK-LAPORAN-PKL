@@ -45,10 +45,15 @@
         }
 
         .brand-icon {
-            width: 85px;
-            height: 85px;
-            object-fit: contain;
-            display: block;
+            width: 55px;
+            height: 55px;
+            background: var(--navy);
+            color: var(--gold);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
             margin: 0 auto 12px;
         }
 
@@ -226,20 +231,6 @@
             margin-bottom: 20px;
         }
 
-        .role-info {
-            background: var(--light-blue);
-            border-radius: 10px;
-            padding: 12px 14px;
-            color: var(--blue);
-            font-size: 11px;
-            line-height: 1.6;
-            margin-bottom: 18px;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
         @media (max-width: 600px) {
             body {
                 padding: 25px 14px;
@@ -266,7 +257,7 @@
 <div class="container">
 
     <div class="brand">
-        <img src="{{ asset('images/logo.png') }}" alt="Logo RuangPKL" class="brand-icon">
+        <div class="brand-icon">🎓</div>
         <h1>RUANGPKL</h1>
         <p>PLATFORM LAPORAN DIGITAL</p>
     </div>
@@ -292,27 +283,6 @@
         <form action="{{ route('register.process') }}" method="POST">
             @csrf
 
-            <div class="section-title">Jenis Akun</div>
-
-            <div class="form-group">
-                <label for="role">Daftar Sebagai <span class="required">*</span></label>
-                <select name="role" id="role" required>
-                    <option value="student" {{ old('role', 'student') == 'student' ? 'selected' : '' }}>
-                        Siswa
-                    </option>
-                    <option value="teacher" {{ old('role') == 'teacher' ? 'selected' : '' }}>
-                        Guru Pembimbing
-                    </option>
-                </select>
-                @error('role')
-                    <div class="error-message">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="role-info" id="roleInfo">
-                Silakan lengkapi data siswa untuk membuat akun RuangPKL.
-            </div>
-
             <div class="section-title">Informasi Akun</div>
 
             <div class="form-group">
@@ -320,6 +290,7 @@
                 <input type="text" id="name" name="name"
                     value="{{ old('name') }}"
                     placeholder="Masukkan nama lengkap" required>
+
                 @error('name')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -330,6 +301,7 @@
                 <input type="email" id="email" name="email"
                     value="{{ old('email') }}"
                     placeholder="contoh@email.com" required>
+
                 @error('email')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -339,13 +311,15 @@
                 <label for="school_id">Asal Sekolah <span class="required">*</span></label>
                 <select name="school_id" id="school_id" required>
                     <option value="">Pilih sekolah</option>
+
                     @foreach ($schools as $school)
                         <option value="{{ $school->id }}"
                             {{ old('school_id') == $school->id ? 'selected' : '' }}>
-                            {{ $school->school_name }}
+                            {{ $school->name }}
                         </option>
                     @endforeach
                 </select>
+
                 @error('school_id')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -364,100 +338,73 @@
                         Perempuan
                     </option>
                 </select>
+
                 @error('gender')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
             </div>
 
-            <div id="studentFields">
+            <div class="section-title">Informasi Siswa</div>
 
-                <div class="section-title">Informasi Siswa</div>
+            <div class="form-group">
+                <label for="nisn">NISN <span class="required">*</span></label>
+                <input type="text" id="nisn" name="nisn"
+                    value="{{ old('nisn') }}"
+                    placeholder="Masukkan NISN" required>
+
+                @error('nisn')
+                    <div class="error-message">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-row">
 
                 <div class="form-group">
-                    <label for="nis">NIS <span class="required">*</span></label>
-                    <input type="text" id="nis" name="nis"
-                        value="{{ old('nis') }}"
-                        placeholder="Masukkan NIS">
-                    @error('nis')
+                    <label for="class_name">Kelas <span class="required">*</span></label>
+                    <select name="class_name" id="class_name" required>
+                        <option value="">Pilih kelas</option>
+                        <option value="X" {{ old('class_name') == 'X' ? 'selected' : '' }}>X</option>
+                        <option value="XI" {{ old('class_name') == 'XI' ? 'selected' : '' }}>XI</option>
+                        <option value="XII" {{ old('class_name') == 'XII' ? 'selected' : '' }}>XII</option>
+                    </select>
+
+                    @error('class_name')
                         <div class="error-message">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="form-group">
-                    <label for="nisn">NISN <span class="required">*</span></label>
-                    <input type="text" id="nisn" name="nisn"
-                        value="{{ old('nisn') }}"
-                        placeholder="Masukkan NISN">
-                    @error('nisn')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
+                    <label for="major">Jurusan <span class="required">*</span></label>
+                    <select name="major" id="major" required>
+                        <option value="">Pilih jurusan</option>
 
-                <div class="form-row">
+                        <option value="Manajemen Perkantoran dan Layanan Bisnis"
+                            {{ old('major') == 'Manajemen Perkantoran dan Layanan Bisnis' ? 'selected' : '' }}>
+                            Manajemen Perkantoran dan Layanan Bisnis
+                        </option>
 
-                    <div class="form-group">
-                        <label for="class_name">Kelas <span class="required">*</span></label>
-                        <select name="class_name" id="class_name">
-                            <option value="">Pilih kelas</option>
-                            <option value="X" {{ old('class_name') == 'X' ? 'selected' : '' }}>X</option>
-                            <option value="XI" {{ old('class_name') == 'XI' ? 'selected' : '' }}>XI</option>
-                            <option value="XII" {{ old('class_name') == 'XII' ? 'selected' : '' }}>XII</option>
-                        </select>
-                        @error('class_name')
-                            <div class="error-message">{{ $message }}</div>
-                        @enderror
-                    </div>
+                        <option value="Teknik Kendaraan Ringan"
+                            {{ old('major') == 'Teknik Kendaraan Ringan' ? 'selected' : '' }}>
+                            Teknik Kendaraan Ringan
+                        </option>
+                    </select>
 
-                    <div class="form-group">
-                        <label for="major">Jurusan <span class="required">*</span></label>
-                        <select name="major" id="major">
-                            <option value="">Pilih jurusan</option>
-                            <option value="Manajemen Perkantoran dan Layanan Bisnis"
-                                {{ old('major') == 'Manajemen Perkantoran dan Layanan Bisnis' ? 'selected' : '' }}>
-                                Manajemen Perkantoran dan Layanan Bisnis
-                            </option>
-                            <option value="Teknik Kendaraan Ringan"
-                                {{ old('major') == 'Teknik Kendaraan Ringan' ? 'selected' : '' }}>
-                                Teknik Kendaraan Ringan
-                            </option>
-                        </select>
-                        @error('major')
-                            <div class="error-message">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                </div>
-
-                <div class="form-group">
-                    <label for="school_year">Tahun Ajaran <span class="required">*</span></label>
-                    <input type="text" id="school_year" name="school_year"
-                        value="{{ old('school_year') }}"
-                        placeholder="Contoh: 2026/2027">
-                    @error('school_year')
+                    @error('major')
                         <div class="error-message">{{ $message }}</div>
                     @enderror
                 </div>
 
             </div>
 
-            <div id="teacherFields" hidden>
+            <div class="form-group">
+                <label for="school_year">Tahun Ajaran <span class="required">*</span></label>
+                <input type="text" id="school_year" name="school_year"
+                    value="{{ old('school_year') }}"
+                    placeholder="Contoh: 2026/2027" required>
 
-                <div class="section-title">Informasi Guru</div>
-
-                <div class="form-group">
-                    <label for="nip">NIP (Opsional)</label>
-                    <input type="text" id="nip" name="nip"
-                        value="{{ old('nip') }}"
-                        placeholder="Masukkan NIP jika tersedia">
-                    @error('nip')
-                        <div class="error-message">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="role-info">
-                    Akun guru akan menunggu aktivasi administrator sebelum dapat digunakan untuk login.
-                </div>
-
+                @error('school_year')
+                    <div class="error-message">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="section-title">Keamanan Akun</div>
@@ -473,6 +420,7 @@
                     <button type="button" class="toggle-password"
                         onclick="togglePassword('password', this)"
                         aria-label="Lihat kata sandi">
+
                         <svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -500,6 +448,7 @@
                     <button type="button" class="toggle-password"
                         onclick="togglePassword('password_confirmation', this)"
                         aria-label="Lihat kata sandi">
+
                         <svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -525,39 +474,6 @@
 </div>
 
 <script>
-    const roleSelect = document.getElementById('role');
-    const studentFields = document.getElementById('studentFields');
-    const teacherFields = document.getElementById('teacherFields');
-    const roleInfo = document.getElementById('roleInfo');
-
-    const studentInputs = studentFields.querySelectorAll('input, select');
-    const teacherInputs = teacherFields.querySelectorAll('input, select');
-
-    function updateRoleFields() {
-        const isStudent = roleSelect.value === 'student';
-
-        studentFields.hidden = !isStudent;
-        teacherFields.hidden = isStudent;
-
-        studentInputs.forEach(input => {
-            input.required = isStudent;
-            input.disabled = !isStudent;
-        });
-
-        teacherInputs.forEach(input => {
-            input.required = false;
-            input.disabled = isStudent;
-        });
-
-        roleInfo.textContent = isStudent
-            ? 'Silakan lengkapi data siswa untuk membuat akun RuangPKL.'
-            : 'Silakan lengkapi data guru. Akun guru akan menunggu aktivasi administrator.';
-    }
-
-    roleSelect.addEventListener('change', updateRoleFields);
-
-    updateRoleFields();
-
     function togglePassword(id, button) {
         const input = document.getElementById(id);
 
