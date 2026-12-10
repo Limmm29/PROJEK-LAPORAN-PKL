@@ -77,10 +77,9 @@
 
                             @if($export->export_status === 'completed')
                                 <div class="mt-2">
-                                    <a href="{{ asset('storage/' . $export->file_path) }}"
-                                       class="btn btn-sm btn-primary"
-                                       target="_blank">
-                                        Unduh PDF
+                                    <a href="{{ route('student.reports.exports.download', [$report->id, $export->id]) }}"
+                                        class="btn btn-sm btn-primary">
+                                            Unduh PDF
                                     </a>
                                 </div>
                             @endif
