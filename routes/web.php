@@ -1,25 +1,43 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\AuthController;
+
+// Controller Siswa
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\ReportGeneratorController;
 use App\Http\Controllers\Student\ReportEditorController;
 use App\Http\Controllers\Student\ReportAttachmentController;
 use App\Http\Controllers\Student\ReportDownloadController;
-use App\Http\Controllers\AuthController;
+
+// Controller Admin
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\StudentController;
 
-// Halaman login
+// Controller Guru (Putri)
+use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
+use App\Http\Controllers\Teacher\ReportController as TeacherReportController;
+use App\Http\Controllers\Teacher\CommentController as TeacherCommentController;
+use App\Http\Controllers\Teacher\RevisionController as TeacherRevisionController;
+use App\Http\Controllers\Teacher\ApprovalController as TeacherApprovalController;
+use App\Http\Controllers\Teacher\NotificationController as TeacherNotificationController;
+
+
+// ==========================================
+// AUTHENTICATION
+// ==========================================
+
+// Login
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
 
-// Pendaftaran siswa dan guru
+// Register
 Route::get('/register', [AuthController::class, 'showRegister'])
     ->name('register');
 
@@ -32,18 +50,31 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 
-// Halaman utama
+// ==========================================
+// HALAMAN UTAMA
+// ==========================================
+
 Route::get('/', function () {
     return view('dashboard');
 });
 
-// Dashboard siswa
+
+// ==========================================
+// DASHBOARD SISWA
+// ==========================================
+
 Route::middleware('auth')->group(function () {
+
     Route::get('/student/dashboard', [DashboardController::class, 'index'])
         ->name('student.dashboard');
+
 });
 
-// Halaman mockup umum
+
+// ==========================================
+// HALAMAN MOCKUP UMUM
+// ==========================================
+
 Route::get('/template', function () {
     return view('fitur', [
         'judul' => 'Template Laporan',
@@ -134,77 +165,140 @@ Route::get('/admin', function () {
 });
 
 
-// Modul laporan siswa
-Route::prefix('student/reports')->name('student.reports.')->group(function () {
+// ==========================================
+// MODUL LAPORAN SISWA
+// ==========================================
 
-    Route::get('/', [ReportController::class, 'index'])->name('index');
+Route::prefix('student/reports')
+    ->name('student.reports.')
+    ->middleware('auth')
+    ->group(function () {
 
-    Route::get('/create', [ReportController::class, 'create'])->name('create');
+        Route::get('/', [ReportController::class, 'index'])
+            ->name('index');
 
-    Route::post('/', [ReportController::class, 'store'])->name('store');
+        Route::get('/create', [ReportController::class, 'create'])
+            ->name('create');
 
-    Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])
-        ->name('generate');
+        Route::post('/', [ReportController::class, 'store'])
+            ->name('store');
 
-    Route::get('/{reportId}/attachments', [ReportAttachmentController::class, 'index'])
-    ->name('attachments.index');
+        Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])
+            ->name('generate');
 
-    Route::post('/{reportId}/attachments', [ReportAttachmentController::class, 'store'])
-        ->name('attachments.store');
+        // Lampiran
+        Route::get('/{reportId}/attachments', [ReportAttachmentController::class, 'index'])
+            ->name('attachments.index');
 
-    Route::delete('/{reportId}/attachments/{attachmentId}', [ReportAttachmentController::class, 'destroy'])
-        ->name('attachments.destroy');
+        Route::post('/{reportId}/attachments', [ReportAttachmentController::class, 'store'])
+            ->name('attachments.store');
 
-    // Editor dan penyimpanan laporan
-    Route::get('/{id}/editor', [ReportEditorController::class, 'edit'])
-        ->name('editor');
+        Route::delete('/{reportId}/attachments/{attachmentId}', [ReportAttachmentController::class, 'destroy'])
+            ->name('attachments.destroy');
 
-    Route::put('/{id}/editor', [ReportEditorController::class, 'update'])
-        ->name('editor.update');
+        // Editor
+        Route::get('/{id}/editor', [ReportEditorController::class, 'edit'])
+            ->name('editor');
 
-    // Preview laporan
-    Route::get('/{id}/preview', [ReportEditorController::class, 'preview'])
-        ->name('preview');
+        Route::put('/{id}/editor', [ReportEditorController::class, 'update'])
+            ->name('editor.update');
 
-    Route::get('/{id}', [ReportController::class, 'show'])
-        ->name('show');
+        // Preview
+        Route::get('/{id}/preview', [ReportEditorController::class, 'preview'])
+            ->name('preview');
 
-    Route::delete('/{id}', [ReportController::class, 'destroy'])
-        ->name('destroy');
+        // Detail dan hapus laporan
+        Route::get('/{id}', [ReportController::class, 'show'])
+            ->name('show');
 
-    // Download laporan PDF
-    Route::get('/{id}/download', [ReportDownloadController::class, 'download'])
-        ->name('download');
-    
-    // Riwayat ekspor PDF
-    Route::get('/{id}/exports', [ReportDownloadController::class, 'history'])
-        ->name('exports');
-    
-    Route::get('/{id}/exports/{exportId}/download', [
-        ReportDownloadController::class,
-        'downloadExport'
-    ])->name('exports.download');
-});
+        Route::delete('/{id}', [ReportController::class, 'destroy'])
+            ->name('destroy');
 
-// Dashboard Admin
+        // Download PDF
+        Route::get('/{id}/download', [ReportDownloadController::class, 'download'])
+            ->name('download');
+
+        // Riwayat ekspor
+        Route::get('/{id}/exports', [ReportDownloadController::class, 'history'])
+            ->name('exports');
+
+        Route::get('/{id}/exports/{exportId}/download', [
+            ReportDownloadController::class,
+            'downloadExport'
+        ])->name('exports.download');
+
+    });
+
+
+// ==========================================
+// MODUL ADMIN
+// ==========================================
+
 Route::middleware('auth')->group(function () {
 
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
 
-    // Data Siswa Admin
+    // Data siswa
     Route::get('/admin/students', [StudentController::class, 'index'])
         ->name('admin.students.index');
 
-    // Form Tambah Siswa
     Route::get('/admin/students/create', [StudentController::class, 'create'])
         ->name('admin.students.create');
 
-    // Proses Tambah Siswa
     Route::post('/admin/students', [StudentController::class, 'store'])
         ->name('admin.students.store');
 
-    // Detail Siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');
+
 });
+
+
+// ==========================================
+// MODUL GURU (PUTRI)
+// ==========================================
+
+Route::middleware('auth')
+    ->prefix('teacher')
+    ->name('teacher.')
+    ->group(function () {
+
+        // Dashboard guru
+        Route::get('/dashboard', [TeacherDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        // Siswa bimbingan
+        Route::get('/students', [TeacherStudentController::class, 'index'])
+            ->name('students.index');
+
+        // Monitoring laporan
+        Route::get('/reports', [TeacherReportController::class, 'index'])
+            ->name('reports.index');
+
+        // Komentar
+        Route::get('/comments', [TeacherCommentController::class, 'index'])
+            ->name('comments.index');
+
+        Route::post('/comments', [TeacherCommentController::class, 'store'])
+            ->name('comments.store');
+
+        // Revisi
+        Route::get('/revisions', [TeacherRevisionController::class, 'index'])
+            ->name('revisions.index');
+
+        // Persetujuan
+        Route::get('/approvals', [TeacherApprovalController::class, 'index'])
+            ->name('approvals.index');
+
+        // Notifikasi
+        Route::get('/notifications', [TeacherNotificationController::class, 'index'])
+            ->name('notifications.index');
+
+        Route::patch('/notifications/{id}/read', [TeacherNotificationController::class, 'markAsRead'])
+            ->name('notifications.read');
+
+        Route::patch('/notifications/read-all', [TeacherNotificationController::class, 'markAllAsRead'])
+            ->name('notifications.read-all');
+
+    });
