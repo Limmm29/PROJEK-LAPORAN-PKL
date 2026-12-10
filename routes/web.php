@@ -249,15 +249,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/students', [StudentController::class, 'store'])
         ->name('admin.students.store');
 
+    // Edit data siswa
+    Route::get('/admin/students/{id}/edit', [StudentController::class, 'edit'])
+        ->name('admin.students.edit');
+
+    Route::put('/admin/students/{id}', [StudentController::class, 'update'])
+        ->name('admin.students.update');
+
+    // Detail siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');
-
-    // Persetujuan akun guru
-    Route::get('/admin/teachers/pending', [TeacherApprovalController::class, 'index'])
-        ->name('admin.teachers.pending');
-
-    Route::patch('/admin/teachers/{id}/activate', [TeacherApprovalController::class, 'activate'])
-        ->name('admin.teachers.activate');
 
 });
 

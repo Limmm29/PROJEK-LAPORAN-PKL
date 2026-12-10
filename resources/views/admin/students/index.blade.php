@@ -162,10 +162,17 @@
                                     <td>{{ $student->major }}</td>
                                     <td>{{ $student->school_name ?? '-' }}</td>
                                     <td>
-                                        <a href="{{ route('admin.students.show', $student->id) }}"
-                                           class="btn btn-sm btn-primary">
-                                            Detail
-                                        </a>
+                                        <div class="d-flex gap-1">
+                                            <a href="{{ route('admin.students.show', $student->id) }}"
+                                            class="btn btn-sm btn-primary">
+                                                Detail
+                                            </a>
+
+                                            <a href="{{ route('admin.students.edit', $student->id) }}"
+                                            class="btn btn-sm btn-warning">
+                                                Edit
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
