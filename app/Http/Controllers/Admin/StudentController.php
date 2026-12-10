@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+class StudentController extends Controller
+{
+    public function index(Request $request)
+    {
+        $students = DB::table('student_profiles')
+            ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
+            ->select(
+                'student_profiles.*',
+                'schools.school_name as school_name'
+            )
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('student_profiles.full_name', 'like', "%$search%")
+                        ->orWhere('student_profiles.nisn', 'like', "%$search%")
+                        ->orWhere('student_profiles.nis', 'like', "%$search%");
+                });
+            })
+            ->orderBy('student_profiles.full_name')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.students.index', compact('students'));
+    }
+
+    public function show($id)
+    {
+        $student = DB::table('student_profiles')
+            ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
+            ->leftJoin('users', 'student_profiles.user_id', '=', 'users.id')
+            ->select(
+                'student_profiles.*',
+                'schools.school_name',
+                'users.email'
+            )
+            ->where('student_profiles.id', $id)
+            ->first();
+
+        if (!$student) {
+            abort(404);
+        }
+
+        return view('admin.students.show', compact('student'));
+    }
+
+    public function create()
+    {
+        $schools = DB::table('schools')
+            ->where('is_active', true)
+            ->orderBy('school_name')
+            ->get();
+
+        return view('admin.students.create', compact('schools'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'full_name' => 'required|string|max:255',
+            'nis' => 'required|unique:student_profiles,nis',
+            'nisn' => 'required|unique:student_profiles,nisn',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:8',
+            'gender' => 'required|in:male,female',
+            'class_name' => 'required',
+            'major' => 'required',
+            'school_id' => 'required|exists:schools,id',
+            'school_year' => 'required',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            $userId = DB::table('users')->insertGetId([
+                'name' => $request->full_name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'role' => 'student',
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::table('student_profiles')->insert([
+                'user_id' => $userId,
+                'full_name' => $request->full_name,
+                'nis' => $request->nis,
+                'nisn' => $request->nisn,
+                'gender' => $request->gender,
+                'class_name' => $request->class_name,
+                'major' => $request->major,
+                'school_id' => $request->school_id,
+                'school_year' => $request->school_year,
+                'birth_place' => $request->birth_place,
+                'birth_date' => $request->birth_date,
+                'phone' => $request->phone,
+                'address' => $request->address,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        return redirect()->route('admin.students.index')
+            ->with('success', 'Data siswa berhasil ditambahkan.');
+    }
+}

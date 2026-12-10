@@ -8,6 +8,29 @@ use App\Http\Controllers\Student\ReportGeneratorController;
 use App\Http\Controllers\Student\ReportEditorController;
 use App\Http\Controllers\Student\ReportAttachmentController;
 use App\Http\Controllers\Student\ReportDownloadController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\StudentController;
+
+// Halaman login
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
+
+// Pendaftaran siswa dan guru
+Route::get('/register', [AuthController::class, 'showRegister'])
+    ->name('register');
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.process');
+
+// Logout
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
 
 // Halaman utama
 Route::get('/', function () {
@@ -15,8 +38,10 @@ Route::get('/', function () {
 });
 
 // Dashboard siswa
-Route::get('/student/dashboard', [DashboardController::class, 'index'])
-    ->name('student.dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/student/dashboard', [DashboardController::class, 'index'])
+        ->name('student.dashboard');
+});
 
 // Halaman mockup umum
 Route::get('/template', function () {
@@ -161,3 +186,25 @@ Route::prefix('student/reports')->name('student.reports.')->group(function () {
     ])->name('exports.download');
 });
 
+// Dashboard Admin
+Route::middleware('auth')->group(function () {
+
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('admin.dashboard');
+
+    // Data Siswa Admin
+    Route::get('/admin/students', [StudentController::class, 'index'])
+        ->name('admin.students.index');
+
+    // Form Tambah Siswa
+    Route::get('/admin/students/create', [StudentController::class, 'create'])
+        ->name('admin.students.create');
+
+    // Proses Tambah Siswa
+    Route::post('/admin/students', [StudentController::class, 'store'])
+        ->name('admin.students.store');
+
+    // Detail Siswa
+    Route::get('/admin/students/{id}', [StudentController::class, 'show'])
+        ->name('admin.students.show');
+});

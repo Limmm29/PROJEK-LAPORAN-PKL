@@ -3,9 +3,71 @@
 namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\TeacherProfile;
+use App\Models\TeacherAssignment;
+use App\Models\ReportSubmission;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    //
+    public function index()
+    {
+        
+        $teacher = TeacherProfile::where(
+            'user_id',
+            Auth::id()
+        )->firstOrFail();
+
+        
+        $studentIds = TeacherAssignment::where(
+            'teacher_id',
+            $teacher->id
+        )
+        ->whereNull('ended_at')
+        ->pluck('student_id');
+
+        
+        $submissions = ReportSubmission::with([
+            'report',
+            'submitter',
+        ])
+        ->where('teacher_id', $teacher->id)
+        ->latest('submitted_at');
+
+        
+        $totalStudents = $studentIds->count();
+
+        
+        $totalSubmissions = (clone $submissions)->count();
+
+        
+        $pendingReports = (clone $submissions)
+            ->where('status', 'pending')
+            ->count();
+
+        
+        $revisionReports = (clone $submissions)
+            ->where('status', 'revision')
+            ->count();
+
+        
+        $approvedReports = (clone $submissions)
+            ->where('status', 'approved')
+            ->count();
+
+        
+        $recentSubmissions = (clone $submissions)
+            ->take(5)
+            ->get();
+
+        return view('teacher.dashboard', compact(
+            'teacher',
+            'totalStudents',
+            'totalSubmissions',
+            'pendingReports',
+            'revisionReports',
+            'approvedReports',
+            'recentSubmissions'
+        ));
+    }
 }
