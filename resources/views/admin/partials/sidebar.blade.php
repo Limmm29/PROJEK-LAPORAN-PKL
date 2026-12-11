@@ -10,7 +10,9 @@
     <a href="#">Data Sekolah</a>
     <a href="#">Jurusan</a>
     <a href="{{ route('admin.assignments.index') }}">Penugasan Guru</a>
-    <a href="#">Template Laporan</a>
+    <a href="{{ route('admin.templates.index') }}">
+        Template Laporan
+    </a>
 
     <a data-bs-toggle="collapse"
        href="#menuArsip"
