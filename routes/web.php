@@ -15,6 +15,8 @@ use App\Http\Controllers\Student\ReportDownloadController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\AssignmentController;
+use App\Http\Controllers\Admin\TemplateController;
 
 // Controller Guru
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -286,6 +288,58 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::patch('/admin/teachers/{id}/restore', [TeacherController::class, 'restore'])
         ->name('admin.teachers.restore');
+
+    // Penugasan guru
+    Route::get('/admin/assignments', [AssignmentController::class, 'index'])
+        ->name('admin.assignments.index');
+
+    // Form penugasan guru
+    Route::get('/admin/assignments/create', [AssignmentController::class, 'create'])
+        ->name('admin.assignments.create');
+
+    // Simpan penugasan guru
+    Route::post('/admin/assignments', [AssignmentController::class, 'store'])
+        ->name('admin.assignments.store');
+
+    // Riwayat penugasan guru untuk siswa tertentu
+    Route::get('/admin/assignments/{studentId}/history', [AssignmentController::class, 'history'])
+    ->name('admin.assignments.history');
+
+    // Template Laporan
+    Route::get('/admin/templates', [TemplateController::class, 'index'])
+    ->name('admin.templates.index');
+
+    // Form tambah template laporan
+    Route::get('/admin/templates/create', [TemplateController::class, 'create'])
+    ->name('admin.templates.create');
+
+    // Simpan template Laporan baru
+    Route::post('/admin/templates', [TemplateController::class, 'store'])
+        ->name('admin.templates.store');
+
+    // Detail template laporan
+    Route::get('/admin/templates/{id}', [TemplateController::class, 'show'])
+    ->name('admin.templates.show');
+
+    // Form edit template laporan
+    Route::get('/admin/templates/{id}/edit', [TemplateController::class, 'edit'])
+    ->name('admin.templates.edit');
+
+    // Update template laporan
+    Route::put('/admin/templates/{id}', [TemplateController::class, 'update'])
+        ->name('admin.templates.update');
+
+    // Versi template laporan
+    Route::get('/admin/templates/{id}/versions/create', [TemplateController::class, 'createVersion'])
+    ->name('admin.templates.versions.create');
+
+    // Simpan versi template laporan baru
+    Route::post('/admin/templates/{id}/versions', [TemplateController::class, 'storeVersion'])
+    ->name('admin.templates.versions.store');
+
+    // Daftar bagian (sections) dari versi template laporan
+    Route::get('/admin/templates/{id}/versions/{versionId}/sections', [TemplateController::class, 'sections'])
+    ->name('admin.templates.versions.sections.index');
 
 });
 

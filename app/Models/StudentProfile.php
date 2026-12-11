@@ -10,7 +10,6 @@ class StudentProfile extends Model
 {
     protected $fillable = [
         'user_id',
-        'nis',
         'nisn',
         'full_name',
         'gender',
@@ -44,5 +43,10 @@ class StudentProfile extends Model
     public function teacherAssignments(): HasMany
     {
         return $this->hasMany(TeacherAssignment::class, 'student_id');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'student_id');
     }
 }
