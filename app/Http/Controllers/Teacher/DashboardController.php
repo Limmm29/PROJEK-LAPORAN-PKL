@@ -33,7 +33,7 @@ class DashboardController extends Controller
             'report',
             'submitter',
         ])
-            ->where('recipient_teacher_id', $teacher->id)
+            ->where('teacher_id', $teacher->id)
             ->latest('submitted_at');
 
         $totalStudents = $studentIds->count();
