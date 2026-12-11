@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
-
 // Controller Siswa
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ReportController;
@@ -17,7 +16,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TeacherController;
 
-// Controller Guru (Putri)
+// Controller Guru
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
 use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
 use App\Http\Controllers\Teacher\ReportController as TeacherReportController;
@@ -25,27 +24,25 @@ use App\Http\Controllers\Teacher\CommentController as TeacherCommentController;
 use App\Http\Controllers\Teacher\RevisionController as TeacherRevisionController;
 use App\Http\Controllers\Teacher\ApprovalController as TeacherApprovalController;
 use App\Http\Controllers\Teacher\NotificationController as TeacherNotificationController;
+use App\Http\Controllers\Teacher\ReviewController;
 
 
 // ==========================================
 // AUTHENTICATION
 // ==========================================
 
-// Login
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
 
-// Register
 Route::get('/register', [AuthController::class, 'showRegister'])
     ->name('register');
 
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.process');
 
-// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -187,7 +184,6 @@ Route::prefix('student/reports')
         Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])
             ->name('generate');
 
-        // Lampiran
         Route::get('/{reportId}/attachments', [ReportAttachmentController::class, 'index'])
             ->name('attachments.index');
 
@@ -197,29 +193,24 @@ Route::prefix('student/reports')
         Route::delete('/{reportId}/attachments/{attachmentId}', [ReportAttachmentController::class, 'destroy'])
             ->name('attachments.destroy');
 
-        // Editor
         Route::get('/{id}/editor', [ReportEditorController::class, 'edit'])
             ->name('editor');
 
         Route::put('/{id}/editor', [ReportEditorController::class, 'update'])
             ->name('editor.update');
 
-        // Preview
         Route::get('/{id}/preview', [ReportEditorController::class, 'preview'])
             ->name('preview');
 
-        // Detail dan hapus laporan
         Route::get('/{id}', [ReportController::class, 'show'])
             ->name('show');
 
         Route::delete('/{id}', [ReportController::class, 'destroy'])
             ->name('destroy');
 
-        // Download PDF
         Route::get('/{id}/download', [ReportDownloadController::class, 'download'])
             ->name('download');
 
-        // Riwayat ekspor
         Route::get('/{id}/exports', [ReportDownloadController::class, 'history'])
             ->name('exports');
 
@@ -250,70 +241,57 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/admin/students', [StudentController::class, 'store'])
         ->name('admin.students.store');
 
-    // Edit data siswa
     Route::get('/admin/students/{id}/edit', [StudentController::class, 'edit'])
         ->name('admin.students.edit');
 
     Route::put('/admin/students/{id}', [StudentController::class, 'update'])
         ->name('admin.students.update');
 
-    // Hapus (nonaktifkan) akun siswa
     Route::delete('/admin/students/{id}', [StudentController::class, 'destroy'])
         ->name('admin.students.destroy');
 
-    // Arsip siswa
     Route::get('/admin/students/archive', [StudentController::class, 'archive'])
         ->name('admin.students.archive');
 
-    // Aktifkan kembali siswa dari arsip
     Route::patch('/admin/students/{id}/restore', [StudentController::class, 'restore'])
         ->name('admin.students.restore');
 
-    // Detail siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');
 
     // Data guru
     Route::get('/admin/teachers', [TeacherController::class, 'index'])
-    ->name('admin.teachers.index');
+        ->name('admin.teachers.index');
 
-    // Tambah guru
     Route::get('/admin/teachers/create', [TeacherController::class, 'create'])
         ->name('admin.teachers.create');
 
-    // Simpan data guru baru
     Route::post('/admin/teachers', [TeacherController::class, 'store'])
         ->name('admin.teachers.store');
 
-    // Edit data guru
     Route::get('/admin/teachers/{id}/edit', [TeacherController::class, 'edit'])
-    ->name('admin.teachers.edit');
+        ->name('admin.teachers.edit');
 
-    // Update data guru
     Route::put('/admin/teachers/{id}', [TeacherController::class, 'update'])
-    ->name('admin.teachers.update');
+        ->name('admin.teachers.update');
 
-    // Arsip guru
     Route::get('/admin/teachers/archive', [TeacherController::class, 'archive'])
-    ->name('admin.teachers.archive');
+        ->name('admin.teachers.archive');
 
-    // Detail guru
     Route::get('/admin/teachers/{id}', [TeacherController::class, 'show'])
-    ->name('admin.teachers.show');
+        ->name('admin.teachers.show');
 
-    // Hapus (nonaktifkan) akun guru
     Route::delete('/admin/teachers/{id}', [TeacherController::class, 'destroy'])
-    ->name('admin.teachers.destroy');
+        ->name('admin.teachers.destroy');
 
-    // Aktifkan kembali guru dari arsip
     Route::patch('/admin/teachers/{id}/restore', [TeacherController::class, 'restore'])
-    ->name('admin.teachers.restore');
+        ->name('admin.teachers.restore');
 
 });
 
 
 // ==========================================
-// MODUL GURU (PUTRI)
+// MODUL GURU
 // ==========================================
 
 Route::middleware(['auth', 'role:teacher'])
@@ -335,6 +313,23 @@ Route::middleware(['auth', 'role:teacher'])
             TeacherReportController::class,
             'index'
         ])->name('reports.index');
+
+        Route::get('/reports/{id}', [
+            TeacherReportController::class,
+            'show'
+        ])->name('reports.show');
+
+        // Pemeriksaan laporan
+        Route::post('/reports/{submissionId}/review', [
+            ReviewController::class,
+            'store'
+        ])->name('reports.review');
+
+        // Komentar pemeriksaan
+        Route::post('/reports/{submissionId}/review/comments', [
+            ReviewController::class,
+            'comment'
+        ])->name('reports.review.comments');
 
         Route::get('/comments', [
             TeacherCommentController::class,

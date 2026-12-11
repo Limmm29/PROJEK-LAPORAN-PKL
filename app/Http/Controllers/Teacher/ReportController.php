@@ -27,4 +27,24 @@ class ReportController extends Controller
             'submissions'
         ));
     }
+
+    public function show($id)
+    {
+        $teacher = TeacherProfile::where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $submission = ReportSubmission::with([
+            'report.student.user',
+            'report.sections.children',
+            'report.versions',
+            'submitter',
+        ])
+            ->where('recipient_teacher_id', $teacher->id)
+            ->findOrFail($id);
+
+        return view('teacher.reports.show', compact(
+            'teacher',
+            'submission'
+        ));
+    }
 }

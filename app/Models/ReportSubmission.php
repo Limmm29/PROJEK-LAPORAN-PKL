@@ -10,11 +10,10 @@ class ReportSubmission extends Model
 {
     protected $fillable = [
         'report_id',
-        'report_version_id',
         'submitted_by',
-        'teacher_id',
+        'recipient_teacher_id',
         'submission_number',
-        'submission_note',
+        'student_note',
         'status',
         'submitted_at',
     ];
@@ -32,11 +31,6 @@ class ReportSubmission extends Model
         return $this->belongsTo(Report::class);
     }
 
-    public function reportVersion(): BelongsTo
-    {
-        return $this->belongsTo(ReportVersion::class);
-    }
-
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
@@ -44,7 +38,10 @@ class ReportSubmission extends Model
 
     public function teacher(): BelongsTo
     {
-        return $this->belongsTo(TeacherProfile::class, 'teacher_id');
+        return $this->belongsTo(
+            TeacherProfile::class,
+            'recipient_teacher_id'
+        );
     }
 
     public function reviews(): HasMany
