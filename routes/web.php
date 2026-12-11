@@ -281,9 +281,33 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/teachers/create', [TeacherController::class, 'create'])
         ->name('admin.teachers.create');
 
+    // Simpan data guru baru
     Route::post('/admin/teachers', [TeacherController::class, 'store'])
         ->name('admin.teachers.store');
 
+    // Edit data guru
+    Route::get('/admin/teachers/{id}/edit', [TeacherController::class, 'edit'])
+    ->name('admin.teachers.edit');
+
+    // Update data guru
+    Route::put('/admin/teachers/{id}', [TeacherController::class, 'update'])
+    ->name('admin.teachers.update');
+
+    // Arsip guru
+    Route::get('/admin/teachers/archive', [TeacherController::class, 'archive'])
+    ->name('admin.teachers.archive');
+
+    // Detail guru
+    Route::get('/admin/teachers/{id}', [TeacherController::class, 'show'])
+    ->name('admin.teachers.show');
+
+    // Hapus (nonaktifkan) akun guru
+    Route::delete('/admin/teachers/{id}', [TeacherController::class, 'destroy'])
+    ->name('admin.teachers.destroy');
+
+    // Aktifkan kembali guru dari arsip
+    Route::patch('/admin/teachers/{id}/restore', [TeacherController::class, 'restore'])
+    ->name('admin.teachers.restore');
 
 });
 

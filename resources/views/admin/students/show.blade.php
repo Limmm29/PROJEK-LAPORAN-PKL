@@ -3,92 +3,80 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Detail Siswa</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 
-<div class="container py-4">
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-dark text-white py-3">
+<div class="container py-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 750px;">
+        <div class="card-header bg-primary text-white">
             <h5 class="mb-0">Detail Data Siswa</h5>
         </div>
 
-        <div class="card-body p-4">
-            <div class="mb-4">
-                <h5>{{ $student->full_name }}</h5>
-                <span class="text-muted">Informasi lengkap siswa</span>
-            </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr>
+                    <th width="35%">Nama Lengkap</th>
+                    <td>{{ $student->full_name }}</td>
+                </tr>
+                <tr>
+                    <th>NIS</th>
+                    <td>{{ $student->nis }}</td>
+                </tr>
+                <tr>
+                    <th>NISN</th>
+                    <td>{{ $student->nisn }}</td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td>{{ $student->email ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Jenis Kelamin</th>
+                    <td>
+                        {{ $student->gender == 'male' ? 'Laki-laki' : ($student->gender == 'female' ? 'Perempuan' : '-') }}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Tempat, Tanggal Lahir</th>
+                    <td>{{ $student->birth_place ?? '-' }}, {{ $student->birth_date ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Nomor Telepon</th>
+                    <td>{{ $student->phone ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Alamat</th>
+                    <td>{{ $student->address ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Kelas</th>
+                    <td>{{ $student->class_name ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Jurusan</th>
+                    <td>{{ $student->major ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Sekolah</th>
+                    <td>{{ $student->school_name ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <th>Tahun Ajaran</th>
+                    <td>{{ $student->school_year ?? '-' }}</td>
+                </tr>
+            </table>
 
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Nama Lengkap</div>
-                <div class="col-md-8">{{ $student->full_name }}</div>
+            <div class="d-flex justify-content-end gap-2">
+                <a href="{{ route('admin.students.index') }}" class="btn btn-secondary">
+                    Kembali
+                </a>
+                <a href="{{ route('admin.students.edit', $student->id) }}" class="btn btn-warning">
+                    Edit Siswa
+                </a>
             </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">NIS</div>
-                <div class="col-md-8">{{ $student->nis }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">NISN</div>
-                <div class="col-md-8">{{ $student->nisn }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Email</div>
-                <div class="col-md-8">{{ $student->email ?? '-' }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Jenis Kelamin</div>
-                <div class="col-md-8">
-                    {{ $student->gender == 'male' ? 'Laki-laki' : ($student->gender == 'female' ? 'Perempuan' : '-') }}
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Tempat, Tanggal Lahir</div>
-                <div class="col-md-8">
-                    {{ $student->birth_place ?? '-' }},
-                    {{ $student->birth_date ?? '-' }}
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Nomor Telepon</div>
-                <div class="col-md-8">{{ $student->phone ?? '-' }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Alamat</div>
-                <div class="col-md-8">{{ $student->address ?? '-' }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Kelas</div>
-                <div class="col-md-8">{{ $student->class_name }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Jurusan</div>
-                <div class="col-md-8">{{ $student->major }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Sekolah</div>
-                <div class="col-md-8">{{ $student->school_name ?? '-' }}</div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-4 text-muted">Tahun Ajaran</div>
-                <div class="col-md-8">{{ $student->school_year ?? '-' }}</div>
-            </div>
-
-            <a href="{{ route('admin.students.index') }}" class="btn btn-secondary mt-3">
-                Kembali
-            </a>
         </div>
     </div>
 </div>
