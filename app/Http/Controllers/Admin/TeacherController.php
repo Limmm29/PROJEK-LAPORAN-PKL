@@ -135,4 +135,48 @@ class TeacherController extends Controller
 
         return view('admin.teachers.show', compact('teacher'));
     }
+
+    public function destroy($id)
+    {
+        $teacher = TeacherProfile::with('user')->findOrFail($id);
+
+        $teacher->user->update([
+            'is_active' => false,
+        ]);
+
+        return redirect()->route('admin.teachers.index')
+            ->with('success', 'Akun guru berhasil dinonaktifkan.');
+    }
+
+    public function archive(Request $request)
+    {
+        $teachers = TeacherProfile::with(['user', 'school'])
+            ->whereHas('user', function ($query) {
+                $query->where('is_active', false)
+                    ->where('role', 'teacher');
+            })
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('full_name', 'like', "%$search%")
+                    ->orWhere('nip', 'like', "%$search%");
+                });
+            })
+            ->orderBy('full_name')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.teachers.archive', compact('teachers'));
+    }
+
+    public function restore($id)
+    {
+        $teacher = TeacherProfile::with('user')->findOrFail($id);
+
+        $teacher->user->update([
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('admin.teachers.archive')
+            ->with('success', 'Akun guru berhasil diaktifkan kembali.');
+    }
 }

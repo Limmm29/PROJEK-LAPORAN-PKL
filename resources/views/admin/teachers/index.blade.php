@@ -84,7 +84,9 @@
 
             <div class="collapse ps-3" id="menuArsip">
                 <a href="{{ route('admin.students.archive') }}">Arsip Siswa</a>
-                <a href="#">Arsip Guru</a>
+                <a href="{{ route('admin.teachers.archive') }}">
+                    Arsip Guru
+                </a>
             </div>
 
             <a href="#">Pengaturan</a>
@@ -174,10 +176,26 @@
                                     <td>{{ $teacher->department ?? '-' }}</td>
                                     <td>{{ $teacher->school->school_name ?? '-' }}</td>
                                     <td>
+                                        <a href="{{ route('admin.teachers.show', $teacher->id) }}"
+                                        class="btn btn-info btn-sm">
+                                            Detail
+                                        </a>
+
                                         <a href="{{ route('admin.teachers.edit', $teacher->id) }}"
                                         class="btn btn-warning btn-sm">
                                             Edit
                                         </a>
+
+                                        <form action="{{ route('admin.teachers.destroy', $teacher->id) }}"
+                                            method="POST" class="d-inline"
+                                            onsubmit="return confirm('Yakin ingin menonaktifkan akun guru ini?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                Nonaktifkan
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             @empty
