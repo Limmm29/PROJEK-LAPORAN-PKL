@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -13,7 +14,6 @@
         :root {
             --navy: #142d4e;
             --blue: #1e5b99;
-            --light-blue: #eaf2fb;
             --gold: #e7b86c;
             --text: #64748b;
             --white: #ffffff;
@@ -92,6 +92,26 @@
             color: var(--text);
             font-size: 13px;
             line-height: 1.7;
+        }
+
+        .school-info {
+            background: #eaf2fb;
+            border: 1px solid #d5e5f7;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 22px;
+        }
+
+        .school-info small {
+            display: block;
+            color: var(--text);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .school-info strong {
+            color: var(--navy);
+            font-size: 13px;
         }
 
         .section-title {
@@ -280,8 +300,15 @@
             </div>
         @endif
 
+        <div class="school-info">
+            <small>Sekolah terdaftar</small>
+            <strong>SMK NEGERI 1 SUNGAI PINANG</strong>
+        </div>
+
         <form action="{{ route('register.process') }}" method="POST">
             @csrf
+
+            <input type="hidden" name="role" value="student">
 
             <div class="section-title">Informasi Akun</div>
 
@@ -290,7 +317,6 @@
                 <input type="text" id="name" name="name"
                     value="{{ old('name') }}"
                     placeholder="Masukkan nama lengkap" required>
-
                 @error('name')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -301,26 +327,7 @@
                 <input type="email" id="email" name="email"
                     value="{{ old('email') }}"
                     placeholder="contoh@email.com" required>
-
                 @error('email')
-                    <div class="error-message">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="school_id">Asal Sekolah <span class="required">*</span></label>
-                <select name="school_id" id="school_id" required>
-                    <option value="">Pilih sekolah</option>
-
-                    @foreach ($schools as $school)
-                        <option value="{{ $school->id }}"
-                            {{ old('school_id') == $school->id ? 'selected' : '' }}>
-                            {{ $school->name }}
-                        </option>
-                    @endforeach
-                </select>
-
-                @error('school_id')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
             </div>
@@ -331,14 +338,9 @@
                 <label for="gender">Jenis Kelamin <span class="required">*</span></label>
                 <select name="gender" id="gender" required>
                     <option value="">Pilih jenis kelamin</option>
-                    <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>
-                        Laki-laki
-                    </option>
-                    <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>
-                        Perempuan
-                    </option>
+                    <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Laki-laki</option>
+                    <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Perempuan</option>
                 </select>
-
                 @error('gender')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -351,7 +353,6 @@
                 <input type="text" id="nisn" name="nisn"
                     value="{{ old('nisn') }}"
                     placeholder="Masukkan NISN" required>
-
                 @error('nisn')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -367,7 +368,6 @@
                         <option value="XI" {{ old('class_name') == 'XI' ? 'selected' : '' }}>XI</option>
                         <option value="XII" {{ old('class_name') == 'XII' ? 'selected' : '' }}>XII</option>
                     </select>
-
                     @error('class_name')
                         <div class="error-message">{{ $message }}</div>
                     @enderror
@@ -377,18 +377,15 @@
                     <label for="major">Jurusan <span class="required">*</span></label>
                     <select name="major" id="major" required>
                         <option value="">Pilih jurusan</option>
-
                         <option value="Manajemen Perkantoran dan Layanan Bisnis"
                             {{ old('major') == 'Manajemen Perkantoran dan Layanan Bisnis' ? 'selected' : '' }}>
                             Manajemen Perkantoran dan Layanan Bisnis
                         </option>
-
                         <option value="Teknik Kendaraan Ringan"
                             {{ old('major') == 'Teknik Kendaraan Ringan' ? 'selected' : '' }}>
                             Teknik Kendaraan Ringan
                         </option>
                     </select>
-
                     @error('major')
                         <div class="error-message">{{ $message }}</div>
                     @enderror
@@ -401,7 +398,6 @@
                 <input type="text" id="school_year" name="school_year"
                     value="{{ old('school_year') }}"
                     placeholder="Contoh: 2026/2027" required>
-
                 @error('school_year')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
@@ -411,16 +407,12 @@
 
             <div class="form-group">
                 <label for="password">Kata Sandi <span class="required">*</span></label>
-
                 <div class="password-wrapper">
                     <input type="password" id="password" name="password"
-                        placeholder="Minimal 8 karakter"
-                        minlength="8" required>
-
+                        placeholder="Minimal 8 karakter" minlength="8" required>
                     <button type="button" class="toggle-password"
                         onclick="togglePassword('password', this)"
                         aria-label="Lihat kata sandi">
-
                         <svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
@@ -429,26 +421,20 @@
                         </svg>
                     </button>
                 </div>
-
                 @error('password')
                     <div class="error-message">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="form-group">
-                <label for="password_confirmation">
-                    Konfirmasi Kata Sandi <span class="required">*</span>
-                </label>
-
+                <label for="password_confirmation">Konfirmasi Kata Sandi <span class="required">*</span></label>
                 <div class="password-wrapper">
                     <input type="password" id="password_confirmation"
                         name="password_confirmation"
                         placeholder="Masukkan ulang kata sandi" required>
-
                     <button type="button" class="toggle-password"
                         onclick="togglePassword('password_confirmation', this)"
                         aria-label="Lihat kata sandi">
-
                         <svg viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">

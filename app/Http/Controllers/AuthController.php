@@ -73,11 +73,7 @@ class AuthController extends Controller
     // Menampilkan halaman pendaftaran
     public function showRegister()
     {
-        $schools = School::where('is_active', true)
-            ->orderBy('school_name')
-            ->get();
-
-        return view('auth.register', compact('schools'));
+        return view('auth.register');
     }
 
     // Proses pendaftaran
@@ -87,61 +83,85 @@ class AuthController extends Controller
             'role' => ['required', 'in:student,teacher'],
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'school_id' => ['required', 'exists:schools,id'],
             'gender' => ['required', 'string', 'in:male,female'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
 
             // Data siswa
-            'nis' => ['required_if:role,student', 'nullable', 'string', 'max:30', 'unique:student_profiles,nis'],
-            'nisn' => ['required_if:role,student', 'nullable', 'digits_between:5,20', 'unique:student_profiles,nisn'],
-            'class_name' => ['required_if:role,student', 'nullable', 'string', 'max:50'],
-            'major' => ['required_if:role,student', 'nullable', 'string', 'max:100'],
-            'school_year' => ['required_if:role,student', 'nullable', 'string', 'max:20'],
+            'nisn' => [
+                'required_if:role,student',
+                'nullable',
+                'digits_between:5,20',
+                'unique:student_profiles,nisn'
+            ],
+            'class_name' => [
+                'required_if:role,student',
+                'nullable',
+                'string',
+                'max:50'
+            ],
+            'major' => [
+                'required_if:role,student',
+                'nullable',
+                'string',
+                'max:100'
+            ],
+            'school_year' => [
+                'required_if:role,student',
+                'nullable',
+                'string',
+                'max:20'
+            ],
 
             // Data guru
-            'nip' => ['nullable', 'string', 'max:30', 'unique:teacher_profiles,nip'],
+            'nip' => [
+                'nullable',
+                'string',
+                'max:30',
+                'unique:teacher_profiles,nip'
+            ],
         ]);
 
-        // Pastikan sekolah masih aktif
-        $school = School::where('id', $data['school_id'])
-            ->where('is_active', true)
-            ->first();
+        // Ambil sekolah aktif secara otomatis
+        $school = School::where('is_active', true)->first();
 
         if (!$school) {
             throw ValidationException::withMessages([
-                'school_id' => 'Sekolah tidak ditemukan atau sudah tidak aktif.',
+                'role' => 'Data sekolah belum tersedia atau tidak aktif.',
             ]);
         }
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($data, $school) {
+
+            // Membuat akun pengguna
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'role' => $data['role'],
 
-                // Akun guru menunggu aktivasi admin.
+                // Akun guru menunggu aktivasi admin
                 'is_active' => $data['role'] === 'student',
             ]);
 
+            // Membuat profil siswa
             if ($data['role'] === 'student') {
                 StudentProfile::create([
                     'user_id' => $user->id,
-                    'nis' => $data['nis'],
                     'nisn' => $data['nisn'],
                     'full_name' => $data['name'],
                     'gender' => $data['gender'],
                     'class_name' => $data['class_name'],
                     'major' => $data['major'],
-                    'school_id' => $data['school_id'],
+                    'school_id' => $school->id,
                     'school_year' => $data['school_year'],
                 ]);
             }
 
+            // Membuat profil guru
             if ($data['role'] === 'teacher') {
                 TeacherProfile::create([
                     'user_id' => $user->id,
-                    'school_id' => $data['school_id'],
+                    'school_id' => $school->id,
                     'nip' => $data['nip'] ?: null,
                     'full_name' => $data['name'],
                     'gender' => $data['gender'],
