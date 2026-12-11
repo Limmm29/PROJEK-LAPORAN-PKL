@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -145,21 +146,23 @@
                                         <td>{{ $version->created_at?->format('d-m-Y') }}</td>
                                         <td>
                                             <div class="d-flex gap-2 flex-wrap">
-                                                <a href="{{ route('admin.templates.versions.sections.index', [
-                                                    $template->id,
-                                                    $version->id
-                                                ]) }}" class="btn btn-sm btn-primary">
-                                                    Kelola Bagian
-                                                </a>
-
-                                                <a href="{{ route('admin.templates.versions.fields.index', [
-                                                    $template->id,
-                                                    $version->id
-                                                ]) }}" class="btn btn-sm btn-success">
-                                                    Kelola Field
-                                                </a>
 
                                                 @if($version->status === 'draft')
+
+                                                    <a href="{{ route('admin.templates.versions.sections.index', [
+                                                        $template->id,
+                                                        $version->id
+                                                    ]) }}" class="btn btn-sm btn-primary">
+                                                        Kelola Bagian
+                                                    </a>
+
+                                                    <a href="{{ route('admin.templates.versions.fields.index', [
+                                                        $template->id,
+                                                        $version->id
+                                                    ]) }}" class="btn btn-sm btn-success">
+                                                        Kelola Field
+                                                    </a>
+
                                                     <form action="{{ route('admin.templates.versions.publish', [
                                                         $template->id,
                                                         $version->id
@@ -170,10 +173,24 @@
                                                             Publikasikan
                                                         </button>
                                                     </form>
+
+                                                @elseif($version->status === 'published')
+
+                                                    <span class="badge bg-success p-2">
+                                                        Published (Terkunci)
+                                                    </span>
+
+                                                @else
+
+                                                    <span class="badge bg-secondary p-2">
+                                                        Archived
+                                                    </span>
+
                                                 @endif
+
                                             </div>
                                         </td>
-                                                                            </tr>
+                                    </tr>
                                 @empty
                                     <tr>
                                         <td colspan="7" class="text-center text-muted py-4">

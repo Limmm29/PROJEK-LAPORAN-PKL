@@ -177,6 +177,8 @@ class TemplateController extends Controller
             ->with('sections')
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         $sections = $version->sections;
 
         return view(
@@ -192,6 +194,8 @@ class TemplateController extends Controller
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         return view(
             'admin.templates.versions.sections.create',
             compact('template', 'version')
@@ -204,6 +208,8 @@ class TemplateController extends Controller
 
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
+
+        $this->ensureDraft($version);
 
         $validated = $request->validate([
             'section_code' => 'required|string|max:50',
@@ -240,6 +246,8 @@ class TemplateController extends Controller
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         $section = TemplateSection::where('template_version_id', $version->id)
             ->findOrFail($sectionId);
 
@@ -255,6 +263,8 @@ class TemplateController extends Controller
 
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
+
+        $this->ensureDraft($version);
 
         $section = TemplateSection::where('template_version_id', $version->id)
             ->findOrFail($sectionId);
@@ -293,6 +303,8 @@ class TemplateController extends Controller
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         $section = TemplateSection::where('template_version_id', $version->id)
             ->findOrFail($sectionId);
 
@@ -314,6 +326,8 @@ class TemplateController extends Controller
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         $fields = $version->fields()
             ->orderBy('sequence_number')
             ->get();
@@ -332,6 +346,8 @@ class TemplateController extends Controller
 
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
+
+        $this->ensureDraft($version);
 
         $sections = $version->sections()
             ->orderBy('sequence_number')
@@ -353,6 +369,8 @@ class TemplateController extends Controller
 
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
+
+        $this->ensureDraft($version);
 
         $validated = $request->validate([
             'field_key' => 'required|string|max:100',
@@ -415,6 +433,8 @@ class TemplateController extends Controller
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         $field = TemplateField::where('template_version_id', $version->id)
             ->findOrFail($fieldId);
 
@@ -444,6 +464,8 @@ class TemplateController extends Controller
 
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
+
+        $this->ensureDraft($version);
 
         $field = TemplateField::where('template_version_id', $version->id)
             ->findOrFail($fieldId);
@@ -509,6 +531,8 @@ class TemplateController extends Controller
         $version = TemplateVersion::where('template_id', $template->id)
             ->findOrFail($versionId);
 
+        $this->ensureDraft($version);
+
         $field = TemplateField::where('template_version_id', $version->id)
             ->findOrFail($fieldId);
 
@@ -520,6 +544,16 @@ class TemplateController extends Controller
                 $version->id
             ])
             ->with('success', 'Field template berhasil dihapus.');
+    }
+
+
+    private function ensureDraft(TemplateVersion $version)
+    {
+        abort_unless(
+            $version->status === 'draft',
+            403,
+            'Versi template yang sudah dipublikasikan tidak dapat diubah.'
+        );
     }
 }
 
