@@ -293,10 +293,21 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/teachers/{id}', [TeacherController::class, 'update'])
     ->name('admin.teachers.update');
 
+    // Arsip guru
+    Route::get('/admin/teachers/archive', [TeacherController::class, 'archive'])
+    ->name('admin.teachers.archive');
+
     // Detail guru
     Route::get('/admin/teachers/{id}', [TeacherController::class, 'show'])
     ->name('admin.teachers.show');
 
+    // Hapus (nonaktifkan) akun guru
+    Route::delete('/admin/teachers/{id}', [TeacherController::class, 'destroy'])
+    ->name('admin.teachers.destroy');
+
+    // Aktifkan kembali guru dari arsip
+    Route::patch('/admin/teachers/{id}/restore', [TeacherController::class, 'restore'])
+    ->name('admin.teachers.restore');
 
 });
 
