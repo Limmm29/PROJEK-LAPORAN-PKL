@@ -281,8 +281,21 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/teachers/create', [TeacherController::class, 'create'])
         ->name('admin.teachers.create');
 
+    // Simpan data guru baru
     Route::post('/admin/teachers', [TeacherController::class, 'store'])
         ->name('admin.teachers.store');
+
+    // Edit data guru
+    Route::get('/admin/teachers/{id}/edit', [TeacherController::class, 'edit'])
+    ->name('admin.teachers.edit');
+
+    // Update data guru
+    Route::put('/admin/teachers/{id}', [TeacherController::class, 'update'])
+    ->name('admin.teachers.update');
+
+    // Detail guru
+    Route::get('/admin/teachers/{id}', [TeacherController::class, 'show'])
+    ->name('admin.teachers.show');
 
 
 });

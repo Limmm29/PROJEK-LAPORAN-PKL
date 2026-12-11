@@ -156,6 +156,7 @@
                                 <th>Jabatan</th>
                                 <th>Jurusan</th>
                                 <th>Sekolah</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
 
@@ -172,6 +173,12 @@
                                     <td>{{ $teacher->position ?? '-' }}</td>
                                     <td>{{ $teacher->department ?? '-' }}</td>
                                     <td>{{ $teacher->school->school_name ?? '-' }}</td>
+                                    <td>
+                                        <a href="{{ route('admin.teachers.edit', $teacher->id) }}"
+                                        class="btn btn-warning btn-sm">
+                                            Edit
+                                        </a>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
