@@ -70,7 +70,7 @@
 
             <a href="{{ route('admin.dashboard') }}">Dashboard</a>
             <a href="{{ route('admin.students.index') }}" class="active">Data Siswa</a>
-            <a href="#">Data Guru</a>
+            <a href="{{ route('admin.teachers.index') }}">Data Guru</a>
             <a href="#">Data Sekolah</a>
             <a href="#">Jurusan</a>
             <a href="#">Penugasan Guru</a>

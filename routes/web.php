@@ -15,6 +15,7 @@ use App\Http\Controllers\Student\ReportDownloadController;
 // Controller Admin
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\TeacherController;
 
 // Controller Guru (Putri)
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -263,7 +264,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Arsip siswa
     Route::get('/admin/students/archive', [StudentController::class, 'archive'])
         ->name('admin.students.archive');
-        
+
     // Aktifkan kembali siswa dari arsip
     Route::patch('/admin/students/{id}/restore', [StudentController::class, 'restore'])
         ->name('admin.students.restore');
@@ -271,6 +272,17 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Detail siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');
+
+    // Data guru
+    Route::get('/admin/teachers', [TeacherController::class, 'index'])
+    ->name('admin.teachers.index');
+
+    // Tambah guru
+    Route::get('/admin/teachers/create', [TeacherController::class, 'create'])
+        ->name('admin.teachers.create');
+
+    Route::post('/admin/teachers', [TeacherController::class, 'store'])
+        ->name('admin.teachers.store');
 
 
 });
