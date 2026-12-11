@@ -3,42 +3,50 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\StudentProfile;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Data sementara untuk tampilan dashboard
-        $totalReports = 3;
-        $draftReports = 1;
-        $submittedReports = 1;
-        $approvedReports = 1;
+        $student = StudentProfile::with('user', 'school')
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
 
-        $recentReports = [
-            [
-                'title' => 'Laporan PKL di PT Maju Jaya',
-                'status' => 'Draft',
-                'date' => '08 Desember 2026',
-            ],
-            [
-                'title' => 'Laporan Kegiatan Minggu Pertama',
-                'status' => 'Diajukan',
-                'date' => '05 Desember 2026',
-            ],
-            [
-                'title' => 'Laporan PKL Semester Ganjil',
-                'status' => 'Disetujui',
-                'date' => '01 Desember 2026',
-            ],
-        ];
+        $reports = $student->reports();
+
+        $totalReports = (clone $reports)->count();
+
+        $draftReports = (clone $reports)
+            ->where('status', 'draft')
+            ->count();
+
+        $submittedReports = (clone $reports)
+            ->where('status', 'submitted')
+            ->count();
+
+        $revisionReports = (clone $reports)
+            ->where('status', 'revision')
+            ->count();
+
+        $approvedReports = (clone $reports)
+            ->where('status', 'approved')
+            ->count();
+
+        $recentReports = (clone $reports)
+            ->latest()
+            ->take(5)
+            ->get();
 
         return view('student.dashboard', compact(
+            'student',
             'totalReports',
             'draftReports',
             'submittedReports',
+            'revisionReports',
             'approvedReports',
             'recentReports'
         ));
     }
 }
-
