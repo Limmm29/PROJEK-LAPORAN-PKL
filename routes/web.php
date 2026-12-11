@@ -16,6 +16,7 @@ use App\Http\Controllers\Student\ReportDownloadController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\AssignmentController;
 
 // Controller Guru (Putri)
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -308,6 +309,22 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Aktifkan kembali guru dari arsip
     Route::patch('/admin/teachers/{id}/restore', [TeacherController::class, 'restore'])
     ->name('admin.teachers.restore');
+
+    // Penugasan guru
+    Route::get('/admin/assignments', [AssignmentController::class, 'index'])
+        ->name('admin.assignments.index');
+
+    // Form penugasan guru
+    Route::get('/admin/assignments/create', [AssignmentController::class, 'create'])
+        ->name('admin.assignments.create');
+
+    // Simpan penugasan guru
+    Route::post('/admin/assignments', [AssignmentController::class, 'store'])
+        ->name('admin.assignments.store');
+
+    // Riwayat penugasan guru untuk siswa tertentu
+    Route::get('/admin/assignments/{studentId}/history', [AssignmentController::class, 'history'])
+    ->name('admin.assignments.history');
 
 });
 

@@ -58,49 +58,7 @@
 
 <div class="container-fluid">
     <div class="row">
-
-        <div class="col-md-3 col-lg-2 sidebar">
-            <h5 class="text-white fw-bold mb-4">🎓 SISTEM PKL</h5>
-
-            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-            <a href="{{ route('admin.students.index') }}">Data Siswa</a>
-            <a href="{{ route('admin.teachers.index') }}">Data Guru</a>
-            <a href="#">Data Sekolah</a>
-            <a href="#">Jurusan</a>
-            <a href="#">Penugasan Guru</a>
-            <a href="#">Template Laporan</a>
-
-            <a data-bs-toggle="collapse"
-               href="#menuArsip"
-               role="button"
-               aria-expanded="true"
-               aria-controls="menuArsip"
-               class="active">
-                Arsip
-                <span class="float-end">⌄</span>
-            </a>
-
-            <div class="collapse show ps-3" id="menuArsip">
-                <a href="{{ route('admin.students.archive') }}">
-                    Arsip Siswa
-                </a>
-
-                <a href="{{ route('admin.teachers.archive') }}" class="active">
-                    Arsip Guru
-                </a>
-            </div>
-
-            <a href="#">Pengaturan</a>
-
-            <hr class="text-white">
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-outline-light w-100">
-                    Logout
-                </button>
-            </form>
-        </div>
+        @include('admin.partials.sidebar')
 
         <div class="col-md-9 col-lg-10 main-content">
 
