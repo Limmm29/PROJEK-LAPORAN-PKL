@@ -229,4 +229,28 @@ class StudentController extends Controller
         return redirect()->route('admin.students.index')
             ->with('success', 'Akun siswa berhasil dinonaktifkan.');
     }
+
+    
+    public function restore($id)
+    {
+        $student = DB::table('student_profiles')
+            ->where('id', $id)
+            ->first();
+
+        if (!$student) {
+            abort(404);
+        }
+
+        DB::table('users')
+            ->where('id', $student->user_id)
+            ->where('role', 'student')
+            ->update([
+                'is_active' => true,
+                'updated_at' => now(),
+            ]);
+
+        return redirect()->route('admin.students.archive')
+            ->with('success', 'Akun siswa berhasil diaktifkan kembali.');
+    }
+
 }

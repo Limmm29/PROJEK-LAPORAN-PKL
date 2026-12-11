@@ -260,9 +260,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/admin/students/{id}', [StudentController::class, 'destroy'])
         ->name('admin.students.destroy');
 
+    // Arsip siswa
+    Route::get('/admin/students/archive', [StudentController::class, 'archive'])
+        ->name('admin.students.archive');
+        
+    // Aktifkan kembali siswa dari arsip
+    Route::patch('/admin/students/{id}/restore', [StudentController::class, 'restore'])
+        ->name('admin.students.restore');
+
     // Detail siswa
     Route::get('/admin/students/{id}', [StudentController::class, 'show'])
         ->name('admin.students.show');
+
 
 });
 

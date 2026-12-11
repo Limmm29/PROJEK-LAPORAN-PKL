@@ -63,7 +63,6 @@
 
 <div class="container-fluid">
     <div class="row">
-
         <!-- Sidebar -->
         <div class="col-md-3 col-lg-2 sidebar">
 
@@ -76,6 +75,27 @@
             <a href="#">Jurusan</a>
             <a href="#">Penugasan Guru</a>
             <a href="#">Template Laporan</a>
+
+            <!-- Menu Arsip -->
+            <a data-bs-toggle="collapse"
+            href="#menuArsip"
+            role="button"
+            aria-expanded="false"
+            aria-controls="menuArsip">
+                <span>Arsip</span>
+                <span class="float-end">⌄</span>
+            </a>
+
+            <div class="collapse ps-3" id="menuArsip">
+                <a href="{{ route('admin.students.archive') }}">
+                    Arsip Siswa
+                </a>
+
+                <a href="#">
+                    Arsip Guru
+                </a>
+            </div>
+
             <a href="#">Pengaturan</a>
 
             <hr class="text-white">
@@ -86,8 +106,8 @@
                     Logout
                 </button>
             </form>
-
         </div>
+
 
         <!-- Konten -->
         <div class="col-md-9 col-lg-10 main-content">
@@ -205,6 +225,6 @@
         </div>
     </div>
 </div>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
