@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Template;
 use Illuminate\Http\Request;
 use App\Models\TemplateVersion;
+use App\Models\TemplateSection;
+use App\Models\TemplateField;
 
 class TemplateController extends Controller
 {
@@ -146,6 +148,343 @@ class TemplateController extends Controller
             'admin.templates.versions.sections.index',
             compact('template', 'version', 'sections')
         );
+    }
+
+    public function createSection($id, $versionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        return view(
+            'admin.templates.versions.sections.create',
+            compact('template', 'version')
+        );
+    }
+
+    public function storeSection(Request $request, $id, $versionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $validated = $request->validate([
+            'section_code' => 'required|string|max:50',
+            'section_title' => 'required|string|max:255',
+            'section_type' => 'required|in:cover,approval,preface,toc,chapter,subchapter,content,bibliography,appendix',
+            'sequence_number' => 'required|integer|min:1',
+            'description' => 'nullable|string',
+            'default_content' => 'nullable|string',
+        ]);
+
+        $version->sections()->create([
+            'section_code' => $validated['section_code'],
+            'section_title' => $validated['section_title'],
+            'section_type' => $validated['section_type'],
+            'sequence_number' => $validated['sequence_number'],
+            'description' => $validated['description'] ?? null,
+            'default_content' => $validated['default_content'] ?? null,
+            'is_required' => $request->boolean('is_required'),
+            'is_editable' => $request->boolean('is_editable'),
+            'page_break_before' => $request->boolean('page_break_before'),
+            'settings' => [],
+        ]);
+
+        return redirect()->route(
+            'admin.templates.versions.sections.index',
+            [$template->id, $version->id]
+        )->with('success', 'Bagian laporan berhasil ditambahkan.');
+    }
+
+    public function editSection($id, $versionId, $sectionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $section = TemplateSection::where('template_version_id', $version->id)
+            ->findOrFail($sectionId);
+
+        return view(
+            'admin.templates.versions.sections.edit',
+            compact('template', 'version', 'section')
+        );
+    }
+
+    public function updateSection(Request $request, $id, $versionId, $sectionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $section = TemplateSection::where('template_version_id', $version->id)
+            ->findOrFail($sectionId);
+
+        $validated = $request->validate([
+            'section_code' => 'required|string|max:50',
+            'section_title' => 'required|string|max:255',
+            'section_type' => 'required|in:cover,approval,preface,toc,chapter,subchapter,content,bibliography,appendix',
+            'sequence_number' => 'required|integer|min:1',
+            'description' => 'nullable|string',
+            'default_content' => 'nullable|string',
+        ]);
+
+        $section->update([
+            'section_code' => $validated['section_code'],
+            'section_title' => $validated['section_title'],
+            'section_type' => $validated['section_type'],
+            'sequence_number' => $validated['sequence_number'],
+            'description' => $validated['description'] ?? null,
+            'default_content' => $validated['default_content'] ?? null,
+            'is_required' => $request->boolean('is_required'),
+            'is_editable' => $request->boolean('is_editable'),
+            'page_break_before' => $request->boolean('page_break_before'),
+        ]);
+
+        return redirect()->route(
+            'admin.templates.versions.sections.index',
+            [$template->id, $version->id]
+        )->with('success', 'Bagian laporan berhasil diperbarui.');
+    }
+
+        public function destroySection($id, $versionId, $sectionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $section = TemplateSection::where('template_version_id', $version->id)
+            ->findOrFail($sectionId);
+
+        $section->delete();
+
+        return redirect()
+            ->route('admin.templates.versions.sections.index', [
+                $template->id,
+                $version->id
+            ])
+            ->with('success', 'Bagian laporan berhasil dihapus.');
+    }
+
+
+    public function fields($id, $versionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $fields = $version->fields()
+            ->orderBy('sequence_number')
+            ->get();
+
+        return view('admin.templates.versions.fields.index', compact(
+            'template',
+            'version',
+            'fields'
+        ));
+    }
+
+
+    public function createField($id, $versionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $sections = $version->sections()
+            ->orderBy('sequence_number')
+            ->get();
+
+        return view('admin.templates.versions.fields.create', compact(
+            'template',
+            'version',
+            'sections'
+        ));
+    }
+
+
+    // Menyimpan field baru ke dalam versi template laporan
+    
+    public function storeField(Request $request, $id, $versionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $validated = $request->validate([
+            'field_key' => 'required|string|max:100',
+            'field_label' => 'required|string|max:255',
+            'field_type' => 'required|in:text,textarea,number,date,select,radio,checkbox,file,email',
+            'placeholder' => 'nullable|string|max:255',
+            'help_text' => 'nullable|string',
+            'default_value' => 'nullable|string',
+            'sequence_number' => 'required|integer|min:1',
+            'options' => 'nullable|string',
+            'sections' => 'nullable|array',
+            'sections.*' => 'integer|exists:template_sections,id',
+        ]);
+
+        $options = in_array($validated['field_type'], ['select', 'radio', 'checkbox'])
+            ? collect(preg_split('/\r\n|\r|\n/', $validated['options'] ?? ''))
+                ->map(fn ($option) => trim($option))
+                ->filter()
+                ->values()
+                ->all()
+            : null;
+
+        $field = $version->fields()->create([
+            'field_key' => $validated['field_key'],
+            'field_label' => $validated['field_label'],
+            'field_type' => $validated['field_type'],
+            'placeholder' => $validated['placeholder'] ?? null,
+            'help_text' => $validated['help_text'] ?? null,
+            'default_value' => $validated['default_value'] ?? null,
+            'sequence_number' => $validated['sequence_number'],
+            'options' => $options ?: null,
+            'is_required' => $request->boolean('is_required'),
+            'is_active' => $request->boolean('is_active'),
+            'validation_rules' => null,
+        ]);
+
+        $field->sections()->sync(
+            collect($validated['sections'] ?? [])
+                ->values()
+                ->mapWithKeys(fn ($sectionId, $index) => [
+                    $sectionId => ['sequence_number' => $index + 1]
+                ])
+                ->all()
+        );
+
+        return redirect()
+            ->route('admin.templates.versions.fields.index', [
+                $template->id,
+                $version->id
+            ])
+            ->with('success', 'Field template berhasil ditambahkan.');
+    }
+
+
+    // Menampilkan form edit field template
+    public function editField($id, $versionId, $fieldId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $field = TemplateField::where('template_version_id', $version->id)
+            ->findOrFail($fieldId);
+
+        $sections = $version->sections()
+            ->orderBy('sequence_number')
+            ->get();
+
+        $selectedSections = $field->sections()
+            ->pluck('template_sections.id')
+            ->toArray();
+
+        return view('admin.templates.versions.fields.edit', compact(
+            'template',
+            'version',
+            'field',
+            'sections',
+            'selectedSections'
+        ));
+    }
+
+
+    // Memperbarui data field template
+    
+    public function updateField(Request $request, $id, $versionId, $fieldId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $field = TemplateField::where('template_version_id', $version->id)
+            ->findOrFail($fieldId);
+
+        $validated = $request->validate([
+            'field_key' => 'required|string|max:100',
+            'field_label' => 'required|string|max:255',
+            'field_type' => 'required|in:text,textarea,number,date,select,radio,checkbox,file,email',
+            'placeholder' => 'nullable|string|max:255',
+            'help_text' => 'nullable|string',
+            'default_value' => 'nullable|string',
+            'sequence_number' => 'required|integer|min:1',
+            'options' => 'nullable|string',
+            'sections' => 'nullable|array',
+            'sections.*' => 'integer|exists:template_sections,id',
+        ]);
+
+        $options = in_array($validated['field_type'], ['select', 'radio', 'checkbox'])
+            ? collect(preg_split('/\r\n|\r|\n/', $validated['options'] ?? ''))
+                ->map(fn ($option) => trim($option))
+                ->filter()
+                ->values()
+                ->all()
+            : null;
+
+        $field->update([
+            'field_key' => $validated['field_key'],
+            'field_label' => $validated['field_label'],
+            'field_type' => $validated['field_type'],
+            'placeholder' => $validated['placeholder'] ?? null,
+            'help_text' => $validated['help_text'] ?? null,
+            'default_value' => $validated['default_value'] ?? null,
+            'sequence_number' => $validated['sequence_number'],
+            'options' => $options ?: null,
+            'is_required' => $request->boolean('is_required'),
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        $field->sections()->sync(
+            collect($validated['sections'] ?? [])
+                ->values()
+                ->mapWithKeys(fn ($sectionId, $index) => [
+                    $sectionId => ['sequence_number' => $index + 1]
+                ])
+                ->all()
+        );
+
+        return redirect()
+            ->route('admin.templates.versions.fields.index', [
+                $template->id,
+                $version->id
+            ])
+            ->with('success', 'Field template berhasil diperbarui.');
+    }
+
+
+
+    // Menghapus field dari versi template
+    public function destroyField($id, $versionId, $fieldId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        $field = TemplateField::where('template_version_id', $version->id)
+            ->findOrFail($fieldId);
+
+        $field->delete();
+
+        return redirect()
+            ->route('admin.templates.versions.fields.index', [
+                $template->id,
+                $version->id
+            ])
+            ->with('success', 'Field template berhasil dihapus.');
     }
 }
 

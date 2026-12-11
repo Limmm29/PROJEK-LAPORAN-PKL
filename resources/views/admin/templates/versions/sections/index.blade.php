@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -77,6 +78,13 @@
 
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="fw-bold mb-0">Daftar Bagian</h5>
+
+                        <a href="{{ route('admin.templates.versions.sections.create', [
+                            $template->id,
+                            $version->id
+                        ]) }}" class="btn btn-primary">
+                            + Tambah Bagian
+                        </a>
                     </div>
 
                     <div class="table-responsive">
@@ -88,6 +96,7 @@
                                     <th>Nama Bagian</th>
                                     <th>Jenis</th>
                                     <th>Wajib</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
 
@@ -97,14 +106,72 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $section->section_code }}</td>
                                         <td>{{ $section->section_title }}</td>
-                                        <td>{{ ucfirst($section->section_type) }}</td>
+
+                                        <td>
+                                            @switch($section->section_type)
+                                                @case('cover')
+                                                    Sampul
+                                                    @break
+                                                @case('approval')
+                                                    Pengesahan
+                                                    @break
+                                                @case('preface')
+                                                    Kata Pengantar
+                                                    @break
+                                                @case('toc')
+                                                    Daftar Isi
+                                                    @break
+                                                @case('chapter')
+                                                    Bab
+                                                    @break
+                                                @case('subchapter')
+                                                    Subbab
+                                                    @break
+                                                @case('content')
+                                                    Isi
+                                                    @break
+                                                @case('bibliography')
+                                                    Daftar Pustaka
+                                                    @break
+                                                @case('appendix')
+                                                    Lampiran
+                                                    @break
+                                                @default
+                                                    {{ $section->section_type }}
+                                            @endswitch
+                                        </td>
+
                                         <td>
                                             {{ $section->is_required ? 'Ya' : 'Tidak' }}
+                                        </td>
+
+                                        <td>
+                                            <a href="{{ route('admin.templates.versions.sections.edit', [
+                                                $template->id,
+                                                $version->id,
+                                                $section->id
+                                            ]) }}" class="btn btn-sm btn-warning">
+                                                Edit
+                                            </a>
+
+                                            <form action="{{ route('admin.templates.versions.sections.destroy', [
+                                                $template->id,
+                                                $version->id,
+                                                $section->id
+                                            ]) }}" method="POST" class="d-inline"
+                                            onsubmit="return confirm('Yakin ingin menghapus bagian laporan ini?')">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    Hapus
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted py-4">
+                                        <td colspan="6" class="text-center text-muted py-4">
                                             Belum ada bagian laporan.
                                         </td>
                                     </tr>

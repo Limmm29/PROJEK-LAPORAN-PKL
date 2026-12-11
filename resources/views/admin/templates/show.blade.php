@@ -144,14 +144,23 @@
                                         <td>{{ $version->creator->name ?? '-' }}</td>
                                         <td>{{ $version->created_at?->format('d-m-Y') }}</td>
                                         <td>
-                                            <a href="{{ route('admin.templates.versions.sections.index', [
-                                                $template->id,
-                                                $version->id
-                                            ]) }}" class="btn btn-sm btn-primary">
-                                                Kelola Bagian
-                                            </a>
+                                            <div class="d-flex gap-2 flex-wrap">
+                                                <a href="{{ route('admin.templates.versions.sections.index', [
+                                                    $template->id,
+                                                    $version->id
+                                                ]) }}" class="btn btn-sm btn-primary">
+                                                    Kelola Bagian
+                                                </a>
+
+                                                <a href="{{ route('admin.templates.versions.fields.index', [
+                                                    $template->id,
+                                                    $version->id
+                                                ]) }}" class="btn btn-sm btn-success">
+                                                    Kelola Field
+                                                </a>
+                                            </div>
                                         </td>
-                                    </tr>
+                                                                            </tr>
                                 @empty
                                     <tr>
                                         <td colspan="7" class="text-center text-muted py-4">

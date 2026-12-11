@@ -341,6 +341,49 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/templates/{id}/versions/{versionId}/sections', [TemplateController::class, 'sections'])
     ->name('admin.templates.versions.sections.index');
 
+    // Form tambah bagian (section) baru untuk versi template laporan
+    Route::get('/admin/templates/{id}/versions/{versionId}/sections/create', [TemplateController::class, 'createSection'])
+    ->name('admin.templates.versions.sections.create');
+
+    // Simpan bagian (section) baru untuk versi template laporan
+    Route::post('/admin/templates/{id}/versions/{versionId}/sections', [TemplateController::class, 'storeSection'])
+    ->name('admin.templates.versions.sections.store');
+
+    // Form edit bagian (section) untuk versi template laporan
+    Route::get('/admin/templates/{id}/versions/{versionId}/sections/{sectionId}/edit', [TemplateController::class, 'editSection'])
+    ->name('admin.templates.versions.sections.edit');
+
+    // Update bagian (section) untuk versi template
+    Route::put('/admin/templates/{id}/versions/{versionId}/sections/{sectionId}', [TemplateController::class, 'updateSection'])
+    ->name('admin.templates.versions.sections.update');
+
+    // Hapus bagian (section) untuk versi template
+    Route::delete('/admin/templates/{id}/versions/{versionId}/sections/{sectionId}', [TemplateController::class, 'destroySection'])
+    ->name('admin.templates.versions.sections.destroy');
+
+    // Daftar field dari versi template laporan
+    Route::get('/admin/templates/{id}/versions/{versionId}/fields', [TemplateController::class, 'fields'])
+    ->name('admin.templates.versions.fields.index');
+
+    // Halaman form untuk menambahkan field pada versi template laporan
+    Route::get('/admin/templates/{id}/versions/{versionId}/fields/create', [TemplateController::class, 'createField'])
+    ->name('admin.templates.versions.fields.create');
+
+    // Menampilkan form untuk mengedit field template
+    Route::get('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}/edit', [TemplateController::class, 'editField'])
+        ->name('admin.templates.versions.fields.edit');
+
+    // Menyimpan field baru pada versi template laporan
+    Route::post('/admin/templates/{id}/versions/{versionId}/fields', [TemplateController::class, 'storeField'])
+        ->name('admin.templates.versions.fields.store');
+
+    // Memperbarui data field template
+    Route::put('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}', [TemplateController::class, 'updateField'])
+        ->name('admin.templates.versions.fields.update');
+
+    // Menghapus field dari versi template laporan
+    Route::delete('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}', [TemplateController::class, 'destroyField'])
+        ->name('admin.templates.versions.fields.destroy');
 });
 
 
