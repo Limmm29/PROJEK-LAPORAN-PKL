@@ -134,6 +134,41 @@ class TemplateController extends Controller
             ->with('success', 'Versi template berhasil ditambahkan.');
     }
 
+    public function publishVersion($id, $versionId)
+    {
+        $template = Template::findOrFail($id);
+
+        $version = TemplateVersion::where('template_id', $template->id)
+            ->findOrFail($versionId);
+
+        if ($version->status === 'published') {
+            return back()->with('error', 'Versi template sudah dipublikasikan.');
+        }
+
+        if (!$version->sections()->exists()) {
+            return back()->with('error', 'Tambahkan bagian laporan sebelum publikasi.');
+        }
+
+        if (!$version->fields()->exists()) {
+            return back()->with('error', 'Tambahkan field laporan sebelum publikasi.');
+        }
+
+        $version->update([
+            'status' => 'published',
+            'published_by' => auth()->id(),
+            'published_at' => now(),
+        ]);
+
+        $template->update([
+            'status' => 'published',
+            'updated_by' => auth()->id(),
+        ]);
+
+        return redirect()
+            ->route('admin.templates.index')
+            ->with('success', 'Versi template berhasil dipublikasikan.');
+    }
+
     public function sections($id, $versionId)
     {
         $template = Template::findOrFail($id);

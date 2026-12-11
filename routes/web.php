@@ -384,6 +384,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Menghapus field dari versi template laporan
     Route::delete('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}', [TemplateController::class, 'destroyField'])
         ->name('admin.templates.versions.fields.destroy');
+
+    // Mempublikasikan versi template Laporan
+    Route::post('/admin/templates/{id}/versions/{versionId}/publish',
+    [TemplateController::class, 'publishVersion']
+)->name('admin.templates.versions.publish');
 });
 
 

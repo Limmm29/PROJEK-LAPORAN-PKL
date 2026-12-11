@@ -158,6 +158,19 @@
                                                 ]) }}" class="btn btn-sm btn-success">
                                                     Kelola Field
                                                 </a>
+
+                                                @if($version->status === 'draft')
+                                                    <form action="{{ route('admin.templates.versions.publish', [
+                                                        $template->id,
+                                                        $version->id
+                                                    ]) }}" method="POST"
+                                                        onsubmit="return confirm('Yakin ingin mempublikasikan versi template ini?')">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-sm btn-warning">
+                                                            Publikasikan
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                                                             </tr>
