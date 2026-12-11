@@ -38,6 +38,8 @@ class ReportController extends Controller
             'report.sections.children',
             'report.versions',
             'submitter',
+            'reviews.reviewer',
+            'reviews.comments.commenter',
         ])
             ->where('recipient_teacher_id', $teacher->id)
             ->findOrFail($id);
