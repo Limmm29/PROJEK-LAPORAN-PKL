@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\TemplateController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\LandingController;
 
 // Controller Guru
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -57,9 +58,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // HALAMAN UTAMA
 // ==========================================
 
-Route::get('/', function () {
-    return view('dashboard');
-});
+Route::get('/', [LandingController::class, 'index']);
 
 
 // ==========================================
