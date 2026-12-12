@@ -8,7 +8,7 @@
     <a href="{{ route('admin.students.index') }}">Data Siswa</a>
     <a href="{{ route('admin.teachers.index') }}">Data Guru</a>
     <a href="#">Data Sekolah</a>
-    <a href="#">Jurusan</a>
+    <a href="{{ route('admin.departments.index') }}">Jurusan</a>
     <a href="{{ route('admin.assignments.index') }}">Penugasan Guru</a>
     <a href="{{ route('admin.templates.index') }}">
         Template Laporan

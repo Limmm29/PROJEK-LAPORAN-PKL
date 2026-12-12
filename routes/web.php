@@ -17,6 +17,8 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\TemplateController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\SchoolController;
 
 // Controller Guru
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -305,6 +307,39 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/assignments/{studentId}/history', [AssignmentController::class, 'history'])
     ->name('admin.assignments.history');
 
+
+    // Data Jurusan
+    Route::get('/admin/departments', [DepartmentController::class, 'index'])
+        ->name('admin.departments.index');
+
+    Route::get('/admin/departments/create', [DepartmentController::class, 'create'])
+        ->name('admin.departments.create');
+
+    Route::post('/admin/departments', [DepartmentController::class, 'store'])
+        ->name('admin.departments.store');
+
+    Route::get('/admin/departments/{id}/edit', [DepartmentController::class, 'edit'])
+        ->name('admin.departments.edit');
+
+    Route::put('/admin/departments/{id}', [DepartmentController::class, 'update'])
+        ->name('admin.departments.update');
+
+    Route::delete('/admin/departments/{id}', [DepartmentController::class, 'destroy'])
+        ->name('admin.departments.destroy');
+
+
+    
+    // Data Sekolah
+    Route::get('/admin/school', [SchoolController::class, 'index'])
+        ->name('admin.schools.index');
+
+    Route::get('/admin/school/edit', [SchoolController::class, 'edit'])
+        ->name('admin.schools.edit');
+
+    Route::put('/admin/school', [SchoolController::class, 'update'])
+        ->name('admin.schools.update');
+
+        
     // Template Laporan
     Route::get('/admin/templates', [TemplateController::class, 'index'])
     ->name('admin.templates.index');
