@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\TemplateController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\SchoolController;
+use App\Http\Controllers\Admin\SettingController;
 
 // Controller Guru
 use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
@@ -339,7 +340,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/school', [SchoolController::class, 'update'])
         ->name('admin.schools.update');
 
-        
+
+
+    // Pengaturan Admin
+    Route::get('/admin/settings', [SettingController::class, 'index'])
+        ->name('admin.settings.index');
+
+    Route::put('/admin/settings', [SettingController::class, 'update'])
+        ->name('admin.settings.update');
+
     // Template Laporan
     Route::get('/admin/templates', [TemplateController::class, 'index'])
     ->name('admin.templates.index');

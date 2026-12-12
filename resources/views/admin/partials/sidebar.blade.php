@@ -28,7 +28,7 @@
         <a href="{{ route('admin.teachers.archive') }}">Arsip Guru</a>
     </div>
 
-    <a href="#">Pengaturan</a>
+    <a href="{{ route('admin.settings.index') }}">Pengaturan</a>
 
     <hr class="text-white">
 
