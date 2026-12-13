@@ -5,46 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Persetujuan | RuangPKL</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <style>
+        :root {
+            --navy: #142d4e;
+            --blue: #1e5b99;
+            --background: #f4f7fb;
+            --text: #263445;
+            --muted: #718096;
+        }
+
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #f4f7fb;
-            color: #26364a;
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
         }
 
         .sidebar {
             width: 250px;
             height: 100vh;
             position: fixed;
-            left: 0;
             top: 0;
-            background: #142d4e;
-            padding: 30px 20px;
+            left: 0;
+            background: var(--navy);
+            padding: 25px 18px;
             color: white;
+            overflow-y: auto;
+            z-index: 1001;
         }
 
         .brand {
-            font-size: 23px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 8px;
+            margin-bottom: 38px;
+            text-decoration: none;
+            color: white;
+            font-size: 20px;
             font-weight: 800;
-            margin-bottom: 45px;
         }
 
-        .brand span {
-            color: #69aaf0;
+        .brand img {
+            width: 43px;
+            height: 43px;
+            object-fit: contain;
+        }
+
+        .brand-subtitle {
+            display: block;
+            font-size: 8px;
+            letter-spacing: 1px;
+            color: #a8bad0;
+            font-weight: 600;
         }
 
         .menu-title {
             font-size: 11px;
             color: #a8bad0;
-            margin: 25px 12px 12px;
+            margin: 20px 12px 12px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -53,10 +79,11 @@
             display: block;
             color: #dce8f5;
             text-decoration: none;
-            padding: 13px 14px;
+            padding: 12px 14px;
             border-radius: 9px;
-            margin-bottom: 7px;
+            margin-bottom: 6px;
             font-size: 13px;
+            transition: .2s;
         }
 
         .menu a:hover,
@@ -66,54 +93,70 @@
         }
 
         .logout {
-            margin-top: 35px;
-            border: none;
+            margin-top: 30px;
+            border: 1px solid #52749a;
             width: 100%;
-            padding: 12px;
+            padding: 11px;
             border-radius: 9px;
             background: #285889;
             color: white;
             font-family: inherit;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
+            transition: .2s;
+        }
+
+        .logout:hover {
+            background: var(--blue);
         }
 
         .main {
             margin-left: 250px;
-            padding: 35px;
+            min-height: 100vh;
+            padding: 30px;
         }
 
         .topbar {
+            background: rgba(255,255,255,.96);
+            padding: 18px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(20,45,78,.06);
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
-        h1 {
-            font-size: 25px;
-            color: #142d4e;
+        .topbar h1 {
+            color: var(--navy);
+            font-size: 23px;
+            font-weight: bold;
+            margin: 0;
         }
 
         .topbar p {
-            color: #7b899b;
+            color: var(--muted);
             font-size: 13px;
-            margin-top: 7px;
+            margin: 6px 0 0;
         }
 
         .profile {
-            background: white;
-            padding: 12px 18px;
-            border-radius: 12px;
+            background: #f4f7fb;
+            border: 1px solid #e5ebf2;
+            padding: 10px 16px;
+            border-radius: 10px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: bold;
+            color: var(--navy);
+            white-space: nowrap;
         }
 
         .summary {
-            background: linear-gradient(120deg, #142d4e, #285889);
+            background: linear-gradient(120deg, var(--navy), var(--blue));
             padding: 25px 28px;
-            border-radius: 16px;
+            border-radius: 14px;
             color: white;
             margin-bottom: 25px;
         }
@@ -126,62 +169,72 @@
 
         .summary h2 {
             font-size: 30px;
+            font-weight: bold;
+            margin: 0;
         }
 
         .content-card {
             background: white;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 18px #142d4e08;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(20,45,78,.06);
         }
 
         .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
             gap: 12px;
         }
 
         .card-header h2 {
-            color: #142d4e;
+            color: var(--navy);
             font-size: 17px;
+            font-weight: bold;
+            margin: 0;
         }
 
         .card-header span {
-            color: #8794a5;
+            color: var(--muted);
             font-size: 12px;
         }
 
-        .table-wrapper {
-            overflow-x: auto;
+        .table-responsive {
+            border-radius: 8px;
         }
 
-        table {
+        .table {
             width: 100%;
-            border-collapse: collapse;
             min-width: 650px;
+            margin-bottom: 0;
         }
 
-        th, td {
-            text-align: left;
+        .table thead th {
+            background: #f4f7fb;
+            color: #718096;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e5ebf2;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            color: #526174;
+            font-size: 12px;
             padding: 15px 12px;
             border-bottom: 1px solid #edf1f6;
-            font-size: 12px;
+            vertical-align: middle;
         }
 
-        th {
-            color: #8290a2;
-            background: #f8fafd;
-        }
-
-        td {
-            color: #526174;
+        .table tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .student-name {
-            color: #142d4e;
-            font-weight: 700;
+            color: var(--navy) !important;
+            font-weight: bold;
         }
 
         .status {
@@ -189,7 +242,7 @@
             padding: 6px 10px;
             border-radius: 20px;
             font-size: 10px;
-            font-weight: 700;
+            font-weight: bold;
             background: #e1f7eb;
             color: #23834c;
             white-space: nowrap;
@@ -197,26 +250,48 @@
 
         .empty {
             text-align: center;
-            padding: 45px 15px;
-            color: #9aa5b3;
+            padding: 40px 15px !important;
+            color: #9aa5b3 !important;
             line-height: 1.8;
         }
 
-        .pagination {
+        .pagination-wrapper {
             margin-top: 20px;
+            overflow-x: auto;
         }
 
-        .pagination nav p {
+        .pagination-wrapper nav p {
             font-size: 12px;
-            color: #8290a2;
+            color: var(--muted);
         }
 
-        @media (max-width: 700px) {
+        .pagination-wrapper nav {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .pagination-wrapper nav > div {
+            max-width: 100%;
+        }
+
+        .pagination-wrapper svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 700px) {
             .sidebar {
                 width: 100%;
                 height: auto;
                 position: relative;
-                padding: 18px;
+                padding: 15px;
             }
 
             .brand {
@@ -231,26 +306,54 @@
                 display: flex;
                 overflow-x: auto;
                 gap: 5px;
+                padding-bottom: 5px;
             }
 
             .menu a {
                 white-space: nowrap;
-                font-size: 11px;
                 margin: 0;
+                font-size: 11px;
+                padding: 10px;
+            }
+
+            .logout {
+                margin-top: 12px;
             }
 
             .main {
                 margin-left: 0;
-                padding: 20px 15px;
+                padding: 18px 14px;
             }
 
             .topbar {
                 align-items: flex-start;
                 flex-direction: column;
+                padding: 17px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .summary {
+                padding: 22px;
+            }
+
+            .summary h2 {
+                font-size: 26px;
             }
 
             .content-card {
                 padding: 17px;
+            }
+
+            .card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .pagination-wrapper nav {
+                justify-content: flex-start;
             }
         }
     </style>
@@ -259,7 +362,14 @@
 <body>
 
 <aside class="sidebar">
-    <div class="brand">Ruang<span>PKL</span></div>
+
+    <a href="{{ route('teacher.dashboard') }}" class="brand">
+        <img src="{{ asset('images/logo.png') }}" alt="Logo RuangPKL">
+        <span>
+            RUANG<span style="color:#69aaf0;">PKL</span>
+            <small class="brand-subtitle">PLATFORM LAPORAN DIGITAL</small>
+        </span>
+    </a>
 
     <div class="menu-title">Menu Utama</div>
 
@@ -275,8 +385,9 @@
 
     <form action="{{ route('logout') }}" method="POST">
         @csrf
-        <button type="submit" class="logout">Keluar</button>
+        <button type="submit" class="logout">Logout</button>
     </form>
+
 </aside>
 
 <main class="main">
@@ -302,8 +413,8 @@
             <span>10 data per halaman</span>
         </div>
 
-        <div class="table-wrapper">
-            <table>
+        <div class="table-responsive">
+            <table class="table">
                 <thead>
                     <tr>
                         <th>No.</th>
@@ -348,11 +459,15 @@
             </table>
         </div>
 
-        <div class="pagination">
+        <div class="pagination-wrapper">
             {{ $approvals->links() }}
         </div>
 
     </section>
+
+    <div class="footer">
+        © {{ date('Y') }} RuangPKL - Platform Laporan PKL Digital
+    </div>
 
 </main>
 

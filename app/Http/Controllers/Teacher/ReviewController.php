@@ -24,7 +24,7 @@ class ReviewController extends Controller
             ->firstOrFail();
 
         $submission = ReportSubmission::where(
-            'recipient_teacher_id',
+            'teacher_id',
             $teacher->id
         )->findOrFail($submissionId);
 
@@ -84,7 +84,7 @@ class ReviewController extends Controller
             ->firstOrFail();
 
         $submission = ReportSubmission::where(
-            'recipient_teacher_id',
+            'teacher_id',
             $teacher->id
         )->findOrFail($submissionId);
 
