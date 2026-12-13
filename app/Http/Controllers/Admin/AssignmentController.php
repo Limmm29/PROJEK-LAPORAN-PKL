@@ -8,6 +8,7 @@ use App\Models\TeacherProfile;
 use App\Models\TeacherAssignment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Support\ActivityLogger;
 use Carbon\Carbon;
 
 class AssignmentController extends Controller
@@ -28,7 +29,6 @@ class AssignmentController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('full_name', 'like', "%$search%")
-                        ->orWhere('nis', 'like', "%$search%")
                         ->orWhere('nisn', 'like', "%$search%");
                 });
             })
@@ -73,6 +73,11 @@ class AssignmentController extends Controller
                 ->where('role', 'teacher');
         })->findOrFail($validated['teacher_id']);
 
+        $previousAssignment = TeacherAssignment::where('student_id', $student->id)
+            ->where('is_active', true)
+            ->with('teacher')
+            ->first();
+
         DB::transaction(function () use ($validated, $student, $teacher) {
             $previousAssignment = TeacherAssignment::where('student_id', $student->id)
                 ->where('is_active', true)
@@ -98,6 +103,25 @@ class AssignmentController extends Controller
             ]);
         });
 
+        if ($previousAssignment) {
+            ActivityLogger::log(
+                'teacher_assignment_changed',
+                'Mengganti guru pembimbing ' . $student->full_name .
+                ' dari ' . ($previousAssignment->teacher->full_name ?? 'guru sebelumnya') .
+                ' menjadi ' . $teacher->full_name,
+                'StudentProfile',
+                $student->id
+            );
+        } else {
+            ActivityLogger::log(
+                'teacher_assigned',
+                'Menugaskan ' . $teacher->full_name .
+                ' sebagai guru pembimbing ' . $student->full_name,
+                'StudentProfile',
+                $student->id
+            );
+        }
+
         return redirect()->route('admin.assignments.index')
             ->with('success', 'Guru pembimbing berhasil ditugaskan.');
     }
@@ -117,5 +141,4 @@ class AssignmentController extends Controller
             'assignments'
         ));
     }
-
 }

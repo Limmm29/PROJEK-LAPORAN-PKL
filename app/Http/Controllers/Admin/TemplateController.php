@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\TemplateVersion;
 use App\Models\TemplateSection;
 use App\Models\TemplateField;
+use App\Support\ActivityLogger;
 
 class TemplateController extends Controller
 {
@@ -43,7 +44,7 @@ class TemplateController extends Controller
 
         $school = \App\Models\School::firstOrFail();
 
-        Template::create([
+        $template = Template::create([
             'template_code' => $validated['template_code'],
             'template_name' => $validated['template_name'],
             'description' => $validated['description'] ?? null,
@@ -53,6 +54,13 @@ class TemplateController extends Controller
             'status' => 'draft',
             'created_by' => auth()->id(),
         ]);
+
+        ActivityLogger::log(
+            'template_created',
+            'Membuat template laporan: ' . $template->template_name,
+            'Template',
+            $template->id
+        );
 
         return redirect()->route('admin.templates.index')
             ->with('success', 'Template berhasil ditambahkan.');
@@ -70,7 +78,7 @@ class TemplateController extends Controller
         return view('admin.templates.show', compact('template'));
     }
 
-        public function edit($id)
+    public function edit($id)
     {
         $template = Template::findOrFail($id);
 
@@ -93,11 +101,18 @@ class TemplateController extends Controller
             'updated_by' => auth()->id(),
         ]);
 
+        ActivityLogger::log(
+            'template_updated',
+            'Memperbarui template laporan: ' . $template->template_name,
+            'Template',
+            $template->id
+        );
+
         return redirect()->route('admin.templates.show', $id)
             ->with('success', 'Template berhasil diperbarui.');
     }
 
-        public function createVersion($id)
+    public function createVersion($id)
     {
         $template = Template::findOrFail($id);
 
@@ -120,7 +135,7 @@ class TemplateController extends Controller
             'change_notes' => 'nullable|string',
         ]);
 
-        TemplateVersion::create([
+        $version = TemplateVersion::create([
             'template_id' => $template->id,
             'version_number' => $validated['version_number'],
             'version_name' => $validated['version_name'] ?? null,
@@ -129,6 +144,14 @@ class TemplateController extends Controller
             'status' => 'draft',
             'created_by' => auth()->id(),
         ]);
+
+        ActivityLogger::log(
+            'template_version_created',
+            'Membuat versi ' . $version->version_number .
+            ' untuk template: ' . $template->template_name,
+            'Template',
+            $template->id
+        );
 
         return redirect()->route('admin.templates.show', $template->id)
             ->with('success', 'Versi template berhasil ditambahkan.');
@@ -163,6 +186,14 @@ class TemplateController extends Controller
             'status' => 'published',
             'updated_by' => auth()->id(),
         ]);
+
+        ActivityLogger::log(
+            'template_published',
+            'Mempublikasikan versi ' . $version->version_number .
+            ' dari template: ' . $template->template_name,
+            'Template',
+            $template->id
+        );
 
         return redirect()
             ->route('admin.templates.index')
@@ -220,7 +251,7 @@ class TemplateController extends Controller
             'default_content' => 'nullable|string',
         ]);
 
-        $version->sections()->create([
+        $section = $version->sections()->create([
             'section_code' => $validated['section_code'],
             'section_title' => $validated['section_title'],
             'section_type' => $validated['section_type'],
@@ -232,6 +263,13 @@ class TemplateController extends Controller
             'page_break_before' => $request->boolean('page_break_before'),
             'settings' => [],
         ]);
+
+        ActivityLogger::log(
+            'template_section_created',
+            'Menambahkan bagian laporan: ' . $section->section_title,
+            'TemplateSection',
+            $section->id
+        );
 
         return redirect()->route(
             'admin.templates.versions.sections.index',
@@ -290,13 +328,20 @@ class TemplateController extends Controller
             'page_break_before' => $request->boolean('page_break_before'),
         ]);
 
+        ActivityLogger::log(
+            'template_section_updated',
+            'Memperbarui bagian laporan: ' . $section->section_title,
+            'TemplateSection',
+            $section->id
+        );
+
         return redirect()->route(
             'admin.templates.versions.sections.index',
             [$template->id, $version->id]
         )->with('success', 'Bagian laporan berhasil diperbarui.');
     }
 
-        public function destroySection($id, $versionId, $sectionId)
+    public function destroySection($id, $versionId, $sectionId)
     {
         $template = Template::findOrFail($id);
 
@@ -308,6 +353,13 @@ class TemplateController extends Controller
         $section = TemplateSection::where('template_version_id', $version->id)
             ->findOrFail($sectionId);
 
+        ActivityLogger::log(
+            'template_section_deleted',
+            'Menghapus bagian laporan: ' . $section->section_title,
+            'TemplateSection',
+            $section->id
+        );
+
         $section->delete();
 
         return redirect()
@@ -317,7 +369,6 @@ class TemplateController extends Controller
             ])
             ->with('success', 'Bagian laporan berhasil dihapus.');
     }
-
 
     public function fields($id, $versionId)
     {
@@ -339,7 +390,6 @@ class TemplateController extends Controller
         ));
     }
 
-
     public function createField($id, $versionId)
     {
         $template = Template::findOrFail($id);
@@ -360,9 +410,6 @@ class TemplateController extends Controller
         ));
     }
 
-
-    // Menyimpan field baru ke dalam versi template laporan
-    
     public function storeField(Request $request, $id, $versionId)
     {
         $template = Template::findOrFail($id);
@@ -416,6 +463,13 @@ class TemplateController extends Controller
                 ->all()
         );
 
+        ActivityLogger::log(
+            'template_field_created',
+            'Menambahkan field template: ' . $field->field_label,
+            'TemplateField',
+            $field->id
+        );
+
         return redirect()
             ->route('admin.templates.versions.fields.index', [
                 $template->id,
@@ -424,8 +478,6 @@ class TemplateController extends Controller
             ->with('success', 'Field template berhasil ditambahkan.');
     }
 
-
-    // Menampilkan form edit field template
     public function editField($id, $versionId, $fieldId)
     {
         $template = Template::findOrFail($id);
@@ -455,9 +507,6 @@ class TemplateController extends Controller
         ));
     }
 
-
-    // Memperbarui data field template
-    
     public function updateField(Request $request, $id, $versionId, $fieldId)
     {
         $template = Template::findOrFail($id);
@@ -513,6 +562,14 @@ class TemplateController extends Controller
                 ->all()
         );
 
+
+        ActivityLogger::log(
+            'template_field_updated',
+            'Memperbarui field template: ' . $field->field_label,
+            'TemplateField',
+            $field->id
+        );
+
         return redirect()
             ->route('admin.templates.versions.fields.index', [
                 $template->id,
@@ -521,9 +578,6 @@ class TemplateController extends Controller
             ->with('success', 'Field template berhasil diperbarui.');
     }
 
-
-
-    // Menghapus field dari versi template
     public function destroyField($id, $versionId, $fieldId)
     {
         $template = Template::findOrFail($id);
@@ -536,6 +590,13 @@ class TemplateController extends Controller
         $field = TemplateField::where('template_version_id', $version->id)
             ->findOrFail($fieldId);
 
+        ActivityLogger::log(
+            'template_field_deleted',
+            'Menghapus field template: ' . $field->field_label,
+            'TemplateField',
+            $field->id
+        );
+
         $field->delete();
 
         return redirect()
@@ -546,7 +607,6 @@ class TemplateController extends Controller
             ->with('success', 'Field template berhasil dihapus.');
     }
 
-
     private function ensureDraft(TemplateVersion $version)
     {
         abort_unless(
@@ -556,4 +616,3 @@ class TemplateController extends Controller
         );
     }
 }
-

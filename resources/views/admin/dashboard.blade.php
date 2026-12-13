@@ -173,7 +173,7 @@
                     </div>
 
                     <small class="text-muted">
-                        {{ \Carbon\Carbon::parse($activity->created_at)->format('d/m/Y H:i') }}
+                        {{ $activity->created_at ? \Carbon\Carbon::parse($activity->created_at)->format('d/m/Y H:i') : '-' }}
                     </small>
                 </div>
             @empty

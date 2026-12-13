@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\School;
 use Illuminate\Support\Facades\DB;
+use App\Support\ActivityLogger;
 
 class TeacherController extends Controller
 {
@@ -33,11 +34,10 @@ class TeacherController extends Controller
 
     public function create()
     {
-        $school = \App\Models\School::where('is_active', true)->first();
+        $school = School::where('is_active', true)->first();
 
         return view('admin.teachers.create', compact('school'));
     }
-
 
     public function store(Request $request)
     {
@@ -60,7 +60,7 @@ class TeacherController extends Controller
                 ->withErrors(['school' => 'Data sekolah aktif belum tersedia.']);
         }
 
-        DB::transaction(function () use ($validated, $school) {
+        $teacher = DB::transaction(function () use ($validated, $school) {
 
             $user = User::create([
                 'name' => $validated['full_name'],
@@ -70,7 +70,7 @@ class TeacherController extends Controller
                 'is_active' => true,
             ]);
 
-            TeacherProfile::create([
+            return TeacherProfile::create([
                 'user_id' => $user->id,
                 'school_id' => $school->id,
                 'nip' => $validated['nip'] ?? null,
@@ -82,6 +82,13 @@ class TeacherController extends Controller
                 'department' => $validated['department'] ?? null,
             ]);
         });
+
+        ActivityLogger::log(
+            'teacher_created',
+            'Menambahkan data guru: ' . $teacher->full_name,
+            'TeacherProfile',
+            $teacher->id
+        );
 
         return redirect()->route('admin.teachers.index')
             ->with('success', 'Data guru berhasil ditambahkan.');
@@ -124,6 +131,13 @@ class TeacherController extends Controller
             'department' => $validated['department'] ?? null,
         ]);
 
+        ActivityLogger::log(
+            'teacher_updated',
+            'Memperbarui data guru: ' . $teacher->full_name,
+            'TeacherProfile',
+            $teacher->id
+        );
+
         return redirect()->route('admin.teachers.index')
             ->with('success', 'Data guru berhasil diperbarui.');
     }
@@ -143,6 +157,13 @@ class TeacherController extends Controller
         $teacher->user->update([
             'is_active' => false,
         ]);
+
+        ActivityLogger::log(
+            'teacher_deactivated',
+            'Menonaktifkan akun guru: ' . $teacher->full_name,
+            'TeacherProfile',
+            $teacher->id
+        );
 
         return redirect()->route('admin.teachers.index')
             ->with('success', 'Akun guru berhasil dinonaktifkan.');
@@ -175,6 +196,13 @@ class TeacherController extends Controller
         $teacher->user->update([
             'is_active' => true,
         ]);
+
+        ActivityLogger::log(
+            'teacher_restored',
+            'Mengaktifkan kembali akun guru: ' . $teacher->full_name,
+            'TeacherProfile',
+            $teacher->id
+        );
 
         return redirect()->route('admin.teachers.archive')
             ->with('success', 'Akun guru berhasil diaktifkan kembali.');

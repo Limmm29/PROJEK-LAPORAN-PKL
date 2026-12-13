@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Support\ActivityLogger;
 
 class StudentController extends Controller
 {
@@ -145,6 +146,15 @@ class StudentController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            ActivityLogger::log(
+                'student_created',
+                'Menambahkan data siswa: ' . $request->full_name,
+                'StudentProfile',
+                DB::table('student_profiles')
+                    ->where('nisn', $request->nisn)
+                    ->value('id')
+            );
         });
 
         return redirect()->route('admin.students.index')
@@ -197,6 +207,14 @@ class StudentController extends Controller
                     'address' => $request->address,
                     'updated_at' => now(),
                 ]);
+
+
+                ActivityLogger::log(
+                    'student_updated',
+                    'Memperbarui data siswa: ' . $request->full_name,
+                    'StudentProfile',
+                    $student->id
+                );
         });
 
         return redirect()->route('admin.students.index')
@@ -219,6 +237,13 @@ class StudentController extends Controller
                 'is_active' => false,
                 'updated_at' => now(),
             ]);
+
+        ActivityLogger::log(
+            'student_deactivated',
+            'Menonaktifkan akun siswa: ' . $student->full_name,
+            'StudentProfile',
+            $student->id
+        );
 
         return redirect()->route('admin.students.index')
             ->with('success', 'Akun siswa berhasil dinonaktifkan.');

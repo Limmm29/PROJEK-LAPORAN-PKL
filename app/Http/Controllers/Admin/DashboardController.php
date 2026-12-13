@@ -11,12 +11,24 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalStudents = User::where('role', 'student')->count();
-        $totalTeachers = User::where('role', 'teacher')->count();
+        $totalStudents = DB::table('student_profiles')
+            ->join('users', 'student_profiles.user_id', '=', 'users.id')
+            ->where('users.role', 'student')
+            ->where('users.is_active', true)
+            ->count();
+
+        $totalTeachers = DB::table('teacher_profiles')
+            ->join('users', 'teacher_profiles.user_id', '=', 'users.id')
+            ->where('users.role', 'teacher')
+            ->where('users.is_active', true)
+            ->count();
+
         $totalReports = Report::count();
 
-        $pendingTeachers = User::where('role', 'teacher')
-            ->where('is_active', false)
+        $pendingTeachers = DB::table('teacher_profiles')
+            ->join('users', 'teacher_profiles.user_id', '=', 'users.id')
+            ->where('users.role', 'teacher')
+            ->where('users.is_active', false)
             ->count();
 
         $recentActivities = DB::table('user_activities')
