@@ -78,15 +78,6 @@
             margin-bottom: 0;
         }
 
-        .back-link {
-            display: inline-block;
-            color: var(--blue);
-            text-decoration: none;
-            font-weight: 600;
-            margin-top: 25px;
-            margin-bottom: 5px;
-        }
-
         .section-title {
             font-weight: 800;
             color: var(--navy);
@@ -98,12 +89,11 @@
             border-radius: 17px;
             height: 100%;
             padding: 25px;
-            transition: .25s ease;
+            transition: box-shadow .25s ease, border-color .25s ease;
             box-shadow: 0 5px 20px rgba(20,45,78,.04);
         }
 
         .template-card:hover {
-            transform: translateY(-5px);
             box-shadow: 0 12px 30px rgba(20,45,78,.10);
             border-color: #c7d9ed;
         }
@@ -150,20 +140,81 @@
             color: var(--navy);
         }
 
+        /* Tombol utama */
         .btn-use {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 18px;
             background: var(--blue);
-            color: white;
-            border: none;
+            color: #fff;
+            border: 1px solid var(--blue);
             border-radius: 10px;
-            padding: 11px;
+            font-size: 12px;
             font-weight: 700;
-            font-size: 13px;
-            transition: .2s;
+            letter-spacing: .2px;
+            text-decoration: none;
+            box-shadow: none;
+            transition: all .2s ease;
         }
 
         .btn-use:hover {
             background: var(--navy);
-            color: white;
+            border-color: var(--navy);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* Tombol navbar */
+        .btn-report {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 18px;
+            background: #fff;
+            color: #38516d;
+            border: 1px solid #dce4ed;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .btn-report:hover {
+            background: var(--light-blue);
+            color: var(--blue);
+            border-color: var(--blue);
+        }
+
+        /* Pilihan metode */
+        .method-option {
+            display: block;
+            border: 1px solid #dce4ed;
+            border-radius: 12px;
+            padding: 18px;
+            text-decoration: none;
+            color: var(--navy);
+            background: #fff;
+            transition: all .2s ease;
+        }
+
+        .method-option:hover {
+            background: var(--light-blue);
+            border-color: var(--blue);
+            color: var(--navy);
+            transform: translateY(-2px);
+        }
+
+        .method-option small {
+            color: var(--text);
+        }
+        
+        .modal-content {
+            box-shadow: 0 15px 50px rgba(20,45,78,.15);
         }
 
         .empty-state {
@@ -210,7 +261,7 @@
         </a>
 
         <a href="{{ route('student.reports.index') }}"
-           class="btn btn-sm btn-outline-primary rounded-3 px-3">
+            class="btn-report">
             Daftar Laporan
         </a>
     </div>
@@ -255,6 +306,7 @@
 
             @if ($version)
                 <div class="col-md-6 col-lg-4">
+
                     <div class="template-card d-flex flex-column">
 
                         <div class="d-flex justify-content-between align-items-start">
@@ -283,13 +335,74 @@
                         </div>
 
                         <div class="mt-auto">
-                            <a href="{{ route('student.reports.generate', $version->id) }}"
-                               class="btn btn-use w-100">
-                                Gunakan Template 
-                            </a>
+                            <button type="button"
+                                    class="btn btn-use w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#methodModal{{ $version->id }}">
+                                Gunakan Template
+                            </button>
                         </div>
 
                     </div>
+
+                    {{-- Modal pilihan metode berada di luar kartu --}}
+                    <div class="modal fade"
+                         id="methodModal{{ $version->id }}"
+                         tabindex="-1"
+                         aria-labelledby="methodModalLabel{{ $version->id }}"
+                         aria-hidden="true">
+
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content border-0 rounded-4">
+
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="modal-title fw-bold"
+                                        id="methodModalLabel{{ $version->id }}">
+                                        Pilih Metode Penyusunan
+                                    </h5>
+
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Tutup"></button>
+                                </div>
+
+                                <div class="modal-body p-4">
+
+                                    <p class="text-muted small mb-3">
+                                        Pilih cara yang ingin kamu gunakan untuk menyusun laporan PKL.
+                                    </p>
+
+                                    <a href="{{ route('student.reports.generate', $version->id) }}?method=ai"
+                                       class="method-option mb-3">
+
+                                        <div class="fw-bold">
+                                            ✨ Generate dengan AI
+                                        </div>
+
+                                        <small class="d-block mt-1">
+                                            Bantu susun draf laporan secara otomatis.
+                                        </small>
+                                    </a>
+
+                                    <a href="{{ route('student.reports.generate', $version->id) }}?method=manual"
+                                       class="method-option">
+
+                                        <div class="fw-bold">
+                                            📝 Isi Manual seperti Word
+                                        </div>
+
+                                        <small class="d-block mt-1">
+                                            Tulis dan susun laporan sendiri.
+                                        </small>
+                                    </a>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             @endif
 
@@ -315,6 +428,8 @@
     </footer>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use DOMDocument;
+use DOMXPath;
 
 class ReportEditorController extends Controller
 {
@@ -39,6 +41,7 @@ class ReportEditorController extends Controller
 
         $sections = $report->sections()
             ->whereNull('parent_id')
+            ->with('children')
             ->orderBy('sequence_number')
             ->get();
 
@@ -46,6 +49,32 @@ class ReportEditorController extends Controller
             'report',
             'sections'
         ));
+    }
+
+    /**
+     * Mengambil isi HTML di dalam sebuah elemen.
+     */
+    private function getInnerHtml($element, $sectionTitle)
+    {
+        $html = '';
+        $headingRemoved = false;
+
+        foreach ($element->childNodes as $child) {
+            if (
+                !$headingRemoved &&
+                $child instanceof \DOMElement &&
+                in_array(strtolower($child->tagName), ['h1', 'h2', 'h3', 'h4'])
+            ) {
+                if (trim($child->textContent) === trim($sectionTitle)) {
+                    $headingRemoved = true;
+                    continue;
+                }
+            }
+
+            $html .= $element->ownerDocument->saveHTML($child);
+        }
+
+        return $html;
     }
 
     /**
@@ -65,32 +94,87 @@ class ReportEditorController extends Controller
             'report_title' => ['required', 'string', 'max:200'],
             'sections' => ['sometimes', 'array'],
             'sections.*' => ['nullable', 'string'],
+            'chapters' => ['sometimes', 'array'],
+            'chapters.*' => ['nullable', 'string'],
         ]);
 
         DB::transaction(function () use ($report, $validated) {
 
             $report->report_title = $validated['report_title'];
 
-            if (isset($validated['sections'])) {
-                foreach ($validated['sections'] as $sectionId => $content) {
+            // Simpan bagian yang memiliki editor sendiri.
+            foreach ($validated['sections'] ?? [] as $sectionId => $content) {
 
-                    $section = $report->sections()
-                        ->whereKey($sectionId)
-                        ->where('is_editable', true)
-                        ->first();
+                $section = $report->sections()
+                    ->whereKey($sectionId)
+                    ->where('is_editable', true)
+                    ->first();
 
-                    // Abaikan bagian yang bukan milik laporan
-                    // atau tidak boleh diedit.
-                    if (!$section) {
+                if (!$section) {
+                    continue;
+                }
+
+                $section->content = $content;
+                $section->is_completed =
+                    trim(strip_tags($content ?? '')) !== '';
+                $section->last_saved_at = now();
+                $section->save();
+            }
+
+            // Pisahkan isi editor BAB kembali ke setiap subbab.
+            foreach ($validated['chapters'] ?? [] as $chapterId => $html) {
+
+                $chapter = $report->sections()
+                    ->whereKey($chapterId)
+                    ->whereNull('parent_id')
+                    ->whereIn('section_code', ['BAB_I', 'BAB_II', 'BAB_III'])
+                    ->where('is_editable', true)
+                    ->first();
+
+                if (!$chapter || !filled($html)) {
+                    continue;
+                }
+
+                $dom = new DOMDocument('1.0', 'UTF-8');
+
+                $previousSetting = libxml_use_internal_errors(true);
+
+                $dom->loadHTML(
+                    '<?xml encoding="UTF-8"><div id="editor-root">' . $html . '</div>',
+                    LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+                );
+
+                libxml_clear_errors();
+                libxml_use_internal_errors($previousSetting);
+
+                $xpath = new DOMXPath($dom);
+
+                $children = $chapter->children()
+                    ->where('is_editable', true)
+                    ->orderBy('sequence_number')
+                    ->get();
+
+                foreach ($children as $child) {
+
+                    $element = $xpath->query(
+                        '//*[@data-report-section-id="' . (int) $child->id . '"]'
+                    )->item(0);
+
+                    // Jika penanda subbab tidak ditemukan, jangan kosongkan datanya.
+                    if (!$element) {
                         continue;
                     }
 
-                    $section->content = $content;
-                    $section->is_completed =
-                        trim(strip_tags($content ?? '')) !== '';
+                    $content = $this->getInnerHtml(
+                        $element,
+                        $child->section_title
+                    );
 
-                    $section->last_saved_at = now();
-                    $section->save();
+                    $child->content = $content;
+                    $child->is_completed =
+                        trim(strip_tags($content)) !== '';
+                    $child->last_saved_at = now();
+                    $child->save();
                 }
             }
 
@@ -123,6 +207,7 @@ class ReportEditorController extends Controller
 
         $sections = $report->sections()
             ->whereNull('parent_id')
+            ->with('children')
             ->orderBy('sequence_number')
             ->get();
 
@@ -132,4 +217,3 @@ class ReportEditorController extends Controller
         ));
     }
 }
-

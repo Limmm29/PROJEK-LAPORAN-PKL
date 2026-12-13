@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\TemplateVersion;
+use Illuminate\Http\Request;
 
 class ReportGeneratorController extends Controller
 {
-    public function show($versionId)
+    public function show(Request $request, $versionId)
     {
         $student = auth()->user()->studentProfile;
 
@@ -16,6 +17,14 @@ class ReportGeneratorController extends Controller
         $school = $student->school;
 
         abort_unless($school, 422, 'Data sekolah siswa belum tersedia.');
+
+        // Ambil metode penyusunan laporan
+        $method = $request->query('method', 'manual');
+
+        abort_unless(
+            in_array($method, ['ai', 'manual'], true),
+            404
+        );
 
         $templateVersion = TemplateVersion::with([
             'template.school',
@@ -43,7 +52,8 @@ class ReportGeneratorController extends Controller
             'templateVersion',
             'sections',
             'student',
-            'school'
+            'school',
+            'method'
         ));
     }
 }

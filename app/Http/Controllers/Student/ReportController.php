@@ -58,8 +58,35 @@ class ReportController extends Controller
         $validated = $request->validate([
             'template_version_id' => ['required', 'exists:template_versions,id'],
             'report_title' => ['required', 'string', 'max:200'],
+
+            'method' => ['required', 'in:ai,manual'],
+
+            'company_name' => ['required', 'string', 'max:200'],
+            'company_address' => ['nullable', 'string'],
+            'school_year' => ['nullable', 'string', 'max:20'],
+
+            'ai_job_field' => ['nullable', 'string', 'max:1000'],
+            'ai_activities' => ['nullable', 'string', 'max:10000'],
+            'ai_tools' => ['nullable', 'string', 'max:5000'],
+            'ai_results' => ['nullable', 'string', 'max:10000'],
+            'ai_additional_info' => ['nullable', 'string', 'max:5000'],
+
             'field_values' => ['nullable', 'array'],
             'field_values.*' => ['nullable', 'string', 'max:10000'],
+
+            'section_contents' => ['nullable', 'array'],
+            'section_contents.*' => ['nullable', 'string', 'max:50000'],
+
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,pdf,doc,docx',
+                'max:10240'
+            ],
+
+            'attachment_descriptions' => ['nullable', 'array'],
+            'attachment_descriptions.*' => ['nullable', 'string', 'max:255'],
         ]);
 
         $version = TemplateVersion::with('template')
@@ -86,12 +113,37 @@ class ReportController extends Controller
         $fieldValues = collect($validated['field_values'] ?? [])
             ->filter(fn ($value, $id) => in_array((string) $id, $allowedFieldIds, true));
 
+        $allowedSectionIds = $version->sections()
+            ->where('is_editable', true)
+            ->whereIn('section_code', ['PREFACE', 'BIBLIOGRAPHY'])
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
+
+        $sectionContents = collect($validated['section_contents'] ?? [])
+            ->filter(fn ($value, $id) => in_array((string) $id, $allowedSectionIds, true));
+
+        $aiInformation = null;
+
+        if ($validated['method'] === 'ai') {
+            $aiInformation = [
+                'job_field' => $validated['ai_job_field'] ?? null,
+                'activities' => $validated['ai_activities'] ?? null,
+                'tools' => $validated['ai_tools'] ?? null,
+                'results' => $validated['ai_results'] ?? null,
+                'additional_info' => $validated['ai_additional_info'] ?? null,
+            ];
+        }
+
         $report = DB::transaction(function () use (
             $student,
             $school,
             $version,
             $validated,
-            $fieldValues
+            $fieldValues,
+            $sectionContents,
+            $aiInformation,
+            $request
         ) {
             $report = Report::create([
                 'student_id' => $student->id,
@@ -99,6 +151,12 @@ class ReportController extends Controller
                 'template_version_id' => $version->id,
                 'report_code' => 'PKL-' . strtoupper(Str::random(12)),
                 'report_title' => $validated['report_title'],
+                'company_name' => $validated['company_name'],
+                'company_address' => $validated['company_address'] ?? null,
+                'school_year' => $validated['school_year'] ?? '2027',
+
+                'ai_information' => $aiInformation,
+
                 'school_snapshot' => [
                     'school_name' => $school->school_name,
                     'school_code' => $school->school_code,
@@ -109,6 +167,7 @@ class ReportController extends Controller
                     'logo' => $school->logo,
                     'principal_name' => $school->principal_name,
                 ],
+
                 'status' => 'draft',
             ]);
 
@@ -127,24 +186,111 @@ class ReportController extends Controller
                 ]);
             }
 
+            // Susun jawaban generator ke dalam isi setiap subbab.
+            foreach ($sections as $section) {
+                if (in_array($section->section_code, [
+                    'BAB_I',
+                    'BAB_II',
+                    'BAB_III',
+                ])) {
+                    $this->syncChapterFieldContents(
+                        $report,
+                        $section,
+                        $fieldValues
+                    );
+                }
+            }
+
+            foreach ($sectionContents as $sectionId => $content) {
+                $reportSection = $report->sections()
+                    ->where('template_section_id', $sectionId)
+                    ->first();
+
+                if ($reportSection) {
+                    $reportSection->update([
+                        'content' => $content,
+                        'is_completed' => filled($content),
+                        'last_saved_at' => now(),
+                    ]);
+                }
+            }
+
+            $this->saveAttachments($request, $report);
+
             return $report;
         });
 
         return redirect()
-            ->route('student.reports.index')
-            ->with('success', 'Laporan dan jawaban formulir berhasil disimpan.');
+            ->route('student.reports.editor', $report->id)
+            ->with('success', 'Laporan berhasil dibuat. Silakan mulai menyusun laporan.');
     }
+
+    
+
+    private function syncChapterFieldContents($report, $templateSection, $fieldValues)
+    {
+        $contentParts = [];
+
+        foreach ($templateSection->fields as $field) {
+            $value = $fieldValues->get($field->id);
+
+            if (!filled($value)) {
+                continue;
+            }
+
+            $contentParts[] = '<p><strong>'
+                . e($field->field_label)
+                . '</strong></p><p>'
+                . nl2br(e($value))
+                . '</p>';
+        }
+
+        $reportSection = $report->sections()
+            ->where('template_section_id', $templateSection->id)
+            ->first();
+
+        if ($reportSection && !empty($contentParts)) {
+            $reportSection->update([
+                'content' => implode("\n", $contentParts),
+                'is_completed' => true,
+                'last_saved_at' => now(),
+            ]);
+        }
+
+        foreach ($templateSection->children as $child) {
+            $this->syncChapterFieldContents(
+                $report,
+                $child,
+                $fieldValues
+            );
+        }
+    }
+
+
 
     private function copySections($report, $sections, $parentId = null)
     {
         foreach ($sections as $section) {
+
+            $defaultContent = $section->default_content;
+
+            // Hilangkan judul BAB lama yang tersimpan sebagai isi awal.
+            if (in_array($section->section_code, [
+                'IDENTITAS_SISWA',
+                'BAB_I',
+                'BAB_II',
+                'BAB_III',
+            ])) {
+                $defaultContent = null;
+            }
+
             $reportSection = $report->sections()->create([
                 'template_section_id' => $section->id,
                 'parent_id' => $parentId,
                 'section_code' => $section->section_code,
                 'section_title' => $section->section_title,
                 'section_type' => $section->section_type,
-                'content' => $section->default_content,
+                'content' => $defaultContent,
                 'sequence_number' => $section->sequence_number,
                 'is_required' => $section->is_required,
                 'is_editable' => $section->is_editable,
@@ -167,7 +313,13 @@ class ReportController extends Controller
         abort_unless($student, 403, 'Profil siswa belum tersedia.');
 
         $report = Report::where('student_id', $student->id)
-            ->with(['sections', 'templateVersion.template'])
+            ->with([
+                'sections.templateSection.fields',
+                'sections.children',
+                'fieldValues',
+                'attachments',
+                'templateVersion'
+            ])
             ->findOrFail($id);
 
         return view('student.reports.show', compact('report'));
@@ -188,5 +340,43 @@ class ReportController extends Controller
         return redirect()
             ->route('student.reports.index')
             ->with('success', 'Laporan draft berhasil dihapus.');
+    }
+
+    private function saveAttachments(Request $request, Report $report): void
+    {
+        if (!$request->hasFile('attachments')) {
+            return;
+        }
+
+        $appendixSection = $report->sections()
+            ->where('section_code', 'APPENDIX')
+            ->first();
+
+        foreach ($request->file('attachments') as $index => $file) {
+            if (!$file || !$file->isValid()) {
+                continue;
+            }
+
+            $path = $file->store(
+                'reports/' . $report->id . '/attachments',
+                'public'
+            );
+
+            $report->attachments()->create([
+                'report_section_id' => $appendixSection?->id,
+                'uploaded_by' => auth()->id(),
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'file_type' => strtolower($file->getClientOriginalExtension()),
+                'mime_type' => $file->getMimeType(),
+                'file_size' => $file->getSize(),
+                'description' => $request->input(
+                    'attachment_descriptions.' . $index,
+                    'Lampiran PKL'
+                ),
+                'is_included_in_pdf' => false,
+                'is_active' => true,
+            ]);
+        }
     }
 }
