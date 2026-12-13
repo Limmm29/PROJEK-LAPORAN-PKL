@@ -259,6 +259,11 @@
             color: #23834c;
         }
 
+        .reopened {
+            background: #fde8e8;
+            color: #b42318;
+        }
+
         .empty {
             text-align: center;
             padding: 40px 15px !important;
@@ -457,7 +462,7 @@
                             </td>
 
                             <td class="student-name">
-                                {{ $comment->review->submission->submitter->name ?? '-' }}
+                                {{ $comment->review->submission->report->student->full_name ?? '-' }}
                             </td>
 
                             <td>
@@ -465,7 +470,22 @@
                             </td>
 
                             <td>
-                                {{ ucfirst($comment->comment_type) }}
+                                @switch($comment->comment_type)
+                                    @case('general')
+                                        Umum
+                                        @break
+
+                                    @case('correction')
+                                        Koreksi
+                                        @break
+
+                                    @case('suggestion')
+                                        Saran
+                                        @break
+
+                                    @default
+                                        {{ ucfirst($comment->comment_type) }}
+                                @endswitch
                             </td>
 
                             <td>
@@ -473,13 +493,24 @@
                             </td>
 
                             <td>
-                                <span class="status {{ in_array($comment->resolution_status, ['resolved', 'student_fixed']) ? 'success' : '' }}">
-                                    {{ ucfirst(str_replace('_', ' ', $comment->resolution_status)) }}
+                                @php
+                                    $statusLabels = [
+                                        'open' => 'Menunggu Perbaikan',
+                                        'student_fixed' => 'Sudah Diperbaiki',
+                                        'resolved' => 'Selesai',
+                                        'reopened' => 'Perlu Diperbaiki Lagi',
+                                    ];
+                                @endphp
+
+                                <span class="status
+                                    {{ in_array($comment->resolution_status, ['resolved', 'student_fixed']) ? 'success' : '' }}
+                                    {{ $comment->resolution_status === 'reopened' ? 'reopened' : '' }}">
+                                    {{ $statusLabels[$comment->resolution_status] ?? ucfirst($comment->resolution_status) }}
                                 </span>
                             </td>
 
                             <td>
-                                {{ $comment->created_at->format('d/m/Y') }}
+                                {{ $comment->created_at?->format('d/m/Y') ?? '-' }}
                             </td>
                         </tr>
 

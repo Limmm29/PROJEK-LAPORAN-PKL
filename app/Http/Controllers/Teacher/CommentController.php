@@ -22,8 +22,11 @@ class CommentController extends Controller
             'commenter',
             'replies.commenter',
         ])
-            ->whereHas('review', function ($query) {
-                $query->where('reviewer_id', Auth::id());
+            ->whereHas('review', function ($query) use ($teacher) {
+                $query->where('reviewer_id', Auth::id())
+                    ->whereHas('submission', function ($submissionQuery) use ($teacher) {
+                        $submissionQuery->where('teacher_id', $teacher->id);
+                    });
             })
             ->latest()
             ->paginate(10);
@@ -59,8 +62,14 @@ class CommentController extends Controller
             ],
         ]);
 
+        $teacher = TeacherProfile::where('user_id', Auth::id())
+            ->firstOrFail();
+
         $review = ReportReview::where('id', $validated['review_id'])
             ->where('reviewer_id', Auth::id())
+            ->whereHas('submission', function ($query) use ($teacher) {
+                $query->where('teacher_id', $teacher->id);
+            })
             ->firstOrFail();
 
         if (!empty($validated['parent_comment_id'])) {
