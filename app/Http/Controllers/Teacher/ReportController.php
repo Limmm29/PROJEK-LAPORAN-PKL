@@ -18,7 +18,7 @@ class ReportController extends Controller
             'report',
             'submitter',
         ])
-            ->where('teacher_id', $teacher->id)
+            ->where('recipient_teacher_id', $teacher->id)
             ->latest('submitted_at')
             ->paginate(10);
 
@@ -41,7 +41,7 @@ class ReportController extends Controller
             'reviews.reviewer',
             'reviews.comments.commenter',
         ])
-            ->where('teacher_id', $teacher->id)
+            ->where('recipient_teacher_id', $teacher->id)
             ->findOrFail($id);
 
         return view('teacher.reports.show', compact(
