@@ -22,10 +22,6 @@
                     <td>{{ $student->full_name }}</td>
                 </tr>
                 <tr>
-                    <th>NIS</th>
-                    <td>{{ $student->nis }}</td>
-                </tr>
-                <tr>
                     <th>NISN</th>
                     <td>{{ $student->nisn }}</td>
                 </tr>

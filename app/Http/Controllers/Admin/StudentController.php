@@ -15,6 +15,7 @@ class StudentController extends Controller
             ->leftJoin('schools', 'student_profiles.school_id', '=', 'schools.id')
             ->join('users', 'student_profiles.user_id', '=', 'users.id')
             ->where('users.is_active', true)
+            ->where('users.role', 'student')
             ->select(
                 'student_profiles.*',
                 'schools.school_name as school_name'
@@ -22,8 +23,7 @@ class StudentController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('student_profiles.full_name', 'like', "%$search%")
-                        ->orWhere('student_profiles.nisn', 'like', "%$search%")
-                        ->orWhere('student_profiles.nis', 'like', "%$search%");
+                        ->orWhere('student_profiles.nisn', 'like', "%$search%");
                 });
             })
             ->orderBy('student_profiles.full_name')
@@ -50,7 +50,6 @@ class StudentController extends Controller
 
         return view('admin.students.archive', compact('students'));
     }
-
 
     public function show($id)
     {
@@ -109,8 +108,7 @@ class StudentController extends Controller
     {
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'nis' => 'required|unique:student_profiles,nis',
-            'nisn' => 'required|unique:student_profiles,nisn',
+            'nisn' => 'required|string|max:20|unique:student_profiles,nisn',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:8',
             'gender' => 'required|in:male,female',
@@ -134,7 +132,6 @@ class StudentController extends Controller
             DB::table('student_profiles')->insert([
                 'user_id' => $userId,
                 'full_name' => $request->full_name,
-                'nis' => $request->nis,
                 'nisn' => $request->nisn,
                 'gender' => $request->gender,
                 'class_name' => $request->class_name,
@@ -154,7 +151,6 @@ class StudentController extends Controller
             ->with('success', 'Data siswa berhasil ditambahkan.');
     }
 
-
     public function update(Request $request, $id)
     {
         $student = DB::table('student_profiles')
@@ -167,8 +163,7 @@ class StudentController extends Controller
 
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'nis' => 'required|unique:student_profiles,nis,' . $id,
-            'nisn' => 'required|unique:student_profiles,nisn,' . $id,
+            'nisn' => 'required|string|max:20|unique:student_profiles,nisn,' . $id,
             'email' => 'required|email|unique:users,email,' . $student->user_id,
             'gender' => 'required|in:male,female',
             'class_name' => 'required',
@@ -190,7 +185,6 @@ class StudentController extends Controller
                 ->where('id', $student->id)
                 ->update([
                     'full_name' => $request->full_name,
-                    'nis' => $request->nis,
                     'nisn' => $request->nisn,
                     'gender' => $request->gender,
                     'class_name' => $request->class_name,
@@ -230,7 +224,6 @@ class StudentController extends Controller
             ->with('success', 'Akun siswa berhasil dinonaktifkan.');
     }
 
-    
     public function restore($id)
     {
         $student = DB::table('student_profiles')
@@ -252,5 +245,4 @@ class StudentController extends Controller
         return redirect()->route('admin.students.archive')
             ->with('success', 'Akun siswa berhasil diaktifkan kembali.');
     }
-
 }

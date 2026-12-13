@@ -96,7 +96,6 @@
                                 <tr>
                                     <td>{{ $students->firstItem() + $loop->index }}</td>
                                     <td>{{ $student->full_name }}</td>
-                                    <td>{{ $student->nis }}</td>
                                     <td>{{ $student->nisn }}</td>
                                     <td>{{ $student->class_name }}</td>
                                     <td>{{ $student->major }}</td>

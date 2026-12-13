@@ -96,7 +96,7 @@
                             type="text"
                             name="search"
                             class="form-control"
-                            placeholder="Cari nama, NIS, atau NISN..."
+                            placeholder="Cari nama atau NISN..."
                             value="{{ request('search') }}"
                         >
 
@@ -118,7 +118,6 @@
                             <tr>
                                 <th>No.</th>
                                 <th>Nama Siswa</th>
-                                <th>NIS</th>
                                 <th>NISN</th>
                                 <th>Kelas</th>
                                 <th>Jurusan</th>
@@ -132,7 +131,6 @@
                                 <tr>
                                     <td>{{ $students->firstItem() + $loop->index }}</td>
                                     <td>{{ $student->full_name }}</td>
-                                    <td>{{ $student->nis }}</td>
                                     <td>{{ $student->nisn }}</td>
                                     <td>{{ $student->class_name }}</td>
                                     <td>{{ $student->major }}</td>
@@ -164,7 +162,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted py-4">
+                                    <td colspan="7" class="text-center text-muted py-4">
                                         Data siswa belum tersedia.
                                     </td>
                                 </tr>
