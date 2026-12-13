@@ -218,10 +218,6 @@
 
 <div class="container pb-4">
 
-    <a href="{{ route('student.reports.index') }}" class="back-link">
-        Kembali ke Daftar Laporan
-    </a>
-
     <div class="page-header">
         <div style="position:relative; z-index:1;">
             <span class="badge bg-light text-primary mb-3">
@@ -289,7 +285,7 @@
                         <div class="mt-auto">
                             <a href="{{ route('student.reports.generate', $version->id) }}"
                                class="btn btn-use w-100">
-                                Gunakan Template →
+                                Gunakan Template 
                             </a>
                         </div>
 
