@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RuangPKL - Platform Laporan Digital</title>
+    <title>{{ $settings['app_name'] ?? 'RuangPKL' }} - Platform Laporan Digital</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -751,7 +751,7 @@
         <a class="navbar-brand" href="#beranda">
             <img src="{{ asset('images/logo.png') }}" alt="Logo RuangPKL" class="brand-icon">
             <span>
-                RUANG<span style="color:#1e5b99;">PKL</span>
+                {{ $settings['app_name'] ?? 'RuangPKL' }}
                 <small class="brand-subtitle">PLATFORM LAPORAN DIGITAL</small>
             </span>
         </a>
@@ -806,10 +806,7 @@
                 </h1>
 
                 <p class="hero-description">
-                    RuangPKL membantu siswa menyusun dan mengelola
-                    laporan Praktik Kerja Lapangan secara digital,
-                    terstruktur, dan mudah. Guru juga dapat memberikan
-                    bimbingan serta memantau perkembangan laporan.
+                    {{ $settings['app_description'] ?? 'Sistem Pengelolaan Laporan Praktik Kerja Lapangan' }}
                 </p>
 
                 <a href="{{ url('/login') }}" class="btn-start">
@@ -1082,9 +1079,7 @@
                 </div>
 
                 <p class="footer-description">
-                    Sistem Informasi Praktik Kerja Lapangan untuk
-                    mendukung penyusunan laporan, bimbingan guru,
-                    dan pengelolaan laporan secara digital.
+                    {{ $settings['app_description'] ?? 'Sistem Pengelolaan Laporan Praktik Kerja Lapangan' }}
                 </p>
             </div>
 

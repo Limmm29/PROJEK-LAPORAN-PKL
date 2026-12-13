@@ -50,11 +50,11 @@
                     <input type="file"
                            name="file"
                            class="form-control"
-                           accept=".jpg,.jpeg,.png,.pdf"
+                           accept="{{ collect(explode(',', $allowedTypes))->map(fn($type) => '.' . trim($type))->implode(',') }}"
                            required>
 
                     <small class="text-muted">
-                        Format JPG, JPEG, PNG, PDF. Maksimal 10 MB.
+                        Format {{ strtoupper(str_replace(',', ', ', $allowedTypes)) }}.Maksimal {{ $maxSize }} MB.
                     </small>
                 </div>
 

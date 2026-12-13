@@ -343,6 +343,11 @@
                                         Lihat
                                     </a>
 
+                                    <a href="{{ route('student.reports.editor', $report->id) }}"
+                                    class="btn btn-sm btn-success btn-action">
+                                        Edit
+                                    </a>
+
                                     @if ($report->status === 'draft')
                                         <form action="{{ route('student.reports.destroy', $report->id) }}"
                                               method="POST"

@@ -26,12 +26,7 @@
                         value="{{ old('full_name', $student->full_name) }}" required>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">NIS</label>
-                        <input type="text" name="nis" class="form-control"
-                            value="{{ old('nis', $student->nis) }}" required>
-                    </div>
+                <div class="mb-3">
 
                     <div class="col-md-6 mb-3">
                         <label class="form-label">NISN</label>

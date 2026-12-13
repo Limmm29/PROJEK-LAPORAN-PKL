@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,9 +29,18 @@ class ReportAttachmentController extends Controller
             ->latest()
             ->get();
 
+        $settings = SystemSetting::whereNull('school_id')
+            ->pluck('setting_value', 'setting_key');
+
+        $maxSize = (int) ($settings['max_attachment_size'] ?? 10);
+
+        $allowedTypes = $settings['allowed_attachment_types'] ?? 'jpg,jpeg,png,pdf,docx';
+
         return view('student.reports.attachments', compact(
             'report',
-            'attachments'
+            'attachments',
+            'maxSize',
+            'allowedTypes'
         ));
     }
 
@@ -44,10 +54,29 @@ class ReportAttachmentController extends Controller
             'Laporan tidak dapat diubah.'
         );
 
+        $settings = SystemSetting::whereNull('school_id')
+            ->pluck('setting_value', 'setting_key');
+
+        $maxSize = (int) ($settings['max_attachment_size'] ?? 10);
+
+        $allowedTypes = $settings['allowed_attachment_types'] ?? 'jpg,jpeg,png,pdf,docx';
+
+        $allowedTypes = array_filter(array_map('trim', explode(',', $allowedTypes)));
+
         $validated = $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'file' => [
+                'required',
+                'file',
+                'mimes:' . implode(',', $allowedTypes),
+                'max:' . ($maxSize * 1024),
+            ],
             'description' => 'nullable|string|max:255',
             'report_section_id' => 'nullable|integer',
+        ], [
+            'file.required' => 'Silakan pilih file yang ingin diunggah.',
+            'file.file' => 'File yang diunggah tidak valid.',
+            'file.mimes' => 'Format file tidak diizinkan.',
+            'file.max' => 'Ukuran file tidak boleh lebih dari ' . $maxSize . ' MB.',
         ]);
 
         if (!empty($validated['report_section_id'])) {
