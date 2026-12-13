@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReviewComment;
+use App\Models\TeacherProfile;
 use Illuminate\Support\Facades\Auth;
 
 class RevisionController extends Controller
 {
     public function index()
     {
+        $teacher = TeacherProfile::where('user_id', Auth::id())->firstOrFail();
+
         $revisions = ReviewComment::with([
             'review.submission.report',
             'reportSection',
@@ -24,7 +27,8 @@ class RevisionController extends Controller
             ->paginate(10);
 
         return view('teacher.revisions.index', compact(
-            'revisions'
+            'revisions',
+            'teacher'
         ));
     }
 }

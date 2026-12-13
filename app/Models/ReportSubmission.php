@@ -10,10 +10,11 @@ class ReportSubmission extends Model
 {
     protected $fillable = [
         'report_id',
+        'report_version_id',
         'submitted_by',
-        'recipient_teacher_id',
+        'teacher_id',
         'submission_number',
-        'student_note',
+        'submission_note',
         'status',
         'submitted_at',
     ];
@@ -40,7 +41,7 @@ class ReportSubmission extends Model
     {
         return $this->belongsTo(
             TeacherProfile::class,
-            'recipient_teacher_id'
+            'teacher_id'
         );
     }
 
