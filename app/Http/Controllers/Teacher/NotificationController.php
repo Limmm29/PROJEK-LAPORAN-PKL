@@ -11,16 +11,23 @@ class NotificationController extends Controller
     
     public function index()
     {
+        $teacher = Auth::user()->teacherProfile;
+
         $notifications = Notification::where('user_id', Auth::id())
             ->latest()
             ->paginate(10);
 
+        $unreadCount = Notification::where('user_id', Auth::id())
+            ->whereNull('read_at')
+            ->count();
+
         return view('teacher.notifications.index', compact(
-            'notifications'
+            'teacher',
+            'notifications',
+            'unreadCount'
         ));
     }
-
-    
+        
     public function markAsRead($id)
     {
         $notification = Notification::where('user_id', Auth::id())

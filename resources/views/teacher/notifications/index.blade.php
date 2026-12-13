@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi - RuangPKL</title>
+    <title>Notifikasi | RuangPKL</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -24,14 +24,16 @@
             width: 250px;
             height: 100vh;
             position: fixed;
+            left: 0;
+            top: 0;
             background: #142d4e;
             padding: 30px 20px;
+            color: white;
         }
 
         .brand {
             font-size: 23px;
             font-weight: 800;
-            color: white;
             margin-bottom: 45px;
         }
 
@@ -40,20 +42,21 @@
         }
 
         .menu-title {
-            color: #9aafc8;
             font-size: 11px;
+            color: #a8bad0;
+            margin: 25px 12px 12px;
+            text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 15px;
         }
 
         .menu a {
             display: block;
-            color: #d4dfed;
+            color: #dce8f5;
             text-decoration: none;
-            font-size: 13px;
             padding: 13px 14px;
             border-radius: 9px;
-            margin-bottom: 5px;
+            margin-bottom: 7px;
+            font-size: 13px;
         }
 
         .menu a:hover,
@@ -64,14 +67,15 @@
 
         .logout {
             margin-top: 35px;
+            border: none;
             width: 100%;
             padding: 12px;
-            border: none;
             border-radius: 9px;
             background: #285889;
             color: white;
-            cursor: pointer;
             font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .main {
@@ -83,6 +87,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
             margin-bottom: 30px;
         }
 
@@ -91,14 +96,22 @@
             color: #142d4e;
         }
 
-        .description {
+        .topbar p {
+            color: #7b899b;
             font-size: 13px;
-            color: #8290a3;
             margin-top: 7px;
         }
 
+        .profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
         .summary {
-            background: linear-gradient(110deg, #142d4e, #285889);
+            background: linear-gradient(120deg, #142d4e, #285889);
             padding: 25px 28px;
             border-radius: 16px;
             color: white;
@@ -107,69 +120,79 @@
 
         .summary p {
             font-size: 13px;
-            opacity: .85;
+            color: #d9e8f8;
             margin-bottom: 10px;
         }
 
         .summary h2 {
-            font-size: 27px;
+            font-size: 30px;
         }
 
         .content-card {
             background: white;
             padding: 25px;
             border-radius: 16px;
-            box-shadow: 0 4px 18px rgba(20, 45, 78, .04);
+            box-shadow: 0 4px 18px #142d4e08;
         }
 
         .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            gap: 12px;
         }
 
-        .card-header h3 {
-            font-size: 17px;
+        .card-header h2 {
             color: #142d4e;
+            font-size: 17px;
+        }
+
+        .card-header span {
+            color: #8794a5;
+            font-size: 12px;
         }
 
         .mark-all {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
             background: #285889;
             color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
             font-family: inherit;
             font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
         }
 
+        .mark-all:hover {
+            background: #142d4e;
+        }
+
         .table-wrapper {
-            width: 100%;
             overflow-x: auto;
         }
 
         table {
             width: 100%;
-            min-width: 700px;
             border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf1f6;
+            font-size: 12px;
         }
 
         th {
+            color: #8290a2;
             background: #f8fafd;
-            color: #718096;
-            font-size: 11px;
-            text-align: left;
-            padding: 15px 12px;
         }
 
         td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #edf1f5;
-            font-size: 12px;
-            vertical-align: middle;
+            color: #526174;
         }
 
         .notification-title {
@@ -188,40 +211,41 @@
             display: inline-block;
             padding: 6px 10px;
             border-radius: 20px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
+            white-space: nowrap;
         }
 
         .unread {
-            background: #e8f2ff;
-            color: #285889;
+            background: #fff3d9;
+            color: #a36b00;
         }
 
         .read {
-            background: #edf2f7;
-            color: #718096;
+            background: #e1f7eb;
+            color: #23834c;
         }
 
         .read-button {
-            background: none;
             border: none;
+            background: none;
             color: #285889;
             font-family: inherit;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
         }
 
         .empty {
             text-align: center;
             padding: 45px 15px;
-            color: #8290a3;
-            font-size: 13px;
+            color: #9aa5b3;
+            line-height: 1.8;
         }
 
         .success {
-            background: #e8f7ee;
-            color: #247344;
+            background: #e1f7eb;
+            color: #23834c;
             padding: 12px 15px;
             border-radius: 9px;
             margin-bottom: 20px;
@@ -232,16 +256,25 @@
             margin-top: 20px;
         }
 
+        .pagination nav p {
+            font-size: 12px;
+            color: #8290a2;
+        }
+
         @media (max-width: 700px) {
             .sidebar {
-                position: relative;
                 width: 100%;
                 height: auto;
-                padding: 20px;
+                position: relative;
+                padding: 18px;
             }
 
             .brand {
-                margin-bottom: 20px;
+                margin-bottom: 15px;
+            }
+
+            .menu-title {
+                display: none;
             }
 
             .menu {
@@ -252,6 +285,8 @@
 
             .menu a {
                 white-space: nowrap;
+                font-size: 11px;
+                margin: 0;
             }
 
             .main {
@@ -260,7 +295,8 @@
             }
 
             .topbar {
-                display: block;
+                align-items: flex-start;
+                flex-direction: column;
             }
 
             .content-card {
@@ -274,12 +310,13 @@
         }
     </style>
 </head>
+
 <body>
 
 <aside class="sidebar">
     <div class="brand">Ruang<span>PKL</span></div>
 
-    <div class="menu-title">MENU UTAMA</div>
+    <div class="menu-title">Menu Utama</div>
 
     <nav class="menu">
         <a href="{{ route('teacher.dashboard') }}">Dashboard</a>
@@ -302,27 +339,37 @@
     <div class="topbar">
         <div>
             <h1>Notifikasi</h1>
-            <p class="description">Informasi dan pemberitahuan terkait aktivitas PKL siswa.</p>
+            <p>Informasi dan pemberitahuan terkait aktivitas PKL siswa.</p>
+        </div>
+
+        <div class="profile">
+            {{ $teacher->full_name }}
         </div>
     </div>
 
     @if(session('success'))
-        <div class="success">{{ session('success') }}</div>
+        <div class="success">
+            {{ session('success') }}
+        </div>
     @endif
 
     <section class="summary">
         <p>Total notifikasi belum dibaca</p>
-        <h2>{{ $notifications->getCollection()->whereNull('read_at')->count() + ($notifications->total() - $notifications->count()) * 0 }} Notifikasi</h2>
+        <h2>{{ $unreadCount }} Notifikasi</h2>
     </section>
 
     <section class="content-card">
+
         <div class="card-header">
-            <h3>Daftar Notifikasi</h3>
+            <h2>Daftar Notifikasi</h2>
 
             <form action="{{ route('teacher.notifications.read-all') }}" method="POST">
                 @csrf
                 @method('PATCH')
-                <button type="submit" class="mark-all">Tandai Semua Dibaca</button>
+
+                <button type="submit" class="mark-all">
+                    Tandai Semua Dibaca
+                </button>
             </form>
         </div>
 
@@ -341,19 +388,22 @@
                 <tbody>
                     @forelse($notifications as $notification)
                         <tr>
-                            <td>{{ $loop->iteration + ($notifications->currentPage() - 1) * $notifications->perPage() }}</td>
+                            <td>
+                                {{ $notifications->firstItem() + $loop->index }}
+                            </td>
 
                             <td>
                                 <div class="notification-title">
                                     {{ $notification->title }}
                                 </div>
+
                                 <div class="notification-message">
                                     {{ $notification->message }}
                                 </div>
                             </td>
 
                             <td>
-                                {{ $notification->created_at?->format('d M Y, H:i') ?? '-' }}
+                                {{ $notification->created_at?->format('d/m/Y H:i') ?? '-' }}
                             </td>
 
                             <td>
@@ -369,7 +419,10 @@
                                     <form action="{{ route('teacher.notifications.read', $notification->id) }}" method="POST">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="read-button">Tandai Dibaca</button>
+
+                                        <button type="submit" class="read-button">
+                                            Tandai Dibaca
+                                        </button>
                                     </form>
                                 @else
                                     -
@@ -390,6 +443,7 @@
         <div class="pagination">
             {{ $notifications->links() }}
         </div>
+
     </section>
 
 </main>
