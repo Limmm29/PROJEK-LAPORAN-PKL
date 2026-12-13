@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Support\ActivityLogger;
 
 class AuthController extends Controller
 {
@@ -65,6 +66,11 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
 
         $request->session()->regenerate();
+
+        ActivityLogger::log(
+            'user_login',
+            'Login ke sistem sebagai ' . $user->role . '.'
+        );
 
         // Arahkan sesuai role
         return $this->redirectByRole($user->role);
@@ -169,6 +175,12 @@ class AuthController extends Controller
             }
         });
 
+        ActivityLogger::log(
+            $data['role'] === 'student' ? 'student_registered' : 'teacher_registered',
+            ($data['role'] === 'student' ? 'Siswa' : 'Guru') .
+            ' baru mendaftar: ' . $data['name']
+        );
+
         return redirect()
             ->route('login')
             ->with(
@@ -182,6 +194,11 @@ class AuthController extends Controller
     // Proses logout
     public function logout(Request $request)
     {
+        ActivityLogger::log(
+            'user_logout',
+            'Logout dari sistem.'
+        );
+
         Auth::logout();
 
         $request->session()->invalidate();
