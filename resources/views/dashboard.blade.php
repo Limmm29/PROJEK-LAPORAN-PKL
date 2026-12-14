@@ -556,9 +556,19 @@
         }
 
         .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
             font-size: 20px;
             font-weight: 800;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .footer-brand .brand-icon {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            flex-shrink: 0;
         }
 
         .footer-description {
@@ -833,7 +843,7 @@
                     <div class="image-frame">
 
                         <img
-                            src="{{ asset('images/ruangpkl-hero.png') }}"
+                            src="{{ asset('images/cover.jpeg') }}"
                             alt="Ilustrasi siswa menggunakan RuangPKL"
                             class="hero-image"
                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -1075,7 +1085,8 @@
 
             <div class="col-lg-5">
                 <div class="footer-brand">
-                    🎓 RUANGPKL
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo RuangPKL" class="brand-icon">
+                    <span>RUANGPKL</span>
                 </div>
 
                 <p class="footer-description">
