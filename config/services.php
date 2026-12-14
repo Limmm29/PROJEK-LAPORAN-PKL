@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Konfigurasi lainnya tetap dipertahankan.
+
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+    ],
+
 ];

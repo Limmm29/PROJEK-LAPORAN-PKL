@@ -41,7 +41,9 @@ class ReportEditorController extends Controller
 
         $sections = $report->sections()
             ->whereNull('parent_id')
-            ->with('children')
+            ->with(['children' => function ($query) {
+                $query->orderBy('sequence_number');
+            }])
             ->orderBy('sequence_number')
             ->get();
 

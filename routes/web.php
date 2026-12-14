@@ -188,6 +188,9 @@ Route::prefix('student/reports')
         Route::get('/generate/{versionId}', [ReportGeneratorController::class, 'show'])
             ->name('generate');
 
+        Route::post('/generate/{versionId}/manual', [ReportGeneratorController::class, 'createManual'])
+            ->name('generate.manual');
+            
         Route::get('/{reportId}/attachments', [ReportAttachmentController::class, 'index'])
             ->name('attachments.index');
 

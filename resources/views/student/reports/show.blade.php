@@ -4,110 +4,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Laporan | RuangPKL</title>
+    <title>Lihat Laporan | RuangPKL</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         :root {
             --navy: #142d4e;
             --blue: #1e5b99;
+            --light-blue: #eaf2fb;
             --background: #f4f7fb;
+            --muted: #8293a8;
+            --border: #e7edf5;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             background: var(--background);
-            color: var(--navy);
-            font-family: "Segoe UI", sans-serif;
+            color: #334155;
+            font-family: "Segoe UI", Arial, sans-serif;
         }
 
+        /* NAVBAR - MENGIKUTI DASHBOARD */
         .navbar {
-            background: white;
-            padding: 14px 0;
-            box-shadow: 0 4px 25px rgba(20,45,78,.07);
+            background: rgba(255,255,255,.97);
+            padding: 13px 0;
+            box-shadow: 0 4px 25px rgba(20,45,78,.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(12px);
         }
 
-        .brand {
-            color: var(--navy);
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--navy) !important;
             font-size: 21px;
             font-weight: 800;
             text-decoration: none;
+            letter-spacing: -.5px;
         }
 
-        .brand small {
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            object-fit: contain;
+        }
+
+        .brand-subtitle {
             display: block;
-            color: #8293a8;
             font-size: 9px;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.6px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .btn-navbar {
+            border: 1px solid #d7e1ed;
+            color: var(--navy);
+            background: white;
+            border-radius: 9px;
+            padding: 9px 17px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .btn-navbar:hover {
+            background: var(--light-blue);
+            color: var(--blue);
+            border-color: #c7d9ed;
+        }
+
+        /* HALAMAN */
+        .main-container {
+            max-width: 1200px;
         }
 
         .page-header {
+            position: relative;
+            overflow: hidden;
             background: linear-gradient(120deg, #142d4e, #1e5b99);
-            border-radius: 18px;
+            border-radius: 17px;
             padding: 30px;
             color: white;
-            margin-top: 30px;
+            margin-top: 28px;
+            box-shadow: 0 8px 25px rgba(20,45,78,.10);
         }
 
+        .page-header::before {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border: 32px solid rgba(255,255,255,.06);
+            border-radius: 50%;
+            right: -45px;
+            top: -90px;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-label {
+            display: inline-block;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.2);
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 13px;
+        }
+
+        .page-header h3 {
+            font-size: 23px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .page-header p {
+            color: rgba(255,255,255,.75);
+            font-size: 12px;
+        }
+
+        /* PANEL */
         .panel {
             background: white;
-            border: 1px solid #e7edf5;
+            border: 1px solid var(--border);
             border-radius: 15px;
             padding: 24px;
-            box-shadow: 0 5px 20px rgba(20,45,78,.04);
+            box-shadow: 0 4px 18px rgba(20,45,78,.035);
             margin-bottom: 20px;
         }
 
         .section-title {
             color: var(--navy);
+            font-size: 17px;
             font-weight: 800;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e7edf5;
-            margin-bottom: 18px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 12px;
         }
 
         .info-label {
-            color: #8293a8;
-            font-size: 12px;
+            color: var(--muted);
+            font-size: 11px;
             margin-bottom: 5px;
         }
 
         .info-value {
-            font-weight: 600;
-            font-size: 14px;
+            color: var(--navy);
+            font-weight: 700;
+            font-size: 13px;
             overflow-wrap: anywhere;
         }
 
-        .content-box {
-            background: #f8fafd;
-            border: 1px solid #e7edf5;
-            border-radius: 10px;
-            padding: 16px;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            font-size: 14px;
-            line-height: 1.8;
+        .info-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-blue);
+            color: var(--blue);
+            border-radius: 11px;
+            font-size: 19px;
         }
 
-        .cover-box {
-            background: white;
-            border: 1px solid #dce4ee;
-            border-radius: 10px;
-            padding: 45px 25px;
-            text-align: center;
-            line-height: 1.9;
-        }
-
-        .cover-box h5 {
-            font-weight: 800;
-            margin-bottom: 25px;
-        }
-
+        /* STATUS */
         .status-badge {
             display: inline-block;
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-size: 11px;
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 10px;
             font-weight: 700;
         }
 
@@ -131,15 +213,21 @@
             color: #21834e;
         }
 
+        /* TOMBOL */
         .btn-primary-custom {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             background: var(--blue);
             color: white;
             border: none;
             border-radius: 9px;
             padding: 10px 18px;
             text-decoration: none;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
+            transition: .2s;
         }
 
         .btn-primary-custom:hover {
@@ -147,27 +235,252 @@
             color: white;
         }
 
+        .btn-outline-custom {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            background: white;
+            color: var(--blue);
+            border: 1px solid #cbd9e9;
+            border-radius: 9px;
+            padding: 9px 16px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--light-blue);
+            color: var(--navy);
+        }
+
+        /* LAMPIRAN */
         .attachment-item {
-            border: 1px solid #e7edf5;
-            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
             padding: 14px;
             margin-bottom: 10px;
         }
 
+        .attachment-name {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        /* DOKUMEN A4 - TETAP FORMAT LAPORAN */
+        .document-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 25mm 25mm 30mm;
+            margin: 25px auto;
+            background: #fff;
+            color: #222;
+            border: 1px solid #e1e5eb;
+            box-shadow: 0 5px 25px rgba(20,45,78,.08);
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.5;
+        }
+
+        .document-title {
+            color: #111;
+            font-family: "Times New Roman", serif;
+            font-size: 14pt;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .document-content {
+            color: #222;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+            overflow-wrap: anywhere;
+        }
+
+        .document-content p {
+            text-align: justify;
+            text-indent: 1.25cm;
+            margin-bottom: 8pt;
+        }
+
+        .document-content h1,
+        .document-content h2,
+        .document-content h3,
+        .document-content h4,
+        .document-content h5,
+        .document-content h6 {
+            color: #111;
+            font-family: "Times New Roman", serif;
+            font-weight: bold;
+            text-align: left;
+            margin-top: 14pt;
+            margin-bottom: 8pt;
+        }
+
+        .document-content ul,
+        .document-content ol {
+            padding-left: 1.2cm;
+        }
+
+        .document-content li {
+            margin-bottom: 5pt;
+        }
+
+        .document-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        .document-content th,
+        .document-content td {
+            border: 1px solid #222;
+            padding: 7px;
+        }
+
+        .document-content img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* SAMPUL */
+        .cover-box {
+            min-height: 245mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+            border: none;
+            padding: 20px;
+            text-align: center;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.8;
+        }
+
+        .cover-box h5 {
+            font-size: 16pt;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .cover-box p {
+            margin-bottom: 8px;
+        }
+
         footer {
-            color: #8293a8;
-            font-size: 12px;
+            color: var(--muted);
+            font-size: 11px;
             text-align: center;
             padding: 25px 0;
         }
 
-        @media(max-width:576px) {
-            .panel {
-                padding: 17px;
+        @media(max-width: 768px) {
+            .navbar {
+                padding: 10px 0;
             }
 
-            .cover-box {
-                padding: 30px 15px;
+            .navbar-brand {
+                font-size: 17px;
+            }
+
+            .brand-icon {
+                width: 38px;
+                height: 38px;
+            }
+
+            .brand-subtitle {
+                font-size: 7px;
+            }
+
+            .btn-navbar {
+                padding: 8px 11px;
+                font-size: 10px;
+            }
+
+            .page-header {
+                padding: 23px 20px;
+            }
+
+            .page-header h3 {
+                font-size: 19px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .document-page {
+                width: 100%;
+                min-height: auto;
+                padding: 25px 20px;
+                margin: 15px auto;
+            }
+        }
+
+        /* CETAK LAPORAN */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            body {
+                background: white !important;
+                margin: 0;
+                padding: 0;
+            }
+
+            .navbar,
+            .page-header,
+            .info-panel,
+            .attachment-panel,
+            .action-buttons,
+            footer,
+            .report-heading {
+                display: none !important;
+            }
+
+            .container {
+                width: 100% !important;
+                max-width: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .report-panel {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .document-page {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 25mm 25mm 25mm 30mm;
+                border: none;
+                box-shadow: none;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .document-page:last-child {
+                break-after: auto;
+                page-break-after: auto;
             }
         }
     </style>
@@ -176,20 +489,29 @@
 <body>
 
 <nav class="navbar">
-    <div class="container">
-        <a class="brand" href="{{ route('student.dashboard') }}">
-            RUANG<span style="color:#1e5b99;">PKL</span>
-            <small>PLATFORM LAPORAN DIGITAL</small>
+    <div class="container main-container d-flex justify-content-between align-items-center">
+
+        <a class="navbar-brand" href="{{ route('student.dashboard') }}">
+            <img src="{{ asset('images/logo.png') }}"
+                 alt="Logo RuangPKL"
+                 class="brand-icon">
+
+            <span>
+                RUANG<span style="color:#1e5b99;">PKL</span>
+                <small class="brand-subtitle">
+                    PLATFORM LAPORAN DIGITAL
+                </small>
+            </span>
         </a>
 
-        <a href="{{ route('student.reports.index') }}"
-           class="btn btn-sm btn-outline-primary">
+        <a href="{{ route('student.reports.index') }}" class="btn-navbar">
             Daftar Laporan
         </a>
+
     </div>
 </nav>
 
-<div class="container pb-4">
+<div class="container main-container pb-4">
 
     @php
         $statuses = [
@@ -202,40 +524,52 @@
         $status = $statuses[$report->status] ?? [$report->status, 'status-draft'];
 
         $student = $report->student;
-        $fieldValues = $report->fieldValues->keyBy('template_field_id');
         $schoolSnapshot = $report->school_snapshot ?? [];
     @endphp
 
+    {{-- HEADER LAPORAN --}}
     <div class="page-header">
-        <span class="badge bg-light text-primary mb-3">
-            DETAIL LAPORAN PKL
-        </span>
+        <div class="header-content">
+            <span class="header-label">
+                <i class="bi bi-file-earmark-text me-1"></i>
+                DETAIL LAPORAN PKL
+            </span>
 
-        <h3 class="fw-bold mb-2">{{ $report->report_title }}</h3>
+            <h3 class="mb-2">{{ $report->report_title }}</h3>
 
-        <p class="mb-0 text-white-50">
-            Kode laporan: {{ $report->report_code }}
-        </p>
+            <p class="mb-0">
+                Kode laporan: {{ $report->report_code }}
+            </p>
+        </div>
     </div>
 
     {{-- INFORMASI LAPORAN --}}
-    <div class="panel mt-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>
-                <h5 class="fw-bold mb-2">Informasi Laporan</h5>
-                <p class="text-muted small mb-0">
-                    Informasi umum laporan Praktik Kerja Lapangan.
-                </p>
+    <div class="panel info-panel mt-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="info-icon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <div>
+                    <h5 class="section-title mb-1">Informasi Laporan</h5>
+                    <p class="section-subtitle mb-0">
+                        Informasi umum laporan Praktik Kerja Lapangan.
+                    </p>
+                </div>
             </div>
 
             <span class="status-badge {{ $status[1] }}">
                 {{ $status[0] }}
             </span>
+
         </div>
 
-        <hr>
+        <hr style="border-color:var(--border);">
 
-        <div class="row g-3">
+        <div class="row g-4">
             <div class="col-md-6">
                 <div class="info-label">Judul Laporan</div>
                 <div class="info-value">{{ $report->report_title }}</div>
@@ -275,30 +609,45 @@
                 </div>
             </div>
         </div>
+
     </div>
 
     {{-- ISI LAPORAN --}}
-    <div class="panel">
-        <h5 class="section-title">Isi Laporan</h5>
+    <div class="panel report-panel">
+
+        <div class="report-heading d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h5 class="section-title mb-1">Isi Laporan</h5>
+                <p class="section-subtitle mb-0">
+                    Tampilan dokumen laporan Praktik Kerja Lapangan.
+                </p>
+            </div>
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn-outline-custom">
+                <i class="bi bi-printer"></i>
+                Cetak Laporan
+            </button>
+        </div>
 
         @forelse($report->sections->whereNull('parent_id')->sortBy('sequence_number') as $section)
 
-            <div class="mb-4">
+            <div class="document-page">
 
                 {{-- SAMPUL --}}
                 @if($section->section_code === 'COVER')
-                    <h6 class="fw-bold mb-3">{{ $section->section_title }}</h6>
 
                     <div class="cover-box">
                         <h5>
                             LAPORAN PRAKTIK KERJA LAPANGAN (PKL)
                         </h5>
 
-                        <p class="fw-semibold mb-4">
+                        <p class="fw-bold mb-4">
                             DI {{ $report->company_name ?: '[NAMA TEMPAT PKL]' }}
                         </p>
 
-                        <p class="mb-2">Disusun Oleh:</p>
+                        <p>Disusun Oleh:</p>
 
                         <p class="fw-bold mb-1">
                             {{ $student?->full_name ?? '-' }}
@@ -321,53 +670,51 @@
                             {{ $schoolSnapshot['school_name'] ?? 'SMK NEGERI 1 SUNGAI PINANG' }}
                         </p>
 
-                        <p class="mb-0">
+                        <p>
                             TAHUN AJARAN {{ $report->school_year ?? '2027' }}
                         </p>
                     </div>
 
                 {{-- IDENTITAS SISWA --}}
                 @elseif($section->section_code === 'IDENTITAS_SISWA')
-                    <h6 class="fw-bold mb-3">{{ $section->section_title }}</h6>
 
-                    <div class="content-box">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="info-label">Nama Lengkap</div>
-                                <div class="info-value">{{ $student?->full_name ?? '-' }}</div>
-                            </div>
+                    <h6 class="document-title">
+                        {{ $section->section_title }}
+                    </h6>
 
-                            <div class="col-md-6">
-                                <div class="info-label">NISN</div>
-                                <div class="info-value">{{ $student?->nisn ?? '-' }}</div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="info-label">Kelas</div>
-                                <div class="info-value">{{ $student?->class_name ?? '-' }}</div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="info-label">Konsentrasi Keahlian</div>
-                                <div class="info-value">{{ $student?->major ?? '-' }}</div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="info-label">Tahun Ajaran</div>
-                                <div class="info-value">{{ $report->school_year ?? '2027' }}</div>
-                            </div>
-                        </div>
+                    <div class="document-content">
+                        <table>
+                            <tr>
+                                <td width="38%">Nama Lengkap</td>
+                                <td>{{ $student?->full_name ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td>NISN</td>
+                                <td>{{ $student?->nisn ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td>Kelas</td>
+                                <td>{{ $student?->class_name ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td>Konsentrasi Keahlian</td>
+                                <td>{{ $student?->major ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <td>Tahun Ajaran</td>
+                                <td>{{ $report->school_year ?? '2027' }}</td>
+                            </tr>
+                        </table>
                     </div>
 
                 {{-- LEMBAR PENGESAHAN --}}
                 @elseif($section->section_code === 'APPROVAL')
-                    <h6 class="fw-bold mb-3">{{ $section->section_title }}</h6>
 
-                    <div class="content-box">
-                        <h6 class="fw-bold text-center mb-3">
-                            LEMBAR PENGESAHAN
-                        </h6>
+                    <h6 class="document-title">
+                        LEMBAR PENGESAHAN
+                    </h6>
 
+                    <div class="document-content">
                         <p>
                             Laporan Praktik Kerja Lapangan ini telah dilaksanakan
                             di {{ $report->company_name ?: '[NAMA TEMPAT PKL]' }}.
@@ -388,17 +735,33 @@
                             Alamat Instansi: {{ $report->company_address ?: '-' }}
                         </p>
 
-                        <p class="text-muted small mb-0">
+                        <p>
                             Kolom tanggal dan tanda tangan para pengesah
                             akan dilengkapi pada proses pengesahan laporan.
                         </p>
+
+                        <div class="row mt-5 text-center">
+                            <div class="col-6">
+                                Mengetahui,<br>
+                                Pembimbing Sekolah
+                                <br><br><br><br>
+                                (................................)
+                            </div>
+
+                            <div class="col-6">
+                                Pembimbing Instansi
+                                <br><br><br><br><br>
+                                (................................)
+                            </div>
+                        </div>
                     </div>
 
-                
-                
                 {{-- BAB I, BAB II, BAB III --}}
                 @elseif(in_array($section->section_code, ['BAB_I', 'BAB_II', 'BAB_III']))
-                    <h6 class="fw-bold mb-3">{{ $section->section_title }}</h6>
+
+                    <h6 class="document-title">
+                        {{ $section->section_title }}
+                    </h6>
 
                     @php
                         $children = $report->sections
@@ -407,48 +770,72 @@
                     @endphp
 
                     @foreach($children as $child)
-                        <div class="mb-4 ms-md-3">
-                            <h6 class="fw-semibold text-primary mb-2">
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold mb-2"
+                                style="font-family:'Times New Roman',serif; color:#111;">
                                 {{ $child->section_title }}
                             </h6>
 
                             @if(filled($child->content))
-                                <div class="content-box">
+                                <div class="document-content">
                                     {!! $child->content !!}
                                 </div>
                             @else
-                                <p class="text-muted small">Belum ada isi.</p>
+                                <p class="text-muted">
+                                    Belum ada isi.
+                                </p>
                             @endif
+
                         </div>
                     @endforeach
 
                 {{-- BAGIAN LAIN --}}
                 @else
-                    <h6 class="fw-bold mb-3">{{ $section->section_title }}</h6>
+
+                    <h6 class="document-title">
+                        {{ $section->section_title }}
+                    </h6>
 
                     @if(filled($section->content))
-                        <div class="content-box">
-                            {{ $section->content }}
+                        <div class="document-content">
+                            {!! $section->content !!}
                         </div>
+                    @else
+                        <p class="text-muted">Belum ada isi.</p>
                     @endif
-                @endif
-            </div>
 
-            <hr>
+                @endif
+
+            </div>
 
         @empty
             <p class="text-muted">Belum ada isi laporan.</p>
         @endforelse
+
     </div>
 
     {{-- LAMPIRAN --}}
-    <div class="panel">
-        <h5 class="section-title">Lampiran</h5>
+    <div class="panel attachment-panel">
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="info-icon">
+                <i class="bi bi-paperclip"></i>
+            </div>
+
+            <div>
+                <h5 class="section-title mb-1">Lampiran</h5>
+                <p class="section-subtitle mb-0">
+                    Berkas pendukung laporan PKL.
+                </p>
+            </div>
+        </div>
 
         @forelse($report->attachments->where('is_active', true) as $attachment)
-            <div class="attachment-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <div class="attachment-item">
                 <div>
-                    <div class="fw-semibold">
+                    <div class="attachment-name">
                         {{ $attachment->description ?? $attachment->file_name }}
                     </div>
 
@@ -460,33 +847,42 @@
 
                 <a href="{{ asset('storage/' . $attachment->file_path) }}"
                    target="_blank"
-                   class="btn btn-sm btn-outline-primary">
+                   class="btn-outline-custom">
+                    <i class="bi bi-eye"></i>
                     Lihat Berkas
                 </a>
             </div>
+
         @empty
-            <p class="text-muted small mb-0">
+            <p class="section-subtitle mb-0">
                 Belum ada lampiran yang diunggah.
             </p>
         @endforelse
+
     </div>
 
-    <div class="d-flex justify-content-between flex-wrap gap-2">
+    {{-- TOMBOL AKSI --}}
+    <div class="action-buttons d-flex justify-content-between flex-wrap gap-2">
+
         <a href="{{ route('student.reports.index') }}"
-           class="btn btn-outline-secondary">
-            ← Kembali
+           class="btn-outline-custom">
+            Kembali
         </a>
 
-        @if($report->status === 'draft')
+        @if(in_array($report->status, ['draft', 'revision']))
             <a href="{{ route('student.reports.editor', $report->id) }}"
                class="btn-primary-custom">
-                Edit Laporan →
+                <i class="bi bi-pencil-square"></i>
+                Edit Laporan
             </a>
         @endif
+
     </div>
 
     <footer>
         © {{ date('Y') }} RuangPKL — SMK NEGERI 1 SUNGAI PINANG
+        <br>
+        Platform Laporan Praktik Kerja Lapangan Digital
     </footer>
 
 </div>

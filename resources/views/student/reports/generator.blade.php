@@ -228,9 +228,47 @@
         </div>
     @endif
 
+    @if($method === 'manual')
+
+        <div class="card section-card mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Informasi Laporan</h5>
+
+                <form action="{{ route('student.reports.generate.manual', $templateVersion->id) }}"
+                    method="POST">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label class="form-label">Judul Laporan PKL</label>
+                        <input type="text" name="report_title" class="form-control"
+                            value="{{ old('report_title') }}" required maxlength="200">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Tempat PKL</label>
+                        <input type="text" name="company_name" class="form-control"
+                            value="{{ old('company_name') }}" required maxlength="200">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Tempat PKL</label>
+                        <textarea name="company_address" class="form-control" rows="3">{{ old('company_address') }}</textarea>
+                    </div>
+
+                    <input type="hidden" name="school_year" value="2027">
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Mulai Menyusun Laporan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    @else
+
     <form action="{{ route('student.reports.store') }}"
-          method="POST"
-          enctype="multipart/form-data">
+        method="POST"
+        enctype="multipart/form-data">
 
         @csrf
 
@@ -817,6 +855,9 @@
         </div>
 
     </form>
+
+@endif
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

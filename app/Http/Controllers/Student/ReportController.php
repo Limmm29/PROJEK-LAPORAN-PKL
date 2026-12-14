@@ -9,6 +9,7 @@ use App\Models\TemplateVersion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Services\ReportAiService;
 
 class ReportController extends Controller
 {
@@ -132,7 +133,38 @@ class ReportController extends Controller
                 'tools' => $validated['ai_tools'] ?? null,
                 'results' => $validated['ai_results'] ?? null,
                 'additional_info' => $validated['ai_additional_info'] ?? null,
+
+                'company_name' => $validated['company_name'],
+                'company_address' => $validated['company_address'] ?? null,
+                'school_year' => $validated['school_year'] ?? null,
             ];
+        }
+
+        $aiGeneratedContent = null;
+
+        if ($validated['method'] === 'ai') {
+            if (
+                !filled($aiInformation['job_field']) ||
+                !filled($aiInformation['activities']) ||
+                !filled($aiInformation['results'])
+            ) {
+                return back()
+                    ->withErrors([
+                        'ai_generation' => 'Bidang pekerjaan, kegiatan, dan hasil pekerjaan wajib diisi untuk membuat laporan AI.'
+                    ])
+                    ->withInput();
+            }
+
+            try {
+                $aiGeneratedContent = app(\App\Services\ReportAiService::class)
+                    ->generateReport($aiInformation);
+            } catch (\Throwable $e) {
+                return back()
+                    ->withErrors([
+                        'ai_generation' => 'Gagal membuat laporan AI: ' . $e->getMessage()
+                    ])
+                    ->withInput();
+            }
         }
 
         $report = DB::transaction(function () use (
@@ -143,6 +175,7 @@ class ReportController extends Controller
             $fieldValues,
             $sectionContents,
             $aiInformation,
+            $aiGeneratedContent,
             $request
         ) {
             $report = Report::create([
@@ -201,6 +234,7 @@ class ReportController extends Controller
                 }
             }
 
+            
             foreach ($sectionContents as $sectionId => $content) {
                 $reportSection = $report->sections()
                     ->where('template_section_id', $sectionId)
@@ -215,6 +249,47 @@ class ReportController extends Controller
                 }
             }
 
+            // Simpan hasil tulisan AI ke setiap subbagian.
+            if ($aiGeneratedContent) {
+                $aiSectionMap = [
+                    'preface' => 'PREFACE',
+
+                    'bab_i_a' => 'BAB_I_A',
+                    'bab_i_b' => 'BAB_I_B',
+                    'bab_i_c' => 'BAB_I_C',
+                    'bab_i_d' => 'BAB_I_D',
+
+                    'bab_ii_a' => 'BAB_II_A',
+                    'bab_ii_b' => 'BAB_II_B',
+                    'bab_ii_c' => 'BAB_II_C',
+                    'bab_ii_d' => 'BAB_II_D',
+
+                    'bab_iii_a' => 'BAB_III_A',
+                    'bab_iii_b' => 'BAB_III_B',
+                ];
+
+                foreach ($aiSectionMap as $key => $sectionCode) {
+                    $content = $aiGeneratedContent[$key] ?? '';
+
+                    if (!filled($content)) {
+                        continue;
+                    }
+
+                    $reportSection = $report->sections()
+                        ->where('section_code', $sectionCode)
+                        ->first();
+
+                    if ($reportSection) {
+                        $reportSection->update([
+                            'content' => nl2br(e($content)),
+                            'is_completed' => true,
+                            'last_saved_at' => now(),
+                        ]);
+                    }
+                }
+            }
+
+
             $this->saveAttachments($request, $report);
 
             return $report;
@@ -226,7 +301,6 @@ class ReportController extends Controller
     }
 
     
-
     private function syncChapterFieldContents($report, $templateSection, $fieldValues)
     {
         $contentParts = [];
@@ -304,6 +378,29 @@ class ReportController extends Controller
                 $reportSection->id
             );
         }
+    }
+
+    public function editor($id)
+    {
+        $student = auth()->user()->studentProfile;
+
+        abort_unless($student, 403, 'Profil siswa belum tersedia.');
+
+        $report = Report::where('student_id', $student->id)
+            ->with([
+                'sections.children.children',
+            ])
+            ->findOrFail($id);
+
+        $sections = $report->sections()
+            ->whereNull('parent_id')
+            ->orderBy('sequence_number')
+            ->get();
+
+        return view('student.reports.editor', compact(
+            'report',
+            'sections'
+        ));
     }
 
     public function show($id)
