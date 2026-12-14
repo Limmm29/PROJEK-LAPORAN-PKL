@@ -154,7 +154,7 @@ class ReportGeneratorController extends Controller
                 'content' => $content,
                 'sequence_number' => $section->sequence_number,
                 'is_required' => $section->is_required,
-                'is_editable' => $section->is_editable,
+                'is_editable' => true,
                 'is_custom' => false,
                 'is_completed' => false,
             ]);
