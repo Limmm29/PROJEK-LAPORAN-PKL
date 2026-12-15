@@ -1,116 +1,193 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Template Laporan</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        body { background: #f4f6fa; font-family: Arial, sans-serif; }
-        .sidebar { min-height: 100vh; background: #142d4e; padding: 25px 15px; }
-        .sidebar a {
-            display: block;
-            color: #dce6f2;
-            text-decoration: none;
-            padding: 12px;
+        :root {
+            --navy: #142d4e;
+            --blue: #1e5b99;
+            --background: #f4f7fb;
+            --text: #263445;
+        }
+
+        body {
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+            margin-bottom: 25px;
+        }
+
+        .content-card {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+        }
+
+        .form-label {
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .form-control {
+            padding: 11px 13px;
             border-radius: 8px;
-            margin-bottom: 5px;
+            border-color: #dce3ec;
         }
-        .sidebar a:hover, .sidebar a.active {
-            background: #285889;
-            color: white;
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(30,91,153,.1);
         }
-        .main-content { padding: 30px; }
-        @media(max-width: 767px) {
-            .sidebar { min-height: auto; }
-            .main-content { padding: 20px 15px; }
+
+        .btn-primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .btn-primary:hover {
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .btn-secondary {
+            background: #e9eef5;
+            color: var(--navy);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #dce5ef;
+            color: var(--navy);
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 0;
+                padding: 18px 14px;
+            }
+
+            .topbar {
+                padding: 16px;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+@include('admin.partials.sidebar')
 
-        @include('admin.partials.sidebar')
+<main class="main">
 
-        <div class="col-md-9 col-lg-10 main-content">
+    <div class="topbar">
+        <h4 class="fw-bold mb-1">Tambah Template Laporan</h4>
+        <p class="text-muted mb-0">
+            Masukkan informasi template laporan PKL.
+        </p>
+    </div>
+
+    <div class="card content-card p-3 p-md-4">
+
+        <form action="{{ route('admin.templates.store') }}" method="POST">
+            @csrf
+
+            <div class="mb-3">
+                <label class="form-label">Kode Template</label>
+                <input
+                    type="text"
+                    name="template_code"
+                    class="form-control @error('template_code') is-invalid @enderror"
+                    value="{{ old('template_code') }}"
+                    placeholder="Contoh: PKL-2026"
+                    required
+                >
+                @error('template_code')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Nama Template</label>
+                <input
+                    type="text"
+                    name="template_name"
+                    class="form-control @error('template_name') is-invalid @enderror"
+                    value="{{ old('template_name') }}"
+                    placeholder="Contoh: Format Laporan PKL"
+                    required
+                >
+                @error('template_name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Kategori</label>
+                <input
+                    type="text"
+                    name="category"
+                    class="form-control @error('category') is-invalid @enderror"
+                    value="{{ old('category') }}"
+                    placeholder="Contoh: Laporan PKL"
+                    required
+                >
+                @error('category')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
 
             <div class="mb-4">
-                <h4 class="fw-bold">Tambah Template Laporan</h4>
-                <p class="text-muted">Masukkan informasi template laporan PKL.</p>
+                <label class="form-label">Deskripsi</label>
+                <textarea
+                    name="description"
+                    class="form-control @error('description') is-invalid @enderror"
+                    rows="4"
+                    placeholder="Deskripsi template laporan..."
+                >{{ old('description') }}</textarea>
+                @error('description')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn btn-primary">
+                    Simpan Template
+                </button>
 
-                    <form action="{{ route('admin.templates.store') }}" method="POST">
-                        @csrf
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Kode Template</label>
-                            <input type="text" name="template_code"
-                                   class="form-control"
-                                   value="{{ old('template_code') }}"
-                                   placeholder="Contoh: PKL-2026" required>
-                            @error('template_code')
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Nama Template</label>
-                            <input type="text" name="template_name"
-                                   class="form-control"
-                                   value="{{ old('template_name') }}"
-                                   placeholder="Contoh: Format Laporan PKL" required>
-                            @error('template_name')
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Kategori</label>
-                            <input type="text" name="category"
-                                   class="form-control"
-                                   value="{{ old('category') }}"
-                                   placeholder="Contoh: Laporan PKL" required>
-                            @error('category')
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">Deskripsi</label>
-                            <textarea name="description" class="form-control"
-                                      rows="4"
-                                      placeholder="Deskripsi template laporan...">{{ old('description') }}</textarea>
-                            @error('description')
-                                <small class="text-danger">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                Simpan Template
-                            </button>
-
-                            <a href="{{ route('admin.templates.index') }}"
-                               class="btn btn-secondary">
-                                Kembali
-                            </a>
-                        </div>
-
-                    </form>
-
-                </div>
+                <a href="{{ route('admin.templates.index') }}"
+                   class="btn btn-secondary">
+                    Kembali
+                </a>
             </div>
 
-        </div>
+        </form>
+
     </div>
-</div>
+
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

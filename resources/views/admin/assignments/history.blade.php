@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,44 +8,78 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
+        :root {
+            --navy: #142d4e;
+            --blue: #1e5b99;
+            --background: #f4f7fb;
+            --text: #263445;
+        }
+
         body {
-            background: #f4f6fa;
+            background: var(--background);
             font-family: Arial, sans-serif;
+            color: var(--text);
         }
 
-        .sidebar {
+        .main {
+            margin-left: 250px;
             min-height: 100vh;
-            background: #142d4e;
-            padding: 25px 15px;
-        }
-
-        .sidebar a {
-            display: block;
-            color: #dce6f2;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 5px;
-            transition: 0.3s;
-        }
-
-        .sidebar a:hover {
-            background: #285889;
-            color: white;
-            padding-left: 20px;
-        }
-
-        .main-content {
             padding: 30px;
         }
 
-        @media (max-width: 767px) {
-            .sidebar {
-                min-height: auto;
+        .topbar {
+            background: white;
+            padding: 18px 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+            margin-bottom: 25px;
+        }
+
+        .content-card {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+        }
+
+        .student-name {
+            color: var(--navy);
+        }
+
+        .table thead th {
+            background: #f1f5fa;
+            color: var(--navy);
+            font-weight: 600;
+            white-space: nowrap;
+            padding: 13px;
+        }
+
+        .table tbody td {
+            padding: 13px;
+            color: var(--text);
+        }
+
+        .btn-secondary {
+            background: #e9eef5;
+            color: var(--navy);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #dce5ef;
+            color: var(--navy);
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 0;
+                padding: 18px 14px;
             }
 
-            .main-content {
-                padding: 20px 15px;
+            .topbar {
+                padding: 16px;
             }
         }
     </style>
@@ -54,84 +87,103 @@
 
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+@include('admin.partials.sidebar')
 
-        @include('admin.partials.sidebar')
+<main class="main">
 
-        <div class="col-md-9 col-lg-10 main-content">
+    <div class="topbar d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Riwayat Penugasan Guru</h4>
+            <p class="text-muted mb-0">
+                Riwayat guru pembimbing yang pernah ditugaskan kepada siswa.
+            </p>
+        </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold">Riwayat Penugasan Guru</h4>
+        <a href="{{ route('admin.assignments.index') }}" class="btn btn-secondary">
+            Kembali
+        </a>
+    </div>
 
-                <a href="{{ route('admin.assignments.index') }}" class="btn btn-secondary">
-                    Kembali
-                </a>
-            </div>
+    <div class="card content-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold student-name mb-3">
+                {{ $student->full_name }}
+            </h5>
 
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-body">
-                    <h5 class="fw-bold">{{ $student->full_name }}</h5>
-                    <p class="text-muted mb-1">NIS: {{ $student->nis }}</p>
-                    <p class="text-muted mb-0">Kelas: {{ $student->class_name }}</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="text-muted small">NIS</div>
+                    <div class="fw-semibold">{{ $student->nis }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-muted small">Kelas</div>
+                    <div class="fw-semibold">{{ $student->class_name }}</div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
+    <div class="card content-card">
+        <div class="card-body p-3 p-md-4">
 
-                    <h5 class="mb-3">Daftar Riwayat Guru Pembimbing</h5>
+            <h5 class="fw-bold mb-3">Daftar Riwayat Guru Pembimbing</h5>
 
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Nama Guru</th>
-                                    <th>Tanggal Mulai</th>
-                                    <th>Tanggal Berakhir</th>
-                                    <th>Status</th>
-                                    <th>Catatan</th>
-                                </tr>
-                            </thead>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Guru</th>
+                            <th>Tanggal Mulai</th>
+                            <th>Tanggal Berakhir</th>
+                            <th>Status</th>
+                            <th>Catatan</th>
+                        </tr>
+                    </thead>
 
-                            <tbody>
-                                @forelse($assignments as $assignment)
-                                    <tr>
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $assignment->teacher->full_name ?? '-' }}</td>
-                                        <td>
-                                            {{ $assignment->start_date?->format('d-m-Y') ?? '-' }}
-                                        </td>
-                                        <td>
-                                            {{ $assignment->end_date?->format('d-m-Y') ?? '-' }}
-                                        </td>
-                                        <td>
-                                            @if($assignment->is_active)
-                                                <span class="badge bg-success">Aktif</span>
-                                            @else
-                                                <span class="badge bg-secondary">Tidak Aktif</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $assignment->notes ?? '-' }}</td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">
-                                            Belum ada riwayat penugasan.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                    <tbody>
+                        @forelse($assignments as $assignment)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
 
-                </div>
+                                <td class="fw-semibold">
+                                    {{ $assignment->teacher->full_name ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $assignment->start_date?->format('d-m-Y') ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $assignment->end_date?->format('d-m-Y') ?? '-' }}
+                                </td>
+
+                                <td>
+                                    @if($assignment->is_active)
+                                        <span class="badge bg-success">Aktif</span>
+                                    @else
+                                        <span class="badge bg-secondary">Tidak Aktif</span>
+                                    @endif
+                                </td>
+
+                                <td>{{ $assignment->notes ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Belum ada riwayat penugasan.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
 
         </div>
     </div>
-</div>
+
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
