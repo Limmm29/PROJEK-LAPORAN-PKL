@@ -211,7 +211,7 @@
 
         .table {
             width: 100%;
-            min-width: 750px;
+            min-width: 850px;
             margin-bottom: 0;
         }
 
@@ -257,9 +257,19 @@
             color: #a36b00;
         }
 
+        .fixed {
+            background: #e0efff;
+            color: #1e5b99;
+        }
+
         .resolved {
             background: #e1f7eb;
             color: #23834c;
+        }
+
+        .reopened {
+            background: #fde8e8;
+            color: #b42318;
         }
 
         .empty {
@@ -420,12 +430,6 @@
         </div>
     </header>
 
-    @if(session('success'))
-        <div style="background:#e1f7eb;color:#23834c;padding:14px;border-radius:10px;margin-bottom:20px;">
-            {{ session('success') }}
-        </div>
-    @endif
-
     <section class="summary">
         <p>Total catatan revisi laporan</p>
         <h2>{{ $revisions->total() }} Revisi</h2>
@@ -454,13 +458,29 @@
 
                 <tbody>
                     @forelse($revisions as $index => $revision)
+                        @php
+                            $statusLabels = [
+                                'open' => 'Menunggu Perbaikan',
+                                'student_fixed' => 'Sudah Diperbaiki',
+                                'resolved' => 'Selesai',
+                                'reopened' => 'Perlu Diperbaiki Lagi',
+                            ];
+
+                            $statusClasses = [
+                                'open' => 'open',
+                                'student_fixed' => 'fixed',
+                                'resolved' => 'resolved',
+                                'reopened' => 'reopened',
+                            ];
+                        @endphp
+
                         <tr>
                             <td>
                                 {{ $revisions->firstItem() + $index }}
                             </td>
 
                             <td class="student-name">
-                                {{ $revision->review->submission->submitter->name ?? '-' }}
+                                {{ $revision->review->submission->report->student->full_name ?? '-' }}
                             </td>
 
                             <td>
@@ -476,13 +496,13 @@
                             </td>
 
                             <td>
-                                <span class="status {{ in_array($revision->resolution_status, ['resolved', 'student_fixed']) ? 'resolved' : 'open' }}">
-                                    {{ ucfirst(str_replace('_', ' ', $revision->resolution_status)) }}
+                                <span class="status {{ $statusClasses[$revision->resolution_status] ?? 'open' }}">
+                                    {{ $statusLabels[$revision->resolution_status] ?? ucfirst(str_replace('_', ' ', $revision->resolution_status)) }}
                                 </span>
                             </td>
 
                             <td>
-                                {{ $revision->created_at->format('d/m/Y') }}
+                                {{ $revision->created_at?->format('d/m/Y') ?? '-' }}
                             </td>
                         </tr>
 
