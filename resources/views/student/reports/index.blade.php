@@ -124,6 +124,24 @@
             color: white;
         }
 
+        .btn-dashboard {
+            background: var(--navy);
+            color: white;
+            border: 1px solid var(--navy);
+            border-radius: 10px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .btn-dashboard:hover {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: white;
+        }
+
         .table {
             margin-bottom: 0;
             font-size: 13px;
@@ -234,7 +252,7 @@
         </a>
 
         <a href="{{ route('student.dashboard') }}"
-           class="btn btn-sm btn-outline-primary rounded-3 px-3">
+            class="btn-dashboard">
             Dashboard
         </a>
     </div>
