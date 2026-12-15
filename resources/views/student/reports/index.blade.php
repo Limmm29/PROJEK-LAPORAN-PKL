@@ -366,6 +366,19 @@
                                         Edit
                                     </a>
 
+                                    @if (in_array($report->status, ['draft', 'revision']))
+                                        <form action="{{ route('student.reports.submit', $report->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Apakah kamu yakin ingin mengajukan laporan ini kepada guru pembimbing?')">
+                                            @csrf
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-primary btn-action">
+                                                Ajukan Laporan
+                                            </button>
+                                        </form>
+                                    @endif
+
                                     @if ($report->status === 'draft')
                                         <form action="{{ route('student.reports.destroy', $report->id) }}"
                                               method="POST"

@@ -199,14 +199,23 @@
     <!-- Banner -->
     <div class="hero mb-4">
         <h4 class="fw-bold">Laporan PKL Lebih Mudah dan Terstruktur</h4>
+
         <p class="mb-3">
             Susun laporan PKL, simpan pekerjaanmu, dan pantau proses pemeriksaannya.
         </p>
 
-        <a href="{{ route('student.reports.create') }}"
-           class="btn btn-warning fw-bold">
-            Buat Laporan
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('student.reports.create') }}"
+            class="btn btn-warning fw-bold">
+                Buat Laporan
+            </a>
+
+            <a href="{{ route('student.reports.index') }}"
+            class="btn btn-light fw-bold"
+            style="color: #142d4e;">
+                Daftar Laporan
+            </a>
+        </div>
     </div>
 
     <!-- Statistik -->

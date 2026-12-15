@@ -212,6 +212,21 @@ Route::prefix('student/reports')
         Route::get('/{id}', [ReportController::class, 'show'])
             ->name('show');
 
+        // Balas komentar guru
+        Route::post('/{id}/comments/{commentId}/reply', [
+            ReportController::class,
+            'replyComment'
+        ])->name('comments.reply');
+
+        // Tandai komentar sudah diperbaiki
+        Route::patch('/{id}/comments/{commentId}/fixed', [
+            ReportController::class,
+            'markCommentFixed'
+        ])->name('comments.fixed');
+
+        Route::post('/{id}/submit', [ReportController::class, 'submit'])
+            ->name('submit');
+
         Route::delete('/{id}', [ReportController::class, 'destroy'])
             ->name('destroy');
 

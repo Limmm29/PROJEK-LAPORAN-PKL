@@ -171,6 +171,7 @@
             font-weight: 600;
             color: #26364a;
             font-size: 13px;
+            overflow-wrap: anywhere;
         }
 
         .section-item {
@@ -188,9 +189,16 @@
             margin-bottom: 12px;
         }
 
+        .section-child {
+            margin-top: 20px;
+            margin-left: 18px;
+            padding-left: 15px;
+            border-left: 2px solid #dce8f5;
+        }
+
         .section-content {
             line-height: 1.8;
-            white-space: pre-wrap;
+            white-space: normal;
             font-size: 13px;
             color: #526174;
             overflow-wrap: anywhere;
@@ -204,6 +212,37 @@
         .section-content table {
             max-width: 100%;
             border-collapse: collapse;
+        }
+
+        .section-content td,
+        .section-content th {
+            border: 1px solid #dce4ee;
+            padding: 8px;
+        }
+
+        .section-content p {
+            margin-bottom: 10px;
+        }
+
+        .field-item {
+            margin-bottom: 16px;
+            padding: 13px 15px;
+            background: #f8fafd;
+            border-radius: 9px;
+        }
+
+        .field-label {
+            color: #8290a2;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .field-value {
+            color: #26364a;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
         }
 
         .btn-back,
@@ -357,11 +396,28 @@
                 grid-template-columns: 1fr;
                 gap: 17px;
             }
+
+            .section-child {
+                margin-left: 8px;
+                padding-left: 10px;
+            }
         }
     </style>
 </head>
 
 <body>
+
+@php
+    $snapshot = $submission->reportVersion?->snapshot_data ?? [];
+
+    $sections = collect($snapshot['sections'] ?? [])
+        ->sortBy('sequence_number')
+        ->values();
+
+    $parentSections = $sections->whereNull('parent_id');
+
+    $fieldValues = collect($snapshot['field_values'] ?? []);
+@endphp
 
 <aside class="sidebar">
 
@@ -408,11 +464,10 @@
 
     <div style="margin-bottom: 22px;">
         <a href="{{ route('teacher.reports.index') }}" class="btn-back">
-            ← Kembali ke Laporan
+            Kembali ke Laporan
         </a>
     </div>
 
-    {{-- Pesan Berhasil dan Error --}}
     @if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
@@ -445,7 +500,35 @@
             <div>
                 <div class="label">Judul Laporan</div>
                 <div class="value">
-                    {{ $submission->report->report_title ?? '-' }}
+                    {{ $snapshot['report_title'] ?? '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="label">Kode Laporan</div>
+                <div class="value">
+                    {{ $snapshot['report_code'] ?? '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="label">Nama Perusahaan</div>
+                <div class="value">
+                    {{ $snapshot['company_name'] ?? '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="label">Alamat Perusahaan</div>
+                <div class="value">
+                    {{ $snapshot['company_address'] ?? '-' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="label">Tahun Ajaran</div>
+                <div class="value">
+                    {{ $snapshot['school_year'] ?? '-' }}
                 </div>
             </div>
 
@@ -486,27 +569,39 @@
 
         <div class="card-header">Isi Laporan</div>
 
-        @forelse ($submission->report->sections ?? [] as $section)
+        @forelse ($parentSections as $section)
 
             <div class="section-item">
 
-                <h6>{{ $section->section_title }}</h6>
+                <h6>
+                    {{ $section['section_title'] ?? '-' }}
+                </h6>
 
-                <div class="section-content">
-                    {!! $section->content !!}
-                </div>
+                @if (!empty($section['content']))
+                    <div class="section-content">
+                        {!! $section['content'] !!}
+                    </div>
+                @endif
 
-                @foreach ($section->children as $child)
+                @foreach ($sections as $child)
 
-                    <div style="margin-top: 20px; margin-left: 15px;">
+                    @if (($child['parent_id'] ?? null) == ($section['id'] ?? null))
 
-                        <h6>{{ $child->section_title }}</h6>
+                        <div class="section-child">
 
-                        <div class="section-content">
-                            {!! $child->content !!}
+                            <h6>
+                                {{ $child['section_title'] ?? '-' }}
+                            </h6>
+
+                            @if (!empty($child['content']))
+                                <div class="section-content">
+                                    {!! $child['content'] !!}
+                                </div>
+                            @endif
+
                         </div>
 
-                    </div>
+                    @endif
 
                 @endforeach
 
@@ -514,11 +609,53 @@
 
         @empty
 
-            <p class="empty">Isi laporan belum tersedia.</p>
+            <p class="empty">Isi snapshot laporan belum tersedia.</p>
 
         @endforelse
 
     </section>
+
+    {{-- Data Isian Formulir --}}
+    <section class="content-card">
+
+        <div class="card-header">Data Isian Laporan</div>
+
+        @forelse ($fieldValues as $field)
+
+            <div class="field-item">
+
+                <div class="field-label">
+                    ID Field: {{ $field['template_field_id'] ?? '-' }}
+                </div>
+
+                <div class="field-value">
+                    {{ $field['field_value'] ?? '-' }}
+                </div>
+
+            </div>
+
+        @empty
+
+            <p class="empty">Belum ada data isian formulir.</p>
+
+        @endforelse
+
+    </section>
+
+    {{-- Lampiran --}}
+    @if (!empty($snapshot['attachments']))
+        <section class="content-card">
+
+            <div class="card-header">Lampiran Laporan</div>
+
+            @foreach ($snapshot['attachments'] as $attachment)
+                <div class="field-item">
+                    {{ $attachment['file_name'] ?? $attachment['original_name'] ?? 'Lampiran' }}
+                </div>
+            @endforeach
+
+        </section>
+    @endif
 
     {{-- Catatan Pengiriman --}}
     <section class="content-card">
@@ -557,24 +694,16 @@
 
                     <select name="decision" class="form-select" required>
                         <option value="">-- Pilih Keputusan --</option>
-                        <option value="revision_requested">
-                            Meminta Revisi
-                        </option>
-                        <option value="approved">
-                            Menyetujui Laporan
-                        </option>
-                        <option value="rejected">
-                            Menolak Laporan
-                        </option>
+                        <option value="revision_requested">Meminta Revisi</option>
+                        <option value="approved">Menyetujui Laporan</option>
+                        <option value="rejected">Menolak Laporan</option>
                     </select>
 
                 </div>
 
                 <div class="form-group">
 
-                    <label class="form-label">
-                        Catatan Umum Guru
-                    </label>
+                    <label class="form-label">Catatan Umum Guru</label>
 
                     <textarea name="general_comment"
                               class="form-control"
@@ -598,41 +727,89 @@
 
         <div class="card-header">Komentar Guru</div>
 
-        <form action="{{ route('teacher.reports.review.comments', $submission->id) }}"
-              method="POST">
+        @if (in_array($submission->status, ['approved', 'rejected']))
 
-            @csrf
-
-            <div class="form-group">
-
-                <label class="form-label">Jenis Komentar</label>
-
-                <select name="comment_type" class="form-select" required>
-                    <option value="">-- Pilih Jenis Komentar --</option>
-                    <option value="general">Komentar Umum</option>
-                    <option value="correction">Koreksi</option>
-                    <option value="suggestion">Saran Perbaikan</option>
-                </select>
-
+            <div class="alert alert-info" style="margin-bottom: 0;">
+                Komentar tidak dapat ditambahkan karena laporan sudah mendapatkan keputusan akhir.
             </div>
 
-            <div class="form-group">
+        @else
 
-                <label class="form-label">Isi Komentar</label>
+            @php
+                $orderedSections = collect();
 
-                <textarea name="comment_content"
-                          class="form-control"
-                          rows="4"
-                          placeholder="Tuliskan komentar untuk siswa..."
-                          required></textarea>
+                foreach ($parentSections as $parentSection) {
+                    $orderedSections->push($parentSection);
 
-            </div>
+                    foreach ($sections as $childSection) {
+                        if (($childSection['parent_id'] ?? null) == ($parentSection['id'] ?? null)) {
+                            $orderedSections->push($childSection);
+                        }
+                    }
+                }
+            @endphp
 
-            <button type="submit" class="btn-primary">
-                Kirim Komentar
-            </button>
+            <form action="{{ route('teacher.reports.review.comments', $submission->id) }}"
+                  method="POST">
 
-        </form>
+                @csrf
+
+                <div class="form-group">
+
+                    <label class="form-label">Bagian Laporan</label>
+
+                    <select name="report_section_id" class="form-select">
+
+                        <option value="">Komentar Umum</option>
+
+                        @foreach ($orderedSections as $section)
+
+                            <option value="{{ $section['id'] }}"
+                                {{ old('report_section_id') == $section['id'] ? 'selected' : '' }}>
+
+                                {{ !empty($section['parent_id']) ? '— ' : '' }}
+                                {{ $section['section_title'] ?? 'Bagian tanpa judul' }}
+
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label">Jenis Komentar</label>
+
+                    <select name="comment_type" class="form-select" required>
+                        <option value="">-- Pilih Jenis Komentar --</option>
+                        <option value="general">Komentar Umum</option>
+                        <option value="correction">Koreksi</option>
+                        <option value="suggestion">Saran Perbaikan</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label class="form-label">Isi Komentar</label>
+
+                    <textarea name="comment_content"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Tuliskan komentar untuk siswa..."
+                              required>{{ old('comment_content') }}</textarea>
+
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Kirim Komentar
+                </button>
+
+            </form>
+
+        @endif
 
     </section>
 
