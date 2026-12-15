@@ -135,26 +135,20 @@ class ReportGeneratorController extends Controller
             ->with('success', 'Draft laporan berhasil dibuat. Silakan mulai menyusun laporan.');
     }
 
+    
     private function copySections($report, $sections, $parentId = null)
     {
         foreach ($sections as $section) {
-            $content = in_array($section->section_code, [
-                'IDENTITAS_SISWA',
-                'BAB_I',
-                'BAB_II',
-                'BAB_III',
-            ]) ? null : $section->content;
-
             $reportSection = $report->sections()->create([
                 'template_section_id' => $section->id,
                 'parent_id' => $parentId,
                 'section_code' => $section->section_code,
                 'section_title' => $section->section_title,
                 'section_type' => $section->section_type,
-                'content' => $content,
+                'content' => $section->default_content,
                 'sequence_number' => $section->sequence_number,
                 'is_required' => $section->is_required,
-                'is_editable' => true,
+                'is_editable' => $section->is_editable,
                 'is_custom' => false,
                 'is_completed' => false,
             ]);
@@ -168,4 +162,5 @@ class ReportGeneratorController extends Controller
             }
         }
     }
+
 }

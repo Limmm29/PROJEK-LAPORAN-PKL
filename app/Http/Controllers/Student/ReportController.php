@@ -32,6 +32,7 @@ class ReportController extends Controller
         return view('student.reports.index', compact('reports'));
     }
 
+    
     public function create()
     {
         $student = auth()->user()->studentProfile;
@@ -48,13 +49,13 @@ class ReportController extends Controller
             })
             ->with(['versions' => function ($query) {
                 $query->where('status', 'published')
-                    ->latest()
-                    ->limit(1);
+                    ->latest();
             }])
             ->get();
 
         return view('student.reports.create', compact('templates'));
     }
+
 
     public function store(Request $request)
     {
@@ -327,27 +328,17 @@ class ReportController extends Controller
         }
     }
 
+    
     private function copySections($report, $sections, $parentId = null)
     {
         foreach ($sections as $section) {
-            $defaultContent = $section->default_content;
-
-            if (in_array($section->section_code, [
-                'IDENTITAS_SISWA',
-                'BAB_I',
-                'BAB_II',
-                'BAB_III',
-            ])) {
-                $defaultContent = null;
-            }
-
             $reportSection = $report->sections()->create([
                 'template_section_id' => $section->id,
                 'parent_id' => $parentId,
                 'section_code' => $section->section_code,
                 'section_title' => $section->section_title,
                 'section_type' => $section->section_type,
-                'content' => $defaultContent,
+                'content' => $section->default_content,
                 'sequence_number' => $section->sequence_number,
                 'is_required' => $section->is_required,
                 'is_editable' => $section->is_editable,
@@ -362,6 +353,7 @@ class ReportController extends Controller
             );
         }
     }
+
 
     public function editor($id)
     {

@@ -885,7 +885,7 @@
         @endif
 
     </div>
-
+    
     {{-- ISI LAPORAN --}}
     <div class="panel report-panel">
 
@@ -909,185 +909,112 @@
 
             <div class="document-page">
 
-                {{-- SAMPUL --}}
-                @if($section->section_code === 'COVER')
+                @php
+                    $content = $section->content ?? '';
+                    $isCover = $section->section_code === 'COVER';
 
-                    <div class="cover-box">
-                        <h5>
-                            LAPORAN PRAKTIK KERJA LAPANGAN (PKL)
-                        </h5>
+                    $title = mb_strtoupper(
+                        trim($section->section_title),
+                        'UTF-8'
+                    );
 
-                        <p class="fw-bold mb-4">
-                            DI {{ $report->company_name ?: '[NAMA TEMPAT PKL]' }}
-                        </p>
+                    $plainContent = html_entity_decode(
+                        strip_tags($content),
+                        ENT_QUOTES | ENT_HTML5,
+                        'UTF-8'
+                    );
 
-                        <p>Disusun Oleh:</p>
+                    $plainContent = preg_replace(
+                        '/\s+/u',
+                        ' ',
+                        trim($plainContent)
+                    );
 
-                        <p class="fw-bold mb-1">
-                            {{ $student?->full_name ?? '-' }}
-                        </p>
+                    $hasTitle = mb_stripos(
+                        $plainContent,
+                        $title,
+                        0,
+                        'UTF-8'
+                    ) !== false;
+                @endphp
 
-                        <p class="mb-1">
-                            NISN: {{ $student?->nisn ?? '-' }}
-                        </p>
-
-                        <p class="mb-1">
-                            Kelas: {{ $student?->class_name ?? '-' }}
-                        </p>
-
-                        <p class="mb-4">
-                            Konsentrasi Keahlian:
-                            {{ $student?->major ?? '-' }}
-                        </p>
-
-                        <p class="fw-bold mb-1">
-                            {{ $schoolSnapshot['school_name'] ?? 'SMK NEGERI 1 SUNGAI PINANG' }}
-                        </p>
-
-                        <p>
-                            TAHUN AJARAN {{ $report->school_year ?? '2027' }}
-                        </p>
-                    </div>
-
-                {{-- IDENTITAS SISWA --}}
-                @elseif($section->section_code === 'IDENTITAS_SISWA')
-
+                @if(!$isCover && !$hasTitle)
                     <h6 class="document-title">
                         {{ $section->section_title }}
                     </h6>
+                @endif
 
+                @if(filled($content))
                     <div class="document-content">
-                        <table>
-                            <tr>
-                                <td width="38%">Nama Lengkap</td>
-                                <td>{{ $student?->full_name ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td>NISN</td>
-                                <td>{{ $student?->nisn ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td>Kelas</td>
-                                <td>{{ $student?->class_name ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td>Konsentrasi Keahlian</td>
-                                <td>{{ $student?->major ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <td>Tahun Ajaran</td>
-                                <td>{{ $report->school_year ?? '2027' }}</td>
-                            </tr>
-                        </table>
+                        {!! $content !!}
                     </div>
+                @elseif($section->children->isNotEmpty())
 
-                {{-- LEMBAR PENGESAHAN --}}
-                @elseif($section->section_code === 'APPROVAL')
+                    @foreach($section->children->sortBy('sequence_number') as $child)
 
-                    <h6 class="document-title">
-                        LEMBAR PENGESAHAN
-                    </h6>
+                        @php
+                            $childContent = $child->content ?? '';
 
-                    <div class="document-content">
-                        <p>
-                            Laporan Praktik Kerja Lapangan ini telah dilaksanakan
-                            di {{ $report->company_name ?: '[NAMA TEMPAT PKL]' }}.
-                        </p>
+                            $childTitle = mb_strtoupper(
+                                trim($child->section_title),
+                                'UTF-8'
+                            );
 
-                        <p>
-                            Nama Siswa: {{ $student?->full_name ?? '-' }}<br>
-                            NISN: {{ $student?->nisn ?? '-' }}<br>
-                            Kelas: {{ $student?->class_name ?? '-' }}<br>
-                            Konsentrasi Keahlian: {{ $student?->major ?? '-' }}
-                        </p>
+                            $childPlainContent = html_entity_decode(
+                                strip_tags($childContent),
+                                ENT_QUOTES | ENT_HTML5,
+                                'UTF-8'
+                            );
 
-                        <p>
-                            Sekolah: {{ $schoolSnapshot['school_name'] ?? '-' }}
-                        </p>
+                            $childPlainContent = preg_replace(
+                                '/\s+/u',
+                                ' ',
+                                trim($childPlainContent)
+                            );
 
-                        <p>
-                            Alamat Instansi: {{ $report->company_address ?: '-' }}
-                        </p>
+                            $childHasTitle = mb_stripos(
+                                $childPlainContent,
+                                $childTitle,
+                                0,
+                                'UTF-8'
+                            ) !== false;
+                        @endphp
 
-                        <p>
-                            Kolom tanggal dan tanda tangan para pengesah
-                            akan dilengkapi pada proses pengesahan laporan.
-                        </p>
-
-                        <div class="row mt-5 text-center">
-                            <div class="col-6">
-                                Mengetahui,<br>
-                                Pembimbing Sekolah
-                                <br><br><br><br>
-                                (................................)
-                            </div>
-
-                            <div class="col-6">
-                                Pembimbing Instansi
-                                <br><br><br><br><br>
-                                (................................)
-                            </div>
-                        </div>
-                    </div>
-
-                {{-- BAB I, BAB II, BAB III --}}
-                @elseif(in_array($section->section_code, ['BAB_I', 'BAB_II', 'BAB_III']))
-
-                    <h6 class="document-title">
-                        {{ $section->section_title }}
-                    </h6>
-
-                    @php
-                        $children = $report->sections
-                            ->where('parent_id', $section->id)
-                            ->sortBy('sequence_number');
-                    @endphp
-
-                    @foreach($children as $child)
                         <div class="mb-4">
 
-                            <h6 class="fw-bold mb-2"
-                                style="font-family:'Times New Roman',serif; color:#111;">
-                                {{ $child->section_title }}
-                            </h6>
+                            @if(!$childHasTitle)
+                                <h6 class="fw-bold mb-2"
+                                    style="font-family:'Times New Roman',serif; color:#111;">
+                                    {{ $child->section_title }}
+                                </h6>
+                            @endif
 
-                            @if(filled($child->content))
+                            @if(filled($childContent))
                                 <div class="document-content">
-                                    {!! $child->content !!}
+                                    {!! $childContent !!}
                                 </div>
                             @else
-                                <p class="text-muted">
-                                    Belum ada isi.
-                                </p>
+                                <p>Belum ada isi.</p>
                             @endif
 
                         </div>
+
                     @endforeach
 
-                {{-- BAGIAN LAIN --}}
                 @else
-
-                    <h6 class="document-title">
-                        {{ $section->section_title }}
-                    </h6>
-
-                    @if(filled($section->content))
-                        <div class="document-content">
-                            {!! $section->content !!}
-                        </div>
-                    @else
-                        <p class="text-muted">Belum ada isi.</p>
-                    @endif
-
+                    <p>Belum ada isi.</p>
                 @endif
 
             </div>
 
         @empty
+
             <p class="text-muted">Belum ada isi laporan.</p>
+
         @endforelse
 
     </div>
+
 
     {{-- LAMPIRAN --}}
     <div class="panel attachment-panel">

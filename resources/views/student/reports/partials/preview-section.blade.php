@@ -4,17 +4,36 @@
 
     $isCover = $section->section_code === 'COVER';
 
-    $hasHeading = preg_match(
-        '/<(h1|h2|h3|h4|h5)\b/i',
-        $content
+    $sectionTitle = mb_strtoupper(
+        trim($section->section_title),
+        'UTF-8'
     );
+
+    $plainContent = html_entity_decode(
+        strip_tags($content),
+        ENT_QUOTES | ENT_HTML5,
+        'UTF-8'
+    );
+
+    $plainContent = preg_replace(
+        '/\s+/u',
+        ' ',
+        trim($plainContent)
+    );
+
+    $hasTitle = mb_stripos(
+        $plainContent,
+        $sectionTitle,
+        0,
+        'UTF-8'
+    ) !== false;
 @endphp
 
 <section class="report-section">
 
-    @if(!$isCover && !$hasHeading)
+    @if(!$isCover && !$hasTitle)
         <h2 class="section-title">
-            {{ mb_strtoupper($section->section_title, 'UTF-8') }}
+            {{ $sectionTitle }}
         </h2>
     @endif
 

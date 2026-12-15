@@ -6,28 +6,52 @@
     $defaultContent = $section->content ?? '';
 
     $chapterCodes = ['BAB_I', 'BAB_II', 'BAB_III'];
-
     $isChapter = in_array($section->section_code, $chapterCodes);
 
-    $titlesAlreadyIncluded = false;
+    $sectionTitle = mb_strtoupper(trim($section->section_title), 'UTF-8');
+
+    // Memeriksa apakah judul sudah ada di dalam isi.
+    $hasTitle = function ($content, $title) {
+        $plainContent = html_entity_decode(
+            strip_tags($content),
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+
+        $plainContent = preg_replace('/\s+/u', ' ', trim($plainContent));
+
+        return mb_stripos($plainContent, $title, 0, 'UTF-8') !== false;
+    };
 
     if ($isChapter) {
-        $combinedContent = '
-            <h2 style="text-align:center; font-weight:bold;">'
-            . e(mb_strtoupper($section->section_title, 'UTF-8')) .
-            '</h2><br>';
+        $combinedContent = '';
+
+        if (!$hasTitle($defaultContent, $sectionTitle)) {
+            $combinedContent .=
+                '<h2 style="text-align:center; font-weight:bold;">'
+                . e($sectionTitle)
+                . '</h2><br>';
+        }
+
+        $combinedContent .= $defaultContent;
 
         foreach ($section->children->sortBy('sequence_number') as $child) {
-            $content = $child->content ?? '';
+            $childContent = $child->content ?? '';
+            $childTitle = mb_strtoupper(trim($child->section_title), 'UTF-8');
 
             $combinedContent .=
-                '<div data-report-section-id="' . $child->id . '">' .
-                '<h3>' . e(mb_strtoupper($child->section_title, 'UTF-8')) . '</h3>' .
-                $content .
-                '</div>';
+                '<div data-report-section-id="' . $child->id . '">';
+
+            if (!$hasTitle($childContent, $childTitle)) {
+                $combinedContent .=
+                    '<h3>' . e($childTitle) . '</h3>';
+            }
+
+            $combinedContent .= $childContent . '</div>';
         }
 
         $defaultContent = $combinedContent;
+
     } else {
         if ($section->section_code === 'COVER' && !$defaultContent) {
             $defaultContent = '
@@ -73,27 +97,20 @@
             $defaultContent = '
                 <p>Silakan susun daftar isi laporan di sini.</p>';
         }
-    }
 
-    $hasHeading = preg_match(
-        '/<(h1|h2|h3|h4|h5)\b/i',
-        $defaultContent
-    );
-
-    if (!$hasHeading) {
-        $defaultContent =
-            '<h2 style="text-align:center; font-weight:bold;">'
-            . e(mb_strtoupper($section->section_title, 'UTF-8'))
-            . '</h2><br>' . $defaultContent;
+        if (!$hasTitle($defaultContent, $sectionTitle)) {
+            $defaultContent =
+                '<h2 style="text-align:center; font-weight:bold;">'
+                . e($sectionTitle)
+                . '</h2><br>' . $defaultContent;
+        }
     }
 @endphp
 
 <div class="mb-4 editor-section">
-
     <textarea
         id="{{ $isChapter ? 'editor_chapter_' . $section->id : 'editor_section_' . $section->id }}"
         name="{{ $isChapter ? 'chapters[' . $section->id . ']' : 'sections[' . $section->id . ']' }}"
         class="form-control wysiwyg"
     >{{ $defaultContent }}</textarea>
-
 </div>

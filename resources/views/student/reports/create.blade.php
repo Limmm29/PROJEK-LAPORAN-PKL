@@ -296,15 +296,13 @@
         </span>
     </div>
 
+    
     <div class="row g-4">
 
         @forelse ($templates as $template)
 
-            @php
-                $version = $template->versions->first();
-            @endphp
+            @foreach ($template->versions as $version)
 
-            @if ($version)
                 <div class="col-md-6 col-lg-4">
 
                     <div class="template-card d-flex flex-column">
@@ -345,19 +343,16 @@
 
                     </div>
 
-                    {{-- Modal pilihan metode berada di luar kartu --}}
                     <div class="modal fade"
-                         id="methodModal{{ $version->id }}"
-                         tabindex="-1"
-                         aria-labelledby="methodModalLabel{{ $version->id }}"
-                         aria-hidden="true">
+                        id="methodModal{{ $version->id }}"
+                        tabindex="-1"
+                        aria-hidden="true">
 
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content border-0 rounded-4">
 
                                 <div class="modal-header border-0 pb-0">
-                                    <h5 class="modal-title fw-bold"
-                                        id="methodModalLabel{{ $version->id }}">
+                                    <h5 class="modal-title fw-bold">
                                         Pilih Metode Penyusunan
                                     </h5>
 
@@ -374,7 +369,7 @@
                                     </p>
 
                                     <a href="{{ route('student.reports.generate', $version->id) }}?method=ai"
-                                       class="method-option mb-3">
+                                    class="method-option mb-3">
 
                                         <div class="fw-bold">
                                             ✨ Generate dengan AI
@@ -386,7 +381,7 @@
                                     </a>
 
                                     <a href="{{ route('student.reports.generate', $version->id) }}?method=manual"
-                                       class="method-option">
+                                    class="method-option">
 
                                         <div class="fw-bold">
                                             📝 Isi Manual seperti Word
@@ -398,13 +393,13 @@
                                     </a>
 
                                 </div>
-
                             </div>
                         </div>
                     </div>
 
                 </div>
-            @endif
+
+            @endforeach
 
         @empty
 
@@ -422,6 +417,7 @@
         @endforelse
 
     </div>
+
 
     <footer>
         © {{ date('Y') }} RuangPKL — SMK NEGERI 1 SUNGAI PINANG
