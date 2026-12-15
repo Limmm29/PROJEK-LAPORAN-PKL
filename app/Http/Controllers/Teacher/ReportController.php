@@ -28,6 +28,7 @@ class ReportController extends Controller
         ));
     }
 
+    
     public function show($id)
     {
         $teacher = TeacherProfile::where('user_id', Auth::id())
@@ -35,8 +36,7 @@ class ReportController extends Controller
 
         $submission = ReportSubmission::with([
             'report.student.user',
-            'report.sections.children',
-            'report.versions',
+            'reportVersion',
             'submitter',
             'reviews.reviewer',
             'reviews.comments.commenter',
@@ -49,4 +49,5 @@ class ReportController extends Controller
             'submission'
         ));
     }
+
 }

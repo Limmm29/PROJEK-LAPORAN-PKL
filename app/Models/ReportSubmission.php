@@ -32,6 +32,11 @@ class ReportSubmission extends Model
         return $this->belongsTo(Report::class);
     }
 
+    public function reportVersion(): BelongsTo
+    {
+        return $this->belongsTo(ReportVersion::class, 'report_version_id');
+    }
+
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');

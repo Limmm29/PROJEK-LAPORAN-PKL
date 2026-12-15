@@ -408,7 +408,7 @@
 
     <div style="margin-bottom: 22px;">
         <a href="{{ route('teacher.reports.index') }}" class="btn-back">
-            ← Kembali ke Laporan
+            Kembali ke Laporan
         </a>
     </div>
 
@@ -445,7 +445,7 @@
             <div>
                 <div class="label">Judul Laporan</div>
                 <div class="value">
-                    {{ $submission->report->report_title ?? '-' }}
+                    {{ $submission->reportVersion->snapshot_data['report_title'] ?? '-' }}
                 </div>
             </div>
 
@@ -481,32 +481,43 @@
 
     </section>
 
+    
     {{-- Isi Laporan --}}
     <section class="content-card">
 
         <div class="card-header">Isi Laporan</div>
 
-        @forelse ($submission->report->sections ?? [] as $section)
+        @php
+            $snapshot = $submission->reportVersion?->snapshot_data ?? [];
+            $sections = $snapshot['sections'] ?? [];
+            $parentSections = collect($sections)->whereNull('parent_id');
+        @endphp
+
+        @forelse ($parentSections as $section)
 
             <div class="section-item">
 
-                <h6>{{ $section->section_title }}</h6>
+                <h6>{{ $section['section_title'] ?? '-' }}</h6>
 
                 <div class="section-content">
-                    {!! $section->content !!}
+                    {!! $section['content'] ?? '' !!}
                 </div>
 
-                @foreach ($section->children as $child)
+                @foreach ($sections as $child)
 
-                    <div style="margin-top: 20px; margin-left: 15px;">
+                    @if (($child['parent_id'] ?? null) == ($section['id'] ?? null))
 
-                        <h6>{{ $child->section_title }}</h6>
+                        <div style="margin-top: 20px; margin-left: 15px;">
 
-                        <div class="section-content">
-                            {!! $child->content !!}
+                            <h6>{{ $child['section_title'] ?? '-' }}</h6>
+
+                            <div class="section-content">
+                                {!! $child['content'] ?? '' !!}
+                            </div>
+
                         </div>
 
-                    </div>
+                    @endif
 
                 @endforeach
 
@@ -514,11 +525,12 @@
 
         @empty
 
-            <p class="empty">Isi laporan belum tersedia.</p>
+            <p class="empty">Isi snapshot laporan belum tersedia.</p>
 
         @endforelse
 
     </section>
+
 
     {{-- Catatan Pengiriman --}}
     <section class="content-card">
@@ -592,49 +604,71 @@
         @endif
 
     </section>
-
+    
     {{-- Form Komentar --}}
     <section class="content-card">
 
         <div class="card-header">Komentar Guru</div>
 
-        <form action="{{ route('teacher.reports.review.comments', $submission->id) }}"
-              method="POST">
+        @if (in_array($submission->status, ['approved', 'rejected']))
 
-            @csrf
-
-            <div class="form-group">
-
-                <label class="form-label">Jenis Komentar</label>
-
-                <select name="comment_type" class="form-select" required>
-                    <option value="">-- Pilih Jenis Komentar --</option>
-                    <option value="general">Komentar Umum</option>
-                    <option value="correction">Koreksi</option>
-                    <option value="suggestion">Saran Perbaikan</option>
-                </select>
-
+            <div class="alert alert-info" style="margin-bottom: 0;">
+                Komentar tidak dapat ditambahkan karena laporan sudah mendapatkan keputusan akhir.
             </div>
 
-            <div class="form-group">
+        @else
 
-                <label class="form-label">Isi Komentar</label>
+            <form action="{{ route('teacher.reports.review.comments', $submission->id) }}"
+                method="POST">
 
-                <textarea name="comment_content"
-                          class="form-control"
-                          rows="4"
-                          placeholder="Tuliskan komentar untuk siswa..."
-                          required></textarea>
+                @csrf
 
-            </div>
+                <div class="form-group">
+                    <label class="form-label">Bagian Laporan</label>
 
-            <button type="submit" class="btn-primary">
-                Kirim Komentar
-            </button>
+                    <select name="report_section_id" class="form-select">
+                        <option value="">Komentar Umum</option>
 
-        </form>
+                        @foreach ($sections as $section)
+                            <option value="{{ $section['id'] }}">
+                                {{ !empty($section['parent_id']) ? '— ' : '' }}
+                                {{ $section['section_title'] ?? 'Bagian tanpa judul' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Jenis Komentar</label>
+
+                    <select name="comment_type" class="form-select" required>
+                        <option value="">-- Pilih Jenis Komentar --</option>
+                        <option value="general">Komentar Umum</option>
+                        <option value="correction">Koreksi</option>
+                        <option value="suggestion">Saran Perbaikan</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Isi Komentar</label>
+
+                    <textarea name="comment_content"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Tuliskan komentar untuk siswa..."
+                            required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Kirim Komentar
+                </button>
+
+            </form>
+
+        @endif
 
     </section>
+
 
     {{-- Riwayat Pemeriksaan --}}
     <section class="content-card">

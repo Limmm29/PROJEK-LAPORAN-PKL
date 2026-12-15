@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TeacherProfile;
 use App\Models\ReportSubmission;
 use App\Models\ReportReview;
+use App\Models\ReportStatusHistory;
 use App\Models\ReviewComment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,29 +24,31 @@ class ReviewController extends Controller
         $teacher = TeacherProfile::where('user_id', Auth::id())
             ->firstOrFail();
 
-        $submission = ReportSubmission::where(
-            'teacher_id',
-            $teacher->id
-        )->findOrFail($submissionId);
-
-        if (in_array($submission->status, ['approved', 'rejected'])) {
-            return back()->with(
-                'error',
-                'Pengajuan ini sudah mendapatkan keputusan akhir.'
-            );
-        }
-
         DB::transaction(function () use (
             $validated,
-            $submission,
+            $submissionId,
             $teacher
         ) {
+            $submission = ReportSubmission::where('teacher_id', $teacher->id)
+                ->lockForUpdate()
+                ->findOrFail($submissionId);
+
+            if (in_array($submission->status, ['approved', 'rejected'])) {
+                abort(422, 'Pengajuan ini sudah mendapatkan keputusan akhir.');
+            }
+
+            $report = $submission->report()
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $oldStatus = $report->status;
+
             $reviewNumber = (ReportReview::where(
                 'submission_id',
                 $submission->id
             )->max('review_number') ?? 0) + 1;
 
-            ReportReview::create([
+            $review = ReportReview::create([
                 'submission_id' => $submission->id,
                 'reviewer_id' => Auth::id(),
                 'review_number' => $reviewNumber,
@@ -54,21 +57,34 @@ class ReviewController extends Controller
                 'reviewed_at' => now(),
             ]);
 
+            $newReportStatus = match ($validated['decision']) {
+                'approved' => 'approved',
+                'revision_requested', 'rejected' => 'revision',
+            };
+
             $submission->update([
                 'status' => $validated['decision'],
             ]);
 
-            $submission->report->update([
-                'status' => match ($validated['decision']) {
-                    'approved' => 'approved',
-                    'revision_requested' => 'revision',
-                    'rejected' => 'revision',
-                },
+            $report->update([
+                'status' => $newReportStatus,
+            ]);
+
+            ReportStatusHistory::create([
+                'report_id' => $report->id,
+                'submission_id' => $submission->id,
+                'review_id' => $review->id,
+                'old_status' => $oldStatus,
+                'new_status' => $newReportStatus,
+                'changed_by' => Auth::id(),
+                'change_reason' => $validated['general_comment']
+                    ?: 'Guru menyimpan hasil pemeriksaan laporan.',
+                'changed_at' => now(),
             ]);
         });
 
         return redirect()
-            ->route('teacher.reports.show', $submission->id)
+            ->route('teacher.reports.show', $submissionId)
             ->with('success', 'Hasil pemeriksaan laporan berhasil disimpan.');
     }
 
@@ -76,28 +92,50 @@ class ReviewController extends Controller
     {
         $validated = $request->validate([
             'report_section_id' => ['nullable', 'exists:report_sections,id'],
-            'comment_type' => ['required', 'string', 'max:50'],
+            'comment_type' => ['required', 'in:general,correction,suggestion'],
             'comment_content' => ['required', 'string'],
         ]);
 
         $teacher = TeacherProfile::where('user_id', Auth::id())
             ->firstOrFail();
 
-        $submission = ReportSubmission::where(
-            'teacher_id',
-            $teacher->id
-        )->findOrFail($submissionId);
+        $submission = ReportSubmission::where('teacher_id', $teacher->id)
+            ->findOrFail($submissionId);
 
-        $review = ReportReview::where('submission_id', $submission->id)
-            ->latest('review_number')
-            ->first();
+        if (in_array($submission->status, ['approved', 'rejected'])) {
+            return back()->with(
+                'error',
+                'Pengajuan ini sudah mendapatkan keputusan akhir.'
+            );
+        }
 
-        if (!$review) {
+        if (!ReportReview::where('submission_id', $submission->id)->exists()) {
             return back()->with(
                 'error',
                 'Simpan hasil pemeriksaan terlebih dahulu sebelum memberi komentar.'
             );
         }
+
+        if (!empty($validated['report_section_id'])) {
+            $snapshot = $submission->reportVersion?->snapshot_data ?? [];
+            $sections = $snapshot['sections'] ?? [];
+
+            $sectionExists = collect($sections)->contains(
+                fn ($section) => (int) ($section['id'] ?? 0) ===
+                    (int) $validated['report_section_id']
+            );
+
+            if (!$sectionExists) {
+                return back()->with(
+                    'error',
+                    'Bagian laporan tidak valid atau tidak termasuk dalam versi pengajuan.'
+                );
+            }
+        }
+
+        $review = ReportReview::where('submission_id', $submission->id)
+            ->latest('review_number')
+            ->firstOrFail();
 
         ReviewComment::create([
             'review_id' => $review->id,

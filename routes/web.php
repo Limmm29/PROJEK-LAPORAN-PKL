@@ -212,6 +212,9 @@ Route::prefix('student/reports')
         Route::get('/{id}', [ReportController::class, 'show'])
             ->name('show');
 
+        Route::post('/{id}/submit', [ReportController::class, 'submit'])
+            ->name('submit');
+
         Route::delete('/{id}', [ReportController::class, 'destroy'])
             ->name('destroy');
 

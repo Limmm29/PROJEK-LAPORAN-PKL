@@ -10,6 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Services\ReportAiService;
+use App\Models\ReportVersion;
+use App\Models\ReportSubmission;
+use App\Models\ReportStatusHistory;
+use App\Models\TeacherAssignment;
 
 class ReportController extends Controller
 {
@@ -420,6 +424,104 @@ class ReportController extends Controller
             ->findOrFail($id);
 
         return view('student.reports.show', compact('report'));
+    }
+
+    public function submit($id)
+    {
+        $student = auth()->user()->studentProfile;
+
+        abort_unless($student, 403, 'Profil siswa belum tersedia.');
+
+        $report = Report::where('student_id', $student->id)
+            ->whereIn('status', ['draft', 'revision'])
+            ->findOrFail($id);
+
+        $assignment = TeacherAssignment::where('student_id', $student->id)
+            ->where('is_active', true)
+            ->first();
+
+        abort_unless(
+            $assignment,
+            422,
+            'Kamu belum memiliki guru pembimbing aktif.'
+        );
+
+        DB::transaction(function () use ($report, $assignment, $student) {
+            $report = Report::whereKey($report->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                in_array($report->status, ['draft', 'revision']),
+                422,
+                'Laporan ini tidak dapat diajukan.'
+            );
+
+            $oldStatus = $report->status;
+
+            $latestVersion = ReportVersion::where('report_id', $report->id)
+                ->lockForUpdate()
+                ->max('version_number') ?? 0;
+
+            $version = ReportVersion::create([
+                'report_id' => $report->id,
+                'version_number' => $latestVersion + 1,
+                'version_name' => 'Pengajuan ke-' .
+                    (ReportSubmission::where('report_id', $report->id)->count() + 1),
+                'version_type' => 'submission',
+                'snapshot_data' => [
+                    'report_title' => $report->report_title,
+                    'report_code' => $report->report_code,
+                    'company_name' => $report->company_name,
+                    'company_address' => $report->company_address,
+                    'school_year' => $report->school_year,
+                    'school_snapshot' => $report->school_snapshot,
+                    'sections' => $report->sections()
+                        ->orderBy('sequence_number')
+                        ->get()
+                        ->toArray(),
+                    'field_values' => $report->fieldValues()->get()->toArray(),
+                    'attachments' => $report->attachments()
+                        ->where('is_active', true)
+                        ->get()
+                        ->toArray(),
+                ],
+                'change_notes' => 'Snapshot otomatis saat siswa mengajukan laporan.',
+                'created_by' => auth()->id(),
+            ]);
+
+            $submissionNumber = (ReportSubmission::where('report_id', $report->id)
+                ->max('submission_number') ?? 0) + 1;
+
+            $submission = ReportSubmission::create([
+                'report_id' => $report->id,
+                'report_version_id' => $version->id,
+                'submitted_by' => auth()->id(),
+                'teacher_id' => $assignment->teacher_id,
+                'submission_number' => $submissionNumber,
+                'submission_note' => null,
+                'status' => 'submitted',
+                'submitted_at' => now(),
+            ]);
+
+            $report->update([
+                'status' => 'submitted',
+            ]);
+
+            ReportStatusHistory::create([
+                'report_id' => $report->id,
+                'submission_id' => $submission->id,
+                'old_status' => $oldStatus,
+                'new_status' => 'submitted',
+                'changed_by' => auth()->id(),
+                'change_reason' => 'Siswa mengajukan laporan untuk diperiksa guru pembimbing.',
+                'changed_at' => now(),
+            ]);
+        });
+
+        return redirect()
+            ->route('student.reports.index')
+            ->with('success', 'Laporan berhasil diajukan kepada guru pembimbing.');
     }
 
     public function destroy($id)
