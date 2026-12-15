@@ -28,7 +28,6 @@ class ReportController extends Controller
         ));
     }
 
-    
     public function show($id)
     {
         $teacher = TeacherProfile::where('user_id', Auth::id())
@@ -49,5 +48,4 @@ class ReportController extends Controller
             'submission'
         ));
     }
-
 }
