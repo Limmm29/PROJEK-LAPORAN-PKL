@@ -7,64 +7,102 @@
 
     <style>
         @page {
-            size: A4;
+            size: A4 portrait;
             margin: 2.5cm;
         }
 
         body {
-            font-family: "DejaVu Sans", sans-serif;
-            font-size: 11pt;
-            line-height: 1.6;
-            color: #222;
+            font-family: "DejaVu Serif", serif;
+            font-size: 12pt;
+            line-height: 1.8;
+            color: #000;
         }
 
-        .cover {
+        .report-section {
+            width: 100%;
+            page-break-inside: auto;
+        }
+
+        /* Setiap bagian utama dimulai di halaman baru */
+        .report-section + .report-section {
+            page-break-before: always;
+        }
+
+        /* Subbab tetap mengikuti bagian BAB */
+        .pdf-subsection {
+            page-break-before: auto;
+            page-break-inside: auto;
+        }
+
+        /* Hindari judul tertinggal sendirian di bawah halaman */
+        .chapter-content h1,
+        .chapter-content h2,
+        .chapter-content h3,
+        .chapter-content h4,
+        .section-title {
+            page-break-after: avoid;
+        }
+
+        /* Tabel tidak dipotong jika memungkinkan */
+        table {
+            page-break-inside: avoid;
+        }
+
+        /* Setiap bagian utama dimulai di halaman baru */
+        .report-section:not(:first-child) {
+            page-break-before: always;
+        }
+
+        /* Judul bagian */
+        .section-title {
             text-align: center;
-            margin-top: 120px;
-            page-break-after: always;
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 25px;
         }
 
-        .cover h1 {
-            font-size: 20pt;
+        .chapter-content {
+            text-align: justify;
+            overflow-wrap: break-word;
+        }
+
+        .chapter-content p {
+            text-align: justify;
+            margin: 0 0 10px;
+        }
+
+        .chapter-content h1,
+        .chapter-content h2 {
+            text-align: center;
+            font-size: 14pt;
+            font-weight: bold;
             text-transform: uppercase;
         }
 
-        .identity {
-            margin-top: 60px;
-            text-align: center;
+        .chapter-content h3,
+        .chapter-content h4,
+        .chapter-content h5 {
+            text-align: left;
+            font-size: 12pt;
+            font-weight: bold;
         }
 
-        .identity p {
-            text-align: center;
-        }
-
-        .chapter {
-            margin-bottom: 30px;
-        }
-
-        .chapter h4 {
-            font-size: 13pt;
-            margin-bottom: 15px;
-        }
-
-        .chapter-content,
-        p {
-            text-align: justify;
-        }
-
-        table {
+        .chapter-content table {
             width: 100%;
             border-collapse: collapse;
+            margin: 12px 0;
         }
 
-        td, th {
-            border: 1px solid #333;
+        .chapter-content td,
+        .chapter-content th {
+            border: 1px solid #000;
             padding: 6px;
         }
 
-        img {
+        .chapter-content img {
             max-width: 100%;
-            max-height: 500px;
+            height: auto;
         }
 
         .attachments {
@@ -79,43 +117,43 @@
             max-width: 100%;
             max-height: 400px;
         }
+
+        .cover-content,
+        .cover-content p,
+        .cover-content h1,
+        .cover-content h2,
+        .cover-content h3,
+        .cover-content h4 {
+            text-align: center !important;
+        }
+
+        .cover-content {
+            margin-top: 100px;
+        }
     </style>
 </head>
 
 <body>
 
-    <div class="cover">
-        <h1>{{ $report->report_title }}</h1>
+    @forelse($report->sections->whereNull('parent_id')->sortBy('sequence_number') as $section)
+        <div class="report-section">
 
-        <div class="identity">
-            <p><strong>{{ $report->student->full_name ?? '-' }}</strong></p>
-            <p>NISN: {{ $report->student->nisn ?? '-' }}</p>
-            <p>Kelas: {{ $report->student->class_name ?? '-' }}</p>
-            <p>Jurusan: {{ $report->student->major ?? '-' }}</p>
+            @if($section->section_code === 'COVER')
+                <div class="cover-content">
+                    @include('student.reports.partials.pdf-section', [
+                        'section' => $section
+                    ])
+                </div>
+            @else
+                @include('student.reports.partials.pdf-section', [
+                    'section' => $section
+                ])
+            @endif
 
-            <br>
-
-            <p>
-                <strong>
-                    {{ $report->school_snapshot['school_name'] ?? $report->school->school_name ?? '-' }}
-                </strong>
-            </p>
-
-            <p>
-                {{ $report->school_snapshot['address'] ?? $report->school->address ?? '-' }}
-            </p>
         </div>
-    </div>
-
-    <div>
-        @forelse($report->sections->whereNull('parent_id') as $section)
-            @include('student.reports.partials.preview-section', [
-                'section' => $section
-            ])
-        @empty
-            <p>Belum ada isi laporan.</p>
-        @endforelse
-    </div>
+    @empty
+        <p>Belum ada isi laporan.</p>
+    @endforelse
 
     @php
         $attachments = $report->attachments->where('is_active', true);
@@ -123,7 +161,7 @@
 
     @if($attachments->isNotEmpty())
         <div class="attachments">
-            <h3>Lampiran</h3>
+            <h2 class="section-title">LAMPIRAN</h2>
 
             @foreach($attachments as $attachment)
                 <div class="attachment">
@@ -138,10 +176,7 @@
                             <img src="{{ $imagePath }}">
                         @endif
                     @else
-                        <p>
-                            File PDF:
-                            {{ $attachment->file_name }}
-                        </p>
+                        <p>File: {{ $attachment->file_name }}</p>
                     @endif
                 </div>
             @endforeach
