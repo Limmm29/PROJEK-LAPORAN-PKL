@@ -1,52 +1,75 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penugasan Guru</title>
+    <title>Penugasan Guru - RuangPKL</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
+        :root {
+            --navy: #142d4e;
+            --blue: #1e5b99;
+            --background: #f4f7fb;
+            --text: #263445;
+        }
+
         body {
-            background: #f4f6fa;
+            background: var(--background);
             font-family: Arial, sans-serif;
+            color: var(--text);
         }
 
-        .sidebar {
+        .main {
+            margin-left: 250px;
             min-height: 100vh;
-            background: #142d4e;
-            padding: 25px 15px;
-        }
-
-        .sidebar a {
-            display: block;
-            color: #dce6f2;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 5px;
-            transition: 0.3s;
-        }
-
-        .sidebar a:hover {
-            background: #285889;
-            color: white;
-            padding-left: 20px;
-        }
-
-        .main-content {
             padding: 30px;
         }
 
-        @media (max-width: 767px) {
-            .sidebar {
-                min-height: auto;
+        .topbar {
+            background: white;
+            padding: 18px 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+            margin-bottom: 25px;
+        }
+
+        .content-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .btn-primary:hover {
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .table th {
+            font-size: 13px;
+            color: var(--navy);
+            white-space: nowrap;
+        }
+
+        .table td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 0;
+                padding: 18px 14px;
             }
 
-            .main-content {
-                padding: 20px 15px;
+            .topbar {
+                padding: 16px;
             }
         }
     </style>
@@ -54,103 +77,109 @@
 
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+@include('admin.partials.sidebar')
 
-        @include('admin.partials.sidebar')
+<main class="main">
 
-        <div class="col-md-9 col-lg-10 main-content">
+    <div class="topbar d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Penugasan Guru Pembimbing</h4>
+            <small class="text-muted">Pengelolaan guru pembimbing siswa PKL</small>
+        </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold">Penugasan Guru Pembimbing</h4>
+        <a href="{{ route('admin.assignments.create') }}" class="btn btn-primary">
+            + Tambah Penugasan
+        </a>
+    </div>
 
-                <a href="{{ route('admin.assignments.create') }}" class="btn btn-primary">
-                    + Tambah Penugasan
+    @if(session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="card content-card p-3 p-md-4">
+
+        <form action="{{ route('admin.assignments.index') }}" method="GET" class="mb-4">
+            <div class="input-group">
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Cari nama siswa, NIS, atau NISN..."
+                    value="{{ request('search') }}"
+                >
+
+                <button class="btn btn-primary" type="submit">Cari</button>
+
+                <a href="{{ route('admin.assignments.index') }}" class="btn btn-secondary">
+                    Reset
                 </a>
             </div>
+        </form>
 
-            @if(session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
 
-            <div class="card shadow-sm border-0 p-3">
+                <thead class="table-light">
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Siswa</th>
+                        <th>NIS</th>
+                        <th>Kelas</th>
+                        <th>Guru Pembimbing</th>
+                        <th>Status Penugasan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
 
-                <form action="{{ route('admin.assignments.index') }}" method="GET" class="mb-4">
-                    <div class="input-group">
-                        <input type="text" name="search" class="form-control"
-                            placeholder="Cari nama siswa, NIS, atau NISN..."
-                            value="{{ request('search') }}">
+                <tbody>
+                    @forelse($students as $student)
+                        @php
+                            $assignment = $student->teacherAssignments->first();
+                        @endphp
 
-                        <button class="btn btn-primary" type="submit">Cari</button>
+                        <tr>
+                            <td>{{ $students->firstItem() + $loop->index }}</td>
+                            <td>{{ $student->full_name }}</td>
+                            <td>{{ $student->nis }}</td>
+                            <td>{{ $student->class_name }}</td>
+                            <td>
+                                {{ $assignment?->teacher?->full_name ?? 'Belum ditugaskan' }}
+                            </td>
+                            <td>
+                                @if($assignment)
+                                    <span class="badge bg-success">Sudah Ditugaskan</span>
+                                @else
+                                    <span class="badge bg-warning text-dark">Belum Ditugaskan</span>
+                                @endif
+                            </td>
+                            <td>
+                                <a href="{{ route('admin.assignments.history', $student->id) }}"
+                                   class="btn btn-sm btn-info text-white">
+                                    Riwayat
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                Data siswa belum tersedia.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
 
-                        <a href="{{ route('admin.assignments.index') }}" class="btn btn-secondary">
-                            Reset
-                        </a>
-                    </div>
-                </form>
-
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>No.</th>
-                                <th>Nama Siswa</th>
-                                <th>NIS</th>
-                                <th>Kelas</th>
-                                <th>Guru Pembimbing</th>
-                                <th>Status Penugasan</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @forelse($students as $student)
-                                @php
-                                    $assignment = $student->teacherAssignments->first();
-                                @endphp
-
-                                <tr>
-                                    <td>{{ $students->firstItem() + $loop->index }}</td>
-                                    <td>{{ $student->full_name }}</td>
-                                    <td>{{ $student->nis }}</td>
-                                    <td>{{ $student->class_name }}</td>
-                                    <td>
-                                        {{ $assignment?->teacher?->full_name ?? 'Belum ditugaskan' }}
-                                    </td>
-                                    <td>
-                                        @if($assignment)
-                                            <span class="badge bg-success">Sudah Ditugaskan</span>
-                                        @else
-                                            <span class="badge bg-warning text-dark">Belum Ditugaskan</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('admin.assignments.history', $student->id) }}"
-                                        class="btn btn-sm btn-info text-white">
-                                            Riwayat
-                                        </a>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        Data siswa belum tersedia.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                {{ $students->links('pagination::bootstrap-5') }}
-
-            </div>
+            </table>
         </div>
+
+        {{ $students->links('pagination::bootstrap-5') }}
+
     </div>
-</div>
+
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,39 +8,130 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        body {
-            background: #f4f6fa;
-            font-family: Arial, sans-serif;
+        :root {
+            --navy: #142d4e;
+            --blue: #1e5b99;
+            --background: #f4f7fb;
+            --text: #263445;
         }
 
-        .form-card {
+        body {
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: var(--text);
+        }
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .topbar {
+            background: white;
+            padding: 18px 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
+            margin-bottom: 25px;
+        }
+
+        .content-card {
+            background: white;
             border: none;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            box-shadow: 0 3px 12px rgba(20,45,78,.05);
         }
 
         .form-label {
             font-weight: 600;
-            color: #142d4e;
+            color: var(--navy);
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(30,91,153,.12);
+        }
+
+        .section-title {
+            color: var(--navy);
+            font-weight: 700;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            border-radius: 8px;
+            padding: 9px 20px;
+        }
+
+        .btn-primary:hover {
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .btn-secondary {
+            background: #e9eef5;
+            color: var(--navy);
+            border: none;
+            border-radius: 8px;
+            padding: 9px 20px;
+        }
+
+        .btn-secondary:hover {
+            background: #dce5ef;
+            color: var(--navy);
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 0;
+                padding: 18px 14px;
+            }
+
+            .topbar {
+                padding: 16px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container py-4">
+@include('admin.partials.sidebar')
 
-    <div class="mb-4">
-        <h3 class="fw-bold" style="color: #142d4e;">Tambah Guru</h3>
-        <p class="text-muted">Masukkan data guru baru ke dalam sistem.</p>
+<main class="main">
+
+    <div class="topbar">
+        <h4 class="fw-bold mb-1" style="color: #142d4e;">Tambah Guru</h4>
+        <p class="text-muted mb-0">Masukkan data guru baru ke dalam sistem RuangPKL.</p>
     </div>
 
-    <div class="card form-card p-4">
+    <div class="content-card p-4">
 
         <form action="{{ route('admin.teachers.store') }}" method="POST">
             @csrf
 
-            <h5 class="fw-bold mb-3">Informasi Akun</h5>
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Periksa kembali data yang dimasukkan.</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <h5 class="section-title">Informasi Akun</h5>
 
             <div class="mb-3">
                 <label class="form-label">Email</label>
@@ -60,9 +150,9 @@
                 @enderror
             </div>
 
-            <hr>
+            <hr class="my-4">
 
-            <h5 class="fw-bold mb-3">Profil Guru</h5>
+            <h5 class="section-title">Profil Guru</h5>
 
             <div class="mb-3">
                 <label class="form-label">Nama Lengkap</label>
@@ -98,28 +188,40 @@
                 <label class="form-label">Nomor HP</label>
                 <input type="text" name="phone" class="form-control"
                        value="{{ old('phone') }}">
+                @error('phone')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Alamat</label>
                 <textarea name="address" class="form-control" rows="3">{{ old('address') }}</textarea>
+                @error('address')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Jabatan</label>
                 <input type="text" name="position" class="form-control"
                        value="{{ old('position') }}">
+                @error('position')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
             </div>
 
             <div class="mb-4">
                 <label class="form-label">Jurusan / Bidang</label>
                 <input type="text" name="department" class="form-control"
                        value="{{ old('department') }}">
+                @error('department')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
             </div>
 
             <input type="hidden" name="school_id" value="{{ $school?->id }}">
 
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
                 <button type="submit" class="btn btn-primary">
                     Simpan Guru
                 </button>
@@ -131,7 +233,8 @@
 
         </form>
     </div>
-</div>
+
+</main>
 
 </body>
 </html>
