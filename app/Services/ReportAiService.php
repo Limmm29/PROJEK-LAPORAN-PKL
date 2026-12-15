@@ -7,57 +7,124 @@ use RuntimeException;
 
 class ReportAiService
 {
-    public function generateReport(array $information): array
-    {
+    public function generateReport(
+        array $information,
+        array $templateStructure
+    ): array {
         $apiKey = config('services.gemini.key');
 
         if (!$apiKey) {
             throw new RuntimeException('API Key Gemini belum dikonfigurasi.');
         }
 
-        $prompt = "
-Kamu adalah asisten penyusun laporan PKL siswa SMK.
+        if (empty($templateStructure)) {
+            throw new RuntimeException('Struktur template laporan tidak ditemukan.');
+        }
+
+        $allowedSectionIds = [];
+        $allowedFieldIds = [];
+
+        $automaticSectionCodes = [
+            'COVER',
+            'IDENTITAS_SISWA',
+            'APPROVAL',
+            'TOC',
+            'APPENDIX',
+        ];
+
+        $collectIds = function (array $sections) use (
+            &$collectIds,
+            &$allowedSectionIds,
+            &$allowedFieldIds,
+            $automaticSectionCodes
+        ) {
+            foreach ($sections as $section) {
+                $sectionCode = strtoupper($section['code'] ?? '');
+
+                $isAllowed = !empty($section['is_editable'])
+                    && !in_array($sectionCode, $automaticSectionCodes, true);
+
+                if ($isAllowed) {
+                    $allowedSectionIds[] = (string) $section['id'];
+
+                    foreach (($section['fields'] ?? []) as $field) {
+                        if (!empty($field['is_active'])) {
+                            $allowedFieldIds[] = (string) $field['id'];
+                        }
+                    }
+                }
+
+                $collectIds($section['children'] ?? []);
+            }
+        };
+
+        $collectIds($templateStructure);
+
+        $templateJson = json_encode(
+            $templateStructure,
+            JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
+        );
+
+        $informationJson = json_encode(
+            $information,
+            JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
+        );
+
+        $prompt = <<<PROMPT
+Kamu adalah asisten penyusun laporan Praktik Kerja Lapangan (PKL) siswa SMK.
 
 INFORMASI SISWA:
-Bidang pekerjaan: " . ($information['job_field'] ?? '-') . "
-Kegiatan: " . ($information['activities'] ?? '-') . "
-Alat: " . ($information['tools'] ?? '-') . "
-Hasil pekerjaan: " . ($information['results'] ?? '-') . "
-Nama perusahaan: " . ($information['company_name'] ?? '-') . "
-Alamat perusahaan: " . ($information['company_address'] ?? '-') . "
-Tahun ajaran: " . ($information['school_year'] ?? '-') . "
-Informasi tambahan: " . ($information['additional_info'] ?? '-') . "
+{$informationJson}
+
+STRUKTUR TEMPLATE RESMI DARI ADMIN:
+{$templateJson}
 
 TUGAS:
-Buat isi laporan PKL dalam bahasa Indonesia formal.
+Buat isi laporan PKL berdasarkan informasi siswa dan struktur template yang diberikan.
 
-Aturan:
-1. Gunakan hanya informasi yang diberikan.
-2. Jangan mengarang nama perusahaan, alamat, tanggal, jumlah, jabatan, atau pengalaman.
-3. Jika informasi tidak tersedia, tulis [Lengkapi informasi].
-4. Jangan menuliskan judul BAB atau judul subbagian di dalam isi.
-5. Setiap properti hanya berisi isi paragraf, bukan judul.
-6. Jangan menggabungkan isi beberapa subbagian.
-7. Hindari mengulang kalimat yang sama.
+ATURAN WAJIB:
+1. Ikuti struktur template persis seperti yang diberikan.
+2. Jangan membuat bagian, subbagian, atau kolom baru.
+3. Gunakan ID bagian dan ID kolom yang tersedia. Jangan mengubah ID.
+4. Perhatikan judul, deskripsi, jenis bagian, dan nama kolom.
+5. Isi seluruh bagian yang dapat diedit dan memang membutuhkan uraian tulisan.
+6. Jangan mengisi bagian sampul, identitas siswa, lembar pengesahan, daftar isi, atau lampiran dengan uraian karangan.
+7. Bagian yang hanya berfungsi sebagai wadah atau pemisah tidak perlu diberi isi.
+8. Jangan mengarang nama, alamat, tanggal, jumlah, jabatan, struktur organisasi, atau pengalaman.
+9. Jika informasi untuk uraian teks tidak tersedia, tulis [Lengkapi informasi]. Untuk kolom tanggal, angka, pilihan, email, dan jenis input terstruktur lainnya, gunakan string kosong jika nilainya tidak tersedia. Jangan mengarang nilai.
+10. Gunakan bahasa Indonesia formal dan sesuai tingkat penulisan siswa SMK.
+11. Jangan menuliskan ulang judul bagian di dalam isi.
+12. Jangan menggabungkan isi dari dua bagian yang berbeda.
+13. Kolom pilihan (select) harus menggunakan salah satu pilihan yang tersedia.
+14. Kolom tanggal, angka, dan jenis input lainnya harus mengikuti jenis kolomnya.
+15. Jangan mengubah atau mengarang nilai untuk kolom identitas otomatis.
+16. Isi kolom hanya jika kolom tersebut relevan dan memang dapat diisi berdasarkan informasi yang tersedia.
 
-Isi setiap bagian:
-- preface: Kata Pengantar.
-- bab_i_a: Latar belakang pelaksanaan PKL dan kaitannya dengan bidang pekerjaan.
-- bab_i_b: Tujuan pelaksanaan PKL.
-- bab_i_c: Manfaat PKL bagi siswa dan dunia kerja.
-- bab_i_d: Waktu dan tempat PKL. Gunakan nama perusahaan, alamat, dan tahun ajaran yang tersedia. Jangan mengarang tanggal mulai atau selesai.
-- bab_ii_a: Profil tempat PKL. Gunakan nama dan alamat perusahaan yang tersedia. Informasi profil lainnya yang tidak diketahui harus ditulis [Lengkapi informasi].
-- bab_ii_b: Struktur organisasi tempat PKL. Jika tidak tersedia, tulis [Lengkapi informasi].
-- bab_ii_c: Teori dasar yang berkaitan dengan bidang pekerjaan.
-- bab_ii_d: Uraian kegiatan, alat yang digunakan, dan hasil pekerjaan berdasarkan informasi siswa.
-- bab_iii_a: Kesimpulan berdasarkan kegiatan dan hasil pekerjaan.
-- bab_iii_b: Saran yang relevan dengan pelaksanaan PKL.
+FORMAT JAWABAN:
+Kembalikan hanya JSON valid dengan struktur berikut:
 
-Kembalikan hanya JSON valid dengan tepat 11 properti:
-preface, bab_i_a, bab_i_b, bab_i_c, bab_i_d,
-bab_ii_a, bab_ii_b, bab_ii_c, bab_ii_d,
-bab_iii_a, bab_iii_b.
-";
+{
+    "sections": [
+        {
+            "id": "ID_TEMPLATE_SECTION",
+            "content": "Isi bagian"
+        }
+    ],
+    "fields": [
+        {
+            "id": "ID_TEMPLATE_FIELD",
+            "value": "Nilai kolom"
+        }
+    ]
+}
+
+KETENTUAN FORMAT:
+- Gunakan ID asli dari template.
+- Setiap bagian dan kolom hanya boleh muncul satu kali.
+- Semua nilai content dan value harus berupa string.
+- Jika bagian tidak membutuhkan uraian, gunakan content kosong.
+- Jangan sertakan Markdown atau penjelasan di luar JSON.
+PROMPT;
 
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
@@ -95,7 +162,7 @@ bab_iii_a, bab_iii_b.
 
         if (!$response || $response->failed()) {
             throw new RuntimeException(
-                'Gemini belum dapat membuat laporan setelah 3 percobaan. Silakan coba kembali beberapa saat lagi.'
+                'Gemini belum dapat membuat laporan setelah 3 percobaan. Silakan coba kembali.'
             );
         }
 
@@ -105,30 +172,79 @@ bab_iii_a, bab_iii_b.
 
         $result = json_decode($generatedText ?? '', true);
 
-        $requiredKeys = [
-            'preface',
-            'bab_i_a',
-            'bab_i_b',
-            'bab_i_c',
-            'bab_i_d',
-            'bab_ii_a',
-            'bab_ii_b',
-            'bab_ii_c',
-            'bab_ii_d',
-            'bab_iii_a',
-            'bab_iii_b',
-        ];
-
-        if (!is_array($result)) {
+        if (
+            !is_array($result) ||
+            !isset($result['sections']) ||
+            !is_array($result['sections']) ||
+            !isset($result['fields']) ||
+            !is_array($result['fields'])
+        ) {
             throw new RuntimeException('Format hasil laporan AI tidak valid.');
         }
 
-        foreach ($requiredKeys as $key) {
-            if (!isset($result[$key]) || !is_string($result[$key])) {
-                throw new RuntimeException('Hasil AI tidak lengkap pada bagian: ' . $key);
+        $sections = [];
+        $usedSectionIds = [];
+
+        foreach ($result['sections'] as $item) {
+            if (
+                !is_array($item) ||
+                !isset($item['id']) ||
+                !isset($item['content']) ||
+                !is_string($item['content'])
+            ) {
+                continue;
             }
+
+            $id = (string) $item['id'];
+
+            if (
+                !in_array($id, $allowedSectionIds, true) ||
+                in_array($id, $usedSectionIds, true)
+            ) {
+                continue;
+            }
+
+            $sections[] = [
+                'id' => $id,
+                'content' => $item['content'],
+            ];
+
+            $usedSectionIds[] = $id;
         }
 
-        return $result;
+        $fields = [];
+        $usedFieldIds = [];
+
+        foreach ($result['fields'] as $item) {
+            if (
+                !is_array($item) ||
+                !isset($item['id']) ||
+                !array_key_exists('value', $item) ||
+                !is_string($item['value'])
+            ) {
+                continue;
+            }
+
+            $id = (string) $item['id'];
+
+            if (
+                !in_array($id, $allowedFieldIds, true) ||
+                in_array($id, $usedFieldIds, true)
+            ) {
+                continue;
+            }
+
+            $fields[] = [
+                'id' => $id,
+                'value' => $item['value'],
+            ];
+
+            $usedFieldIds[] = $id;
+        }
+
+        return [
+            'sections' => $sections,
+            'fields' => $fields,
+        ];
     }
 }

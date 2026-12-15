@@ -106,23 +106,37 @@ class ReportController extends Controller
 
         abort_unless($school, 422, 'Data sekolah siswa belum tersedia.');
 
-        $allowedFieldIds = $version->fields()
-            ->pluck('id')
+        $allowedFieldIds = $version->sections()
+            ->where('is_editable', true)
+            ->with('fields')
+            ->get()
+            ->flatMap(fn ($section) => $section->fields
+                ->where('is_active', true)
+                ->pluck('id'))
             ->map(fn ($id) => (string) $id)
+            ->unique()
+            ->values()
             ->all();
 
         $fieldValues = collect($validated['field_values'] ?? [])
-            ->filter(fn ($value, $id) => in_array((string) $id, $allowedFieldIds, true));
+            ->filter(fn ($value, $id) => in_array(
+                (string) $id,
+                $allowedFieldIds,
+                true
+            ));
 
         $allowedSectionIds = $version->sections()
             ->where('is_editable', true)
-            ->whereIn('section_code', ['PREFACE', 'BIBLIOGRAPHY'])
             ->pluck('id')
             ->map(fn ($id) => (string) $id)
             ->all();
 
         $sectionContents = collect($validated['section_contents'] ?? [])
-            ->filter(fn ($value, $id) => in_array((string) $id, $allowedSectionIds, true));
+            ->filter(fn ($value, $id) => in_array(
+                (string) $id,
+                $allowedSectionIds,
+                true
+            ));
 
         $aiInformation = null;
 
@@ -155,14 +169,41 @@ class ReportController extends Controller
             }
 
             try {
+                $aiTemplateSections = $version->sections()
+                    ->whereNull('parent_id')
+                    ->with('fields')
+                    ->orderBy('sequence_number')
+                    ->get();
+
+                $aiTemplateStructure = $this->buildAiTemplateStructure(
+                    $aiTemplateSections
+                );
+
                 $aiGeneratedContent = app(ReportAiService::class)
-                    ->generateReport($aiInformation);
+                    ->generateReport(
+                        $aiInformation,
+                        $aiTemplateStructure
+                    );
             } catch (\Throwable $e) {
                 return back()
                     ->withErrors([
                         'ai_generation' => 'Gagal membuat laporan AI: ' . $e->getMessage()
                     ])
                     ->withInput();
+            }
+        }
+
+        if ($aiGeneratedContent) {
+            foreach ($aiGeneratedContent['fields'] ?? [] as $item) {
+                $fieldId = (string) $item['id'];
+
+                if (!in_array($fieldId, $allowedFieldIds, true)) {
+                    continue;
+                }
+
+                if (!filled($fieldValues->get($fieldId))) {
+                    $fieldValues->put($fieldId, $item['value'] ?? '');
+                }
             }
         }
 
@@ -216,17 +257,11 @@ class ReportController extends Controller
             }
 
             foreach ($sections as $section) {
-                if (in_array($section->section_code, [
-                    'BAB_I',
-                    'BAB_II',
-                    'BAB_III',
-                ])) {
-                    $this->syncChapterFieldContents(
-                        $report,
-                        $section,
-                        $fieldValues
-                    );
-                }
+                $this->syncChapterFieldContents(
+                    $report,
+                    $section,
+                    $fieldValues
+                );
             }
 
             foreach ($sectionContents as $sectionId => $content) {
@@ -244,38 +279,29 @@ class ReportController extends Controller
             }
 
             if ($aiGeneratedContent) {
-                $aiSectionMap = [
-                    'preface' => 'PREFACE',
-                    'bab_i_a' => 'BAB_I_A',
-                    'bab_i_b' => 'BAB_I_B',
-                    'bab_i_c' => 'BAB_I_C',
-                    'bab_i_d' => 'BAB_I_D',
-                    'bab_ii_a' => 'BAB_II_A',
-                    'bab_ii_b' => 'BAB_II_B',
-                    'bab_ii_c' => 'BAB_II_C',
-                    'bab_ii_d' => 'BAB_II_D',
-                    'bab_iii_a' => 'BAB_III_A',
-                    'bab_iii_b' => 'BAB_III_B',
-                ];
+                foreach ($aiGeneratedContent['sections'] as $item) {
+                    $reportSection = $report->sections()
+                        ->where('template_section_id', $item['id'])
+                        ->where('is_editable', true)
+                        ->first();
 
-                foreach ($aiSectionMap as $key => $sectionCode) {
-                    $content = $aiGeneratedContent[$key] ?? '';
-
-                    if (!filled($content)) {
+                    if (!$reportSection || !filled($item['content'])) {
                         continue;
                     }
 
-                    $reportSection = $report->sections()
-                        ->where('section_code', $sectionCode)
-                        ->first();
+                    $reportSection->loadMissing('templateSection.fields');
 
-                    if ($reportSection) {
-                        $reportSection->update([
-                            'content' => nl2br(e($content)),
-                            'is_completed' => true,
-                            'last_saved_at' => now(),
-                        ]);
+                    if ($reportSection->templateSection?->fields
+                        ->where('is_active', true)
+                        ->isNotEmpty()) {
+                        continue;
                     }
+
+                    $reportSection->update([
+                        'content' => nl2br(e($item['content'])),
+                        'is_completed' => true,
+                        'last_saved_at' => now(),
+                    ]);
                 }
             }
 
@@ -287,6 +313,50 @@ class ReportController extends Controller
         return redirect()
             ->route('student.reports.editor', $report->id)
             ->with('success', 'Laporan berhasil dibuat. Silakan mulai menyusun laporan.');
+    }
+
+    private function buildAiTemplateStructure($sections): array
+    {
+        $result = [];
+
+        foreach ($sections as $section) {
+            $fields = $section->fields
+                ->where('is_active', true)
+                ->map(function ($field) {
+                    return [
+                        'id' => (string) $field->id,
+                        'field_key' => $field->field_key,
+                        'label' => $field->field_label,
+                        'type' => $field->field_type,
+                        'description' => $field->help_text,
+                        'placeholder' => $field->placeholder,
+                        'options' => $field->options ?? [],
+                        'is_required' => $field->is_required,
+                        'is_active' => $field->is_active,
+                    ];
+                })
+                ->values()
+                ->all();
+
+            $children = $section->children()
+                ->with('fields')
+                ->orderBy('sequence_number')
+                ->get();
+
+            $result[] = [
+                'id' => (string) $section->id,
+                'code' => $section->section_code,
+                'title' => $section->section_title,
+                'type' => $section->section_type,
+                'description' => $section->description,
+                'is_required' => $section->is_required,
+                'is_editable' => $section->is_editable,
+                'fields' => $fields,
+                'children' => $this->buildAiTemplateStructure($children),
+            ];
+        }
+
+        return $result;
     }
 
     private function syncChapterFieldContents($report, $templateSection, $fieldValues)

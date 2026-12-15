@@ -5,12 +5,10 @@
 
     $defaultContent = $section->content ?? '';
 
-    $chapterCodes = ['BAB_I', 'BAB_II', 'BAB_III'];
-    $isChapter = in_array($section->section_code, $chapterCodes);
+    $isChapter = $section->children->isNotEmpty();
 
     $sectionTitle = mb_strtoupper(trim($section->section_title), 'UTF-8');
 
-    // Memeriksa apakah judul sudah ada di dalam isi.
     $hasTitle = function ($content, $title) {
         $plainContent = html_entity_decode(
             strip_tags($content),
@@ -22,6 +20,31 @@
 
         return mb_stripos($plainContent, $title, 0, 'UTF-8') !== false;
     };
+
+    // Mengganti placeholder dengan data sebenarnya.
+    if ($section->section_code === 'COVER') {
+        $placeholders = [
+            '[NAMA SISWA]' => $student->full_name ?? '',
+            '[NISN]' => $student->nisn ?? '',
+            '[KELAS]' => $student->class_name ?? '',
+            '[PROGRAM KEAHLIAN]' => $student->major ?? '',
+            '[NAMA SEKOLAH]' => $school->school_name ?? '',
+            '[NPSN]' => $school->npsn ?? '',
+            '[TEMPAT PKL]' => $report->company_name ?? '',
+            '[ALAMAT PKL]' => $report->company_address ?? '',
+            '[JUDUL LAPORAN]' => $report->report_title ?? '',
+            '[TAHUN AJARAN]' => $report->school_year ?? '',
+        ];
+
+        $defaultContent = str_replace(
+            array_keys($placeholders),
+            array_map(
+                fn ($value) => e($value),
+                array_values($placeholders)
+            ),
+            $defaultContent
+        );
+    }
 
     if ($isChapter) {
         $combinedContent = '';
@@ -53,24 +76,6 @@
         $defaultContent = $combinedContent;
 
     } else {
-        if ($section->section_code === 'COVER' && !$defaultContent) {
-            $defaultContent = '
-                <div style="text-align:center;">
-                    <h2>LAPORAN PRAKTIK KERJA LAPANGAN</h2>
-                    <h3>' . e($report->report_title) . '</h3>
-                    <p>DI ' . e($report->company_name) . '</p>
-                    <br><br>
-                    <p>Disusun oleh:</p>
-                    <h3>' . e($student->full_name) . '</h3>
-                    <p>NISN: ' . e($student->nisn) . '</p>
-                    <p>Kelas: ' . e($student->class_name) . '</p>
-                    <p>Program Keahlian: ' . e($student->major) . '</p>
-                    <br><br>
-                    <h3>' . e($school->school_name) . '</h3>
-                    <p>TAHUN AJARAN ' . e($report->school_year) . '</p>
-                </div>';
-        }
-
         if ($section->section_code === 'IDENTITAS_SISWA' && !$defaultContent) {
             $defaultContent = '
                 <p>Nama Lengkap: ' . e($student->full_name) . '</p>
@@ -98,7 +103,11 @@
                 <p>Silakan susun daftar isi laporan di sini.</p>';
         }
 
-        if (!$hasTitle($defaultContent, $sectionTitle)) {
+        // Sampul tidak diberi judul tambahan otomatis.
+        if (
+            $section->section_code !== 'COVER' &&
+            !$hasTitle($defaultContent, $sectionTitle)
+        ) {
             $defaultContent =
                 '<h2 style="text-align:center; font-weight:bold;">'
                 . e($sectionTitle)

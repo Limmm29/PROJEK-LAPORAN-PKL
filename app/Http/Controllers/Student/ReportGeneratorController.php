@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 
 class ReportGeneratorController extends Controller
 {
+    
     public function show(Request $request, $versionId)
     {
         $student = auth()->user()->studentProfile;
@@ -21,7 +22,6 @@ class ReportGeneratorController extends Controller
 
         abort_unless($school, 422, 'Data sekolah siswa belum tersedia.');
 
-        // Ambil metode penyusunan laporan
         $method = $request->query('method', 'manual');
 
         abort_unless(
@@ -32,8 +32,6 @@ class ReportGeneratorController extends Controller
         $templateVersion = TemplateVersion::with([
             'template.school',
             'sections.fields',
-            'sections.children.fields',
-            'sections.children.children.fields',
         ])
         ->where('id', $versionId)
         ->where('status', 'published')
@@ -48,6 +46,7 @@ class ReportGeneratorController extends Controller
 
         $sections = $templateVersion->sections()
             ->whereNull('parent_id')
+            ->with('fields')
             ->orderBy('sequence_number')
             ->get();
 
@@ -59,6 +58,7 @@ class ReportGeneratorController extends Controller
             'method'
         ));
     }
+
 
     public function createManual(Request $request, $versionId)
     {

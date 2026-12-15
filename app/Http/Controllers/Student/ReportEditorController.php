@@ -123,14 +123,14 @@ class ReportEditorController extends Controller
                 $section->save();
             }
 
-            // Pisahkan isi editor BAB kembali ke setiap subbab.
+            // Simpan BAB secara dinamis berdasarkan relasi subbagian.
             foreach ($validated['chapters'] ?? [] as $chapterId => $html) {
 
                 $chapter = $report->sections()
                     ->whereKey($chapterId)
                     ->whereNull('parent_id')
-                    ->whereIn('section_code', ['BAB_I', 'BAB_II', 'BAB_III'])
                     ->where('is_editable', true)
+                    ->whereHas('children')
                     ->first();
 
                 if (!$chapter || !filled($html)) {
@@ -162,7 +162,7 @@ class ReportEditorController extends Controller
                         '//*[@data-report-section-id="' . (int) $child->id . '"]'
                     )->item(0);
 
-                    // Jika penanda subbab tidak ditemukan, jangan kosongkan datanya.
+                    // Jangan kosongkan data jika penanda subbagian tidak ditemukan.
                     if (!$element) {
                         continue;
                     }

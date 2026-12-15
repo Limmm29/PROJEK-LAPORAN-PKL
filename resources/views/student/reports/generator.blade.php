@@ -507,8 +507,8 @@
         <div class="mb-3">
             <h4 class="fw-bold mb-1">D. Formulir Isi Laporan</h4>
             <p class="text-muted small">
-                Bagian otomatis hanya menampilkan informasi.
-                Bagian lainnya dapat kamu isi atau unggah sesuai panduan.
+                Struktur laporan mengikuti template yang telah ditetapkan admin.
+                Bagian yang dapat diedit bisa diisi atau dibuat dengan bantuan AI.
             </p>
         </div>
 
@@ -518,9 +518,7 @@
 
                 <div class="accordion-item">
 
-                    <h2 class="accordion-header"
-                        id="heading{{ $section->id }}">
-
+                    <h2 class="accordion-header" id="heading{{ $section->id }}">
                         <button
                             class="accordion-button {{ $loop->first ? '' : 'collapsed' }}"
                             type="button"
@@ -542,213 +540,104 @@
 
                         <div class="accordion-body">
 
-                            {{-- SAMPUL --}}
-                            @if($section->section_code === 'COVER')
-
-                                <span class="badge status-auto mb-3">
-                                    Dibuat otomatis
-                                </span>
-
-                                <div class="info-box">
-                                    <h5 class="fw-bold text-center mb-3">
-                                        LAPORAN PRAKTIK KERJA LAPANGAN
-                                    </h5>
-
-                                    <p class="text-center mb-2">
-                                        DI {{ old('company_name', '[NAMA TEMPAT PKL]') }}
-                                    </p>
-
-                                    <p class="text-center text-muted small">
-                                        Disusun oleh:
-                                    </p>
-
-                                    <h6 class="text-center fw-bold">
-                                        {{ $student->full_name }}
-                                    </h6>
-
-                                    <p class="text-center mb-1">
-                                        NISN: {{ $student->nisn }}
-                                    </p>
-
-                                    <p class="text-center mb-1">
-                                        Kelas: {{ $student->class_name }}
-                                    </p>
-
-                                    <p class="text-center mb-1">
-                                        Program Keahlian: {{ $student->major }}
-                                    </p>
-
-                                    <p class="text-center mt-3 mb-1">
-                                        {{ $school->school_name }}
-                                    </p>
-
-                                    <p class="text-center mb-0">
-                                        TAHUN AJARAN {{ old('school_year', '2027') }}
-                                    </p>
-                                </div>
-
-                                <small class="text-muted d-block mt-3">
-                                    Sampul akan disusun dari identitas siswa,
-                                    judul laporan, dan informasi tempat PKL.
-                                    Nama tempat PKL dapat dilengkapi pada
-                                    bagian Profil Tempat PKL.
-                                </small>
-
-                            {{-- IDENTITAS SISWA --}}
-                            @elseif($section->section_code === 'IDENTITAS_SISWA')
-
-                                <span class="badge status-auto mb-3">
-                                    Terisi otomatis
-                                </span>
-
-                                <div class="info-box">
-                                    <p class="mb-2">
-                                        <strong>Nama:</strong>
-                                        {{ $student->full_name }}
-                                    </p>
-                                    <p class="mb-2">
-                                        <strong>NISN:</strong>
-                                        {{ $student->nisn }}
-                                    </p>
-                                    <p class="mb-2">
-                                        <strong>Kelas:</strong>
-                                        {{ $student->class_name }}
-                                    </p>
-                                    <p class="mb-0">
-                                        <strong>Program Keahlian:</strong>
-                                        {{ $student->major }}
-                                    </p>
-                                </div>
-
-                            {{-- LEMBAR PENGESAHAN --}}
-                            @elseif($section->section_code === 'APPROVAL')
-
-                                <span class="badge status-auto mb-3">
-                                    Sebagian otomatis
-                                </span>
-
-                                <div class="info-box">
-                                    <h6 class="fw-bold">
-                                        Lembar Pengesahan
-                                    </h6>
-
-                                    <p class="small text-muted mb-2">
-                                        Lembar pengesahan akan memuat
-                                        identitas siswa dan sekolah secara
-                                        otomatis.
-                                    </p>
-
-                                    <p class="small text-muted mb-0">
-                                        Nama tempat PKL, pembimbing sekolah,
-                                        pembimbing instansi, ketua panitia PKL,
-                                        dan kepala program keahlian akan
-                                        dilengkapi sesuai data dan proses
-                                        pengesahan yang tersedia.
-                                    </p>
-                                </div>
-
-                            {{-- KATA PENGANTAR --}}
-                            @elseif($section->section_code === 'PREFACE')
-
-                                <span class="badge status-input mb-3">
-                                    Diisi siswa
-                                </span>
-
-                                <label class="form-label">
-                                    Isi Kata Pengantar
-                                </label>
-
-                                <textarea
-                                    name="section_contents[{{ $section->id }}]"
-                                    class="form-control"
-                                    rows="10"
-                                    maxlength="50000"
-                                    placeholder="Tuliskan kata pengantar laporan PKL di sini...">{{ old('section_contents.'.$section->id) }}</textarea>
-
-                                @error('section_contents.'.$section->id)
-                                    <div class="text-danger small mt-1">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-
-                            {{-- DAFTAR ISI --}}
-                            @elseif($section->section_code === 'TOC')
-
-                                <span class="badge status-auto mb-3">
-                                    Dibuat otomatis
-                                </span>
-
-                                <div class="info-box">
-                                    <p class="mb-2">
-                                        Daftar isi akan dibuat berdasarkan
-                                        struktur laporan.
-                                    </p>
-
-                                    <p class="small text-muted mb-0">
-                                        Nomor halaman akan disesuaikan
-                                        secara otomatis ketika laporan
-                                        diekspor menjadi PDF.
-                                    </p>
-                                </div>
-
-                            {{-- BAB I, BAB II, BAB III --}}
-                            @elseif(in_array($section->section_code, [
-                                'BAB_I',
-                                'BAB_II',
-                                'BAB_III'
+                            {{-- BAGIAN OTOMATIS --}}
+                            @if(in_array($section->section_code, [
+                                'COVER',
+                                'IDENTITAS_SISWA',
+                                'APPROVAL',
+                                'TOC'
                             ]))
 
-                                <span class="badge status-input mb-3">
-                                    Diisi siswa
+                                <span class="badge status-auto mb-3">
+                                    Dibuat otomatis
                                 </span>
 
-                                @if(
-                                    $section->fields->where('is_active', true)->isNotEmpty()
-                                    || $section->children->isNotEmpty()
-                                )
+                                @if($section->section_code === 'COVER')
 
-                                    @include('student.reports.partials.section-fields', [
-                                        'section' => $section,
-                                        'depth' => 0
-                                    ])
+                                    <div class="info-box">
+                                        <h5 class="fw-bold text-center mb-3">
+                                            LAPORAN PRAKTIK KERJA LAPANGAN
+                                        </h5>
 
-                                @else
+                                        <p class="text-center mb-2">
+                                            DI {{ old('company_name', '[NAMA TEMPAT PKL]') }}
+                                        </p>
 
-                                    <div class="alert alert-warning mb-0">
-                                        Bagian ini belum memiliki kolom isian.
-                                        Periksa kembali pengaturan field template.
+                                        <p class="text-center text-muted small">
+                                            Disusun oleh:
+                                        </p>
+
+                                        <h6 class="text-center fw-bold">
+                                            {{ $student->full_name }}
+                                        </h6>
+
+                                        <p class="text-center mb-1">
+                                            NISN: {{ $student->nisn }}
+                                        </p>
+
+                                        <p class="text-center mb-1">
+                                            Kelas: {{ $student->class_name }}
+                                        </p>
+
+                                        <p class="text-center mb-1">
+                                            Program Keahlian: {{ $student->major }}
+                                        </p>
+
+                                        <p class="text-center mt-3 mb-1">
+                                            {{ $school->school_name }}
+                                        </p>
+
+                                        <p class="text-center mb-0">
+                                            TAHUN AJARAN {{ old('school_year', '2027') }}
+                                        </p>
+                                    </div>
+
+                                @elseif($section->section_code === 'IDENTITAS_SISWA')
+
+                                    <div class="info-box">
+                                        <p class="mb-2">
+                                            <strong>Nama:</strong>
+                                            {{ $student->full_name }}
+                                        </p>
+
+                                        <p class="mb-2">
+                                            <strong>NISN:</strong>
+                                            {{ $student->nisn }}
+                                        </p>
+
+                                        <p class="mb-2">
+                                            <strong>Kelas:</strong>
+                                            {{ $student->class_name }}
+                                        </p>
+
+                                        <p class="mb-0">
+                                            <strong>Program Keahlian:</strong>
+                                            {{ $student->major }}
+                                        </p>
+                                    </div>
+
+                                @elseif($section->section_code === 'APPROVAL')
+
+                                    <div class="info-box">
+                                        <h6 class="fw-bold">Lembar Pengesahan</h6>
+
+                                        <p class="small text-muted mb-0">
+                                            Lembar pengesahan menggunakan data siswa,
+                                            sekolah, dan informasi pembimbing yang
+                                            tersedia dalam sistem.
+                                        </p>
+                                    </div>
+
+                                @elseif($section->section_code === 'TOC')
+
+                                    <div class="info-box">
+                                        <p class="mb-0">
+                                            Daftar isi dibuat berdasarkan struktur
+                                            laporan dan nomor halaman saat ekspor PDF.
+                                        </p>
                                     </div>
 
                                 @endif
-
-                            {{-- DAFTAR PUSTAKA --}}
-                            @elseif($section->section_code === 'BIBLIOGRAPHY')
-
-                                <span class="badge status-input mb-3">
-                                    Opsional
-                                </span>
-
-                                <label class="form-label">
-                                    Daftar Pustaka
-                                </label>
-
-                                <textarea
-                                    name="section_contents[{{ $section->id }}]"
-                                    class="form-control"
-                                    rows="8"
-                                    maxlength="50000"
-                                    placeholder="Tuliskan sumber buku, jurnal, website, atau referensi lainnya...">{{ old('section_contents.'.$section->id) }}</textarea>
-
-                                @error('section_contents.'.$section->id)
-                                    <div class="text-danger small mt-1">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-
-                                <small class="text-muted d-block mt-2">
-                                    Bagian ini boleh dikosongkan apabila
-                                    tidak menggunakan referensi tambahan.
-                                </small>
 
                             {{-- LAMPIRAN --}}
                             @elseif($section->section_code === 'APPENDIX')
@@ -758,7 +647,6 @@
                                 </span>
 
                                 <p class="text-muted small">
-                                    Unggah dokumen pendukung kegiatan PKL.
                                     Format JPG, JPEG, PNG, PDF, DOC, dan DOCX.
                                     Maksimal 10 MB per berkas.
                                 </p>
@@ -803,24 +691,61 @@
 
                                 @endforeach
 
-                            {{-- BAGIAN LAIN --}}
+                            {{-- SEMUA BAGIAN TEMPLATE LAINNYA --}}
                             @else
 
-                                @if(
-                                    $section->fields->where('is_active', true)->isNotEmpty()
-                                    || $section->children->isNotEmpty()
-                                )
+                                @if($section->is_editable)
 
-                                    @include('student.reports.partials.section-fields', [
-                                        'section' => $section,
-                                        'depth' => 0
-                                    ])
+                                    <span class="badge status-input mb-3">
+                                        Bagian dapat diedit
+                                    </span>
+
+                                    @if(
+                                        $section->fields->where('is_active', true)->isNotEmpty()
+                                        || $section->children->isNotEmpty()
+                                    )
+
+                                        @include('student.reports.partials.section-fields', [
+                                            'section' => $section,
+                                            'depth' => 0
+                                        ])
+
+                                    @else
+
+                                        <label class="form-label">
+                                            Isi {{ $section->section_title }}
+                                        </label>
+
+                                        <textarea
+                                            name="section_contents[{{ $section->id }}]"
+                                            class="form-control"
+                                            rows="8"
+                                            maxlength="50000"
+                                            placeholder="Tuliskan isi {{ strtolower($section->section_title) }} di sini...">{{ old('section_contents.'.$section->id) }}</textarea>
+
+                                        @error('section_contents.'.$section->id)
+                                            <div class="text-danger small mt-1">
+                                                {{ $message }}
+                                            </div>
+                                        @enderror
+
+                                    @endif
 
                                 @else
 
-                                    <p class="text-muted small mb-0">
-                                        Belum ada kolom isian untuk bagian ini.
-                                    </p>
+                                    <span class="badge status-auto mb-3">
+                                        Bagian otomatis
+                                    </span>
+
+                                    @if($section->default_content)
+                                        <div class="info-box">
+                                            {!! $section->default_content !!}
+                                        </div>
+                                    @else
+                                        <p class="text-muted small mb-0">
+                                            Bagian ini dikelola berdasarkan pengaturan template.
+                                        </p>
+                                    @endif
 
                                 @endif
 
@@ -839,6 +764,7 @@
             @endforelse
 
         </div>
+
 
         {{-- TOMBOL --}}
         <div class="d-flex justify-content-between gap-2 my-4">
