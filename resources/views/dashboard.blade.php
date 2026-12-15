@@ -946,7 +946,7 @@
                     <img
                         src="{{ asset('images/ruangpkl-about.png') }}"
                         alt="Kegiatan pendidikan dan pembelajaran"
-                        onerror="this.src='{{ asset('images/ruangpkl-hero.png') }}'; this.onerror=function(){this.style.display='none';};">
+                        onerror="this.src='{{ asset('images/tentang.jpg') }}'; this.onerror=function(){this.style.display='none';};">
                 </div>
             </div>
 
