@@ -70,11 +70,11 @@
     }
 
     .sidebar form {
-        margin-top: auto;
+        margin-top: 12px;
     }
 
     .logout {
-        margin-top: 30px;
+        margin-top: 0;
         border: 1px solid #52749a;
         width: 100%;
         padding: 11px;
