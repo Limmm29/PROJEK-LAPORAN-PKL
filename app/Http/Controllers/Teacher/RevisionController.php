@@ -11,7 +11,8 @@ class RevisionController extends Controller
 {
     public function index()
     {
-        $teacher = TeacherProfile::where('user_id', Auth::id())->firstOrFail();
+        $teacher = TeacherProfile::where('user_id', Auth::id())
+            ->firstOrFail();
 
         $revisions = ReviewComment::with([
             'review.submission.report',
@@ -19,10 +20,14 @@ class RevisionController extends Controller
             'commenter',
             'replies',
         ])
-            ->whereHas('review', function ($query) {
-                $query->where('reviewer_id', Auth::id());
+            ->whereHas('review', function ($query) use ($teacher) {
+                $query->where('reviewer_id', Auth::id())
+                    ->where('decision', 'revision_requested')
+                    ->whereHas('submission', function ($submissionQuery) use ($teacher) {
+                        $submissionQuery->where('teacher_id', $teacher->id);
+                    });
             })
-            ->where('comment_type', 'revision')
+            ->whereIn('comment_type', ['general', 'correction', 'suggestion'])
             ->latest()
             ->paginate(10);
 

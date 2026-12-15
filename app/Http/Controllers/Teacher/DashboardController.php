@@ -52,9 +52,8 @@ class DashboardController extends Controller
             ->where('status', 'approved')
             ->count();
 
-        $recentSubmissions = (clone $submissions)
-            ->take(5)
-            ->get();
+        // Menampilkan seluruh pengajuan laporan
+        $recentSubmissions = (clone $submissions)->get();
 
         return view('teacher.dashboard', compact(
             'teacher',
