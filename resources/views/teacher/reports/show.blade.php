@@ -174,56 +174,6 @@
             overflow-wrap: anywhere;
         }
 
-        .section-item {
-            padding: 18px 0;
-            border-bottom: 1px solid #edf1f6;
-        }
-
-        .section-item:last-child {
-            border-bottom: none;
-        }
-
-        .section-item h6 {
-            color: #142d4e;
-            font-size: 14px;
-            margin-bottom: 12px;
-        }
-
-        .section-child {
-            margin-top: 20px;
-            margin-left: 18px;
-            padding-left: 15px;
-            border-left: 2px solid #dce8f5;
-        }
-
-        .section-content {
-            line-height: 1.8;
-            white-space: normal;
-            font-size: 13px;
-            color: #526174;
-            overflow-wrap: anywhere;
-        }
-
-        .section-content img {
-            max-width: 100%;
-            height: auto;
-        }
-
-        .section-content table {
-            max-width: 100%;
-            border-collapse: collapse;
-        }
-
-        .section-content td,
-        .section-content th {
-            border: 1px solid #dce4ee;
-            padding: 8px;
-        }
-
-        .section-content p {
-            margin-bottom: 10px;
-        }
-
         .field-item {
             margin-bottom: 16px;
             padding: 13px 15px;
@@ -345,6 +295,169 @@
             font-size: 13px;
         }
 
+        /* DOKUMEN A4 */
+        .document-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 25mm 25mm 30mm;
+            margin: 25px auto;
+            background: #fff;
+            color: #222;
+            border: 1px solid #e1e5eb;
+            box-shadow: 0 5px 25px rgba(20,45,78,.08);
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .document-title {
+            color: #111;
+            font-family: "Times New Roman", serif;
+            font-size: 14pt;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .document-content {
+            color: #222;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+            overflow-wrap: anywhere;
+        }
+
+        .document-content p {
+            text-align: justify;
+            text-indent: 1.25cm;
+            margin-bottom: 8pt;
+        }
+
+        .document-content h1,
+        .document-content h2,
+        .document-content h3,
+        .document-content h4,
+        .document-content h5,
+        .document-content h6 {
+            color: #111;
+            font-family: "Times New Roman", serif;
+            font-weight: bold;
+            text-align: left;
+            margin-top: 14pt;
+            margin-bottom: 8pt;
+        }
+
+        .document-content ul,
+        .document-content ol {
+            padding-left: 1.2cm;
+        }
+
+        .document-content li {
+            margin-bottom: 5pt;
+        }
+
+        .document-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        .document-content th,
+        .document-content td {
+            border: 1px solid #222;
+            padding: 7px;
+        }
+
+        .document-content img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .cover-box {
+            min-height: 245mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            text-align: center;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.8;
+        }
+
+        .cover-box h5 {
+            font-size: 16pt;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .cover-box p {
+            margin-bottom: 8px;
+        }
+
+        .document-page .section-content img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .document-page .section-content table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .document-page .section-content td,
+        .document-page .section-content th {
+            border: 1px solid #222;
+            padding: 7px;
+        }
+
+        .section-content {
+            line-height: 1.8;
+            font-size: 13px;
+            color: #526174;
+            overflow-wrap: anywhere;
+        }
+
+        .section-content img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .section-content table {
+            max-width: 100%;
+            border-collapse: collapse;
+        }
+
+        .section-content td,
+        .section-content th {
+            border: 1px solid #dce4ee;
+            padding: 8px;
+        }
+
+        .section-content p {
+            margin-bottom: 10px;
+        }
+
+        .attachment-item {
+            padding: 13px 15px;
+            background: #f8fafd;
+            border-radius: 9px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            color: #9aa5b3;
+            font-size: 11px;
+            margin: 25px 0;
+        }
+
         @media (max-width: 700px) {
             .sidebar {
                 width: 100%;
@@ -397,9 +510,73 @@
                 gap: 17px;
             }
 
-            .section-child {
-                margin-left: 8px;
-                padding-left: 10px;
+            .document-page {
+                width: 100%;
+                min-height: auto;
+                padding: 25px 20px;
+                margin: 15px auto;
+            }
+
+            .cover-box {
+                min-height: 600px;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            body {
+                background: white !important;
+                margin: 0;
+                padding: 0;
+            }
+
+            .sidebar,
+            .topbar,
+            .btn-back,
+            .info-panel,
+            .attachment-panel,
+            .action-buttons,
+            footer,
+            .report-heading,
+            .review-panel,
+            .review-form-panel,
+            .comment-form-panel,
+            .history-panel,
+            .field-panel,
+            .alert {
+                display: none !important;
+            }
+
+            .main {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .content-card.report-panel {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .document-page {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 25mm 25mm 25mm 30mm;
+                border: none;
+                box-shadow: none;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .document-page:last-child {
+                break-after: auto;
+                page-break-after: auto;
             }
         }
     </style>
@@ -417,6 +594,24 @@
     $parentSections = $sections->whereNull('parent_id');
 
     $fieldValues = collect($snapshot['field_values'] ?? []);
+
+    $student = $submission->report->student;
+
+    $schoolSnapshot = $snapshot['school_snapshot']
+        ?? $submission->report->school_snapshot
+        ?? [];
+
+    $orderedSections = collect();
+
+    foreach ($parentSections as $parentSection) {
+        $orderedSections->push($parentSection);
+
+        foreach ($sections as $childSection) {
+            if (($childSection['parent_id'] ?? null) == ($parentSection['id'] ?? null)) {
+                $orderedSections->push($childSection);
+            }
+        }
+    }
 @endphp
 
 <aside class="sidebar">
@@ -490,8 +685,8 @@
         </div>
     @endif
 
-    {{-- Informasi Laporan --}}
-    <section class="content-card">
+    {{-- INFORMASI LAPORAN --}}
+    <section class="content-card info-panel">
 
         <div class="card-header">Informasi Laporan</div>
 
@@ -542,7 +737,7 @@
             <div>
                 <div class="label">Nama Siswa</div>
                 <div class="value">
-                    {{ $submission->report->student->full_name ?? '-' }}
+                    {{ $student->full_name ?? '-' }}
                 </div>
             </div>
 
@@ -564,59 +759,234 @@
 
     </section>
 
-    {{-- Isi Laporan --}}
-    <section class="content-card">
+    {{-- ISI LAPORAN FORMAT KERTAS --}}
+    <section class="content-card report-panel">
 
-        <div class="card-header">Isi Laporan</div>
+        <div class="card-header">
+            Isi Laporan
+        </div>
 
         @forelse ($parentSections as $section)
 
-            <div class="section-item">
+            <div class="document-page">
 
-                <h6>
-                    {{ $section['section_title'] ?? '-' }}
-                </h6>
+                {{-- SAMPUL --}}
+                @if (($section['section_code'] ?? '') === 'COVER')
 
-                @if (!empty($section['content']))
-                    <div class="section-content">
-                        {!! $section['content'] !!}
+                    <div class="cover-box">
+
+                        <h5>
+                            LAPORAN PRAKTIK KERJA LAPANGAN (PKL)
+                        </h5>
+
+                        <p class="fw-bold mb-4">
+                            DI {{ $snapshot['company_name'] ?? '[NAMA TEMPAT PKL]' }}
+                        </p>
+
+                        <p>Disusun Oleh:</p>
+
+                        <p class="fw-bold mb-1">
+                            {{ $student?->full_name ?? '-' }}
+                        </p>
+
+                        <p class="mb-1">
+                            NISN: {{ $student?->nisn ?? '-' }}
+                        </p>
+
+                        <p class="mb-1">
+                            Kelas: {{ $student?->class_name ?? '-' }}
+                        </p>
+
+                        <p class="mb-4">
+                            Konsentrasi Keahlian:
+                            {{ $student?->major ?? '-' }}
+                        </p>
+
+                        <p class="fw-bold mb-1">
+                            {{ $schoolSnapshot['school_name'] ?? 'SMK NEGERI 1 SUNGAI PINANG' }}
+                        </p>
+
+                        <p>
+                            TAHUN AJARAN {{ $snapshot['school_year'] ?? '-' }}
+                        </p>
+
                     </div>
-                @endif
 
-                @foreach ($sections as $child)
+                {{-- IDENTITAS SISWA --}}
+                @elseif (($section['section_code'] ?? '') === 'IDENTITAS_SISWA')
 
-                    @if (($child['parent_id'] ?? null) == ($section['id'] ?? null))
+                    <h6 class="document-title">
+                        {{ $section['section_title'] ?? '-' }}
+                    </h6>
 
-                        <div class="section-child">
+                    <div class="document-content">
 
-                            <h6>
+                        <table>
+                            <tr>
+                                <td width="38%">Nama Lengkap</td>
+                                <td>{{ $student?->full_name ?? '-' }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>NISN</td>
+                                <td>{{ $student?->nisn ?? '-' }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>Kelas</td>
+                                <td>{{ $student?->class_name ?? '-' }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>Konsentrasi Keahlian</td>
+                                <td>{{ $student?->major ?? '-' }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>Tahun Ajaran</td>
+                                <td>{{ $snapshot['school_year'] ?? '-' }}</td>
+                            </tr>
+                        </table>
+
+                    </div>
+
+                {{-- LEMBAR PENGESAHAN --}}
+                @elseif (($section['section_code'] ?? '') === 'APPROVAL')
+
+                    <h6 class="document-title">
+                        LEMBAR PENGESAHAN
+                    </h6>
+
+                    <div class="document-content">
+
+                        <p>
+                            Laporan Praktik Kerja Lapangan ini telah dilaksanakan
+                            di {{ $snapshot['company_name'] ?? '[NAMA TEMPAT PKL]' }}.
+                        </p>
+
+                        <p>
+                            Nama Siswa: {{ $student?->full_name ?? '-' }}<br>
+                            NISN: {{ $student?->nisn ?? '-' }}<br>
+                            Kelas: {{ $student?->class_name ?? '-' }}<br>
+                            Konsentrasi Keahlian: {{ $student?->major ?? '-' }}
+                        </p>
+
+                        <p>
+                            Sekolah:
+                            {{ $schoolSnapshot['school_name'] ?? 'SMK NEGERI 1 SUNGAI PINANG' }}
+                        </p>
+
+                        <p>
+                            Alamat Instansi:
+                            {{ $snapshot['company_address'] ?? '-' }}
+                        </p>
+
+                        <p>
+                            Kolom tanggal dan tanda tangan para pengesah
+                            akan dilengkapi pada proses pengesahan laporan.
+                        </p>
+
+                        <div style="display:flex; margin-top:60px; text-align:center;">
+
+                            <div style="width:50%;">
+                                Mengetahui,<br>
+                                Pembimbing Sekolah
+                                <br><br><br><br>
+                                (................................)
+                            </div>
+
+                            <div style="width:50%;">
+                                Pembimbing Instansi
+                                <br><br><br><br>
+                                (................................)
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {{-- BAB I, BAB II, BAB III --}}
+                @elseif (in_array($section['section_code'] ?? '', ['BAB_I', 'BAB_II', 'BAB_III']))
+
+                    <h6 class="document-title">
+                        {{ $section['section_title'] ?? '-' }}
+                    </h6>
+
+                    @php
+                        $children = $sections
+                            ->where('parent_id', $section['id'] ?? null)
+                            ->sortBy('sequence_number');
+                    @endphp
+
+                    @foreach ($children as $child)
+
+                        <div style="margin-bottom: 20px;">
+
+                            <h6 style="
+                                font-family: 'Times New Roman', serif;
+                                color: #111;
+                                font-weight: bold;
+                                font-size: 12pt;
+                                margin-bottom: 10px;
+                            ">
                                 {{ $child['section_title'] ?? '-' }}
                             </h6>
 
-                            @if (!empty($child['content']))
-                                <div class="section-content">
+                            @if (filled($child['content'] ?? null))
+
+                                <div class="document-content">
                                     {!! $child['content'] !!}
                                 </div>
+
+                            @else
+
+                                <p style="color:#999;">
+                                    Belum ada isi.
+                                </p>
+
                             @endif
 
                         </div>
 
+                    @endforeach
+
+                {{-- BAGIAN LAIN --}}
+                @else
+
+                    <h6 class="document-title">
+                        {{ $section['section_title'] ?? '-' }}
+                    </h6>
+
+                    @if (filled($section['content'] ?? null))
+
+                        <div class="document-content">
+                            {!! $section['content'] !!}
+                        </div>
+
+                    @else
+
+                        <p style="color:#999;">
+                            Belum ada isi.
+                        </p>
+
                     @endif
 
-                @endforeach
+                @endif
 
             </div>
 
         @empty
 
-            <p class="empty">Isi snapshot laporan belum tersedia.</p>
+            <p class="empty">
+                Isi snapshot laporan belum tersedia.
+            </p>
 
         @endforelse
 
     </section>
 
-    {{-- Data Isian Formulir --}}
-    <section class="content-card">
+    {{-- DATA ISIAN LAPORAN --}}
+    <section class="content-card field-panel">
 
         <div class="card-header">Data Isian Laporan</div>
 
@@ -642,22 +1012,26 @@
 
     </section>
 
-    {{-- Lampiran --}}
+    {{-- LAMPIRAN --}}
     @if (!empty($snapshot['attachments']))
-        <section class="content-card">
+
+        <section class="content-card attachment-panel">
 
             <div class="card-header">Lampiran Laporan</div>
 
             @foreach ($snapshot['attachments'] as $attachment)
-                <div class="field-item">
+
+                <div class="attachment-item">
                     {{ $attachment['file_name'] ?? $attachment['original_name'] ?? 'Lampiran' }}
                 </div>
+
             @endforeach
 
         </section>
+
     @endif
 
-    {{-- Catatan Pengiriman --}}
+    {{-- CATATAN PENGIRIMAN --}}
     <section class="content-card">
 
         <div class="card-header">Catatan dari Siswa</div>
@@ -668,8 +1042,8 @@
 
     </section>
 
-    {{-- Form Pemeriksaan --}}
-    <section class="content-card">
+    {{-- FORM PEMERIKSAAN --}}
+    <section class="content-card review-form-panel">
 
         <div class="card-header">Pemeriksaan Laporan</div>
 
@@ -722,8 +1096,8 @@
 
     </section>
 
-    {{-- Form Komentar --}}
-    <section class="content-card">
+    {{-- FORM KOMENTAR --}}
+    <section class="content-card comment-form-panel">
 
         <div class="card-header">Komentar Guru</div>
 
@@ -734,20 +1108,6 @@
             </div>
 
         @else
-
-            @php
-                $orderedSections = collect();
-
-                foreach ($parentSections as $parentSection) {
-                    $orderedSections->push($parentSection);
-
-                    foreach ($sections as $childSection) {
-                        if (($childSection['parent_id'] ?? null) == ($parentSection['id'] ?? null)) {
-                            $orderedSections->push($childSection);
-                        }
-                    }
-                }
-            @endphp
 
             <form action="{{ route('teacher.reports.review.comments', $submission->id) }}"
                   method="POST">
@@ -813,8 +1173,8 @@
 
     </section>
 
-    {{-- Riwayat Pemeriksaan --}}
-    <section class="content-card">
+    {{-- RIWAYAT PEMERIKSAAN --}}
+    <section class="content-card history-panel">
 
         <div class="card-header">Riwayat Pemeriksaan</div>
 
@@ -876,7 +1236,7 @@
 
     </section>
 
-    <footer style="text-align: center; color: #9aa5b3; font-size: 11px; margin: 25px 0;">
+    <footer>
         RuangPKL — SMK NEGERI 1 SUNGAI PINANG
     </footer>
 
