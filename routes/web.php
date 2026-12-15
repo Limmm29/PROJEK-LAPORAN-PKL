@@ -190,7 +190,7 @@ Route::prefix('student/reports')
 
         Route::post('/generate/{versionId}/manual', [ReportGeneratorController::class, 'createManual'])
             ->name('generate.manual');
-            
+
         Route::get('/{reportId}/attachments', [ReportAttachmentController::class, 'index'])
             ->name('attachments.index');
 
@@ -313,18 +313,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/assignments', [AssignmentController::class, 'index'])
         ->name('admin.assignments.index');
 
-    // Form penugasan guru
     Route::get('/admin/assignments/create', [AssignmentController::class, 'create'])
         ->name('admin.assignments.create');
 
-    // Simpan penugasan guru
     Route::post('/admin/assignments', [AssignmentController::class, 'store'])
         ->name('admin.assignments.store');
 
-    // Riwayat penugasan guru untuk siswa tertentu
     Route::get('/admin/assignments/{studentId}/history', [AssignmentController::class, 'history'])
-    ->name('admin.assignments.history');
-
+        ->name('admin.assignments.history');
 
     // Data Jurusan
     Route::get('/admin/departments', [DepartmentController::class, 'index'])
@@ -345,8 +341,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/admin/departments/{id}', [DepartmentController::class, 'destroy'])
         ->name('admin.departments.destroy');
 
-
-    
     // Data Sekolah
     Route::get('/admin/school', [SchoolController::class, 'index'])
         ->name('admin.schools.index');
@@ -357,8 +351,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/admin/school', [SchoolController::class, 'update'])
         ->name('admin.schools.update');
 
-
-
     // Pengaturan Admin
     Route::get('/admin/settings', [SettingController::class, 'index'])
         ->name('admin.settings.index');
@@ -368,88 +360,70 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Template Laporan
     Route::get('/admin/templates', [TemplateController::class, 'index'])
-    ->name('admin.templates.index');
+        ->name('admin.templates.index');
 
-    // Form tambah template laporan
     Route::get('/admin/templates/create', [TemplateController::class, 'create'])
-    ->name('admin.templates.create');
+        ->name('admin.templates.create');
 
-    // Simpan template Laporan baru
     Route::post('/admin/templates', [TemplateController::class, 'store'])
         ->name('admin.templates.store');
 
-    // Detail template laporan
     Route::get('/admin/templates/{id}', [TemplateController::class, 'show'])
-    ->name('admin.templates.show');
+        ->name('admin.templates.show');
 
-    // Form edit template laporan
     Route::get('/admin/templates/{id}/edit', [TemplateController::class, 'edit'])
-    ->name('admin.templates.edit');
+        ->name('admin.templates.edit');
 
-    // Update template laporan
     Route::put('/admin/templates/{id}', [TemplateController::class, 'update'])
         ->name('admin.templates.update');
 
-    // Versi template laporan
     Route::get('/admin/templates/{id}/versions/create', [TemplateController::class, 'createVersion'])
-    ->name('admin.templates.versions.create');
+        ->name('admin.templates.versions.create');
 
-    // Simpan versi template laporan baru
     Route::post('/admin/templates/{id}/versions', [TemplateController::class, 'storeVersion'])
-    ->name('admin.templates.versions.store');
+        ->name('admin.templates.versions.store');
 
-    // Daftar bagian (sections) dari versi template laporan
     Route::get('/admin/templates/{id}/versions/{versionId}/sections', [TemplateController::class, 'sections'])
-    ->name('admin.templates.versions.sections.index');
+        ->name('admin.templates.versions.sections.index');
 
-    // Form tambah bagian (section) baru untuk versi template laporan
     Route::get('/admin/templates/{id}/versions/{versionId}/sections/create', [TemplateController::class, 'createSection'])
-    ->name('admin.templates.versions.sections.create');
+        ->name('admin.templates.versions.sections.create');
 
-    // Simpan bagian (section) baru untuk versi template laporan
     Route::post('/admin/templates/{id}/versions/{versionId}/sections', [TemplateController::class, 'storeSection'])
-    ->name('admin.templates.versions.sections.store');
+        ->name('admin.templates.versions.sections.store');
 
-    // Form edit bagian (section) untuk versi template laporan
     Route::get('/admin/templates/{id}/versions/{versionId}/sections/{sectionId}/edit', [TemplateController::class, 'editSection'])
-    ->name('admin.templates.versions.sections.edit');
+        ->name('admin.templates.versions.sections.edit');
 
-    // Update bagian (section) untuk versi template
     Route::put('/admin/templates/{id}/versions/{versionId}/sections/{sectionId}', [TemplateController::class, 'updateSection'])
-    ->name('admin.templates.versions.sections.update');
+        ->name('admin.templates.versions.sections.update');
 
-    // Hapus bagian (section) untuk versi template
     Route::delete('/admin/templates/{id}/versions/{versionId}/sections/{sectionId}', [TemplateController::class, 'destroySection'])
-    ->name('admin.templates.versions.sections.destroy');
+        ->name('admin.templates.versions.sections.destroy');
 
-    // Daftar field dari versi template laporan
     Route::get('/admin/templates/{id}/versions/{versionId}/fields', [TemplateController::class, 'fields'])
-    ->name('admin.templates.versions.fields.index');
+        ->name('admin.templates.versions.fields.index');
 
-    // Halaman form untuk menambahkan field pada versi template laporan
     Route::get('/admin/templates/{id}/versions/{versionId}/fields/create', [TemplateController::class, 'createField'])
-    ->name('admin.templates.versions.fields.create');
+        ->name('admin.templates.versions.fields.create');
 
-    // Menampilkan form untuk mengedit field template
     Route::get('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}/edit', [TemplateController::class, 'editField'])
         ->name('admin.templates.versions.fields.edit');
 
-    // Menyimpan field baru pada versi template laporan
     Route::post('/admin/templates/{id}/versions/{versionId}/fields', [TemplateController::class, 'storeField'])
         ->name('admin.templates.versions.fields.store');
 
-    // Memperbarui data field template
     Route::put('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}', [TemplateController::class, 'updateField'])
         ->name('admin.templates.versions.fields.update');
 
-    // Menghapus field dari versi template laporan
     Route::delete('/admin/templates/{id}/versions/{versionId}/fields/{fieldId}', [TemplateController::class, 'destroyField'])
         ->name('admin.templates.versions.fields.destroy');
 
-    // Mempublikasikan versi template Laporan
-    Route::post('/admin/templates/{id}/versions/{versionId}/publish',
-    [TemplateController::class, 'publishVersion']
-)->name('admin.templates.versions.publish');
+    Route::post('/admin/templates/{id}/versions/{versionId}/publish', [
+        TemplateController::class,
+        'publishVersion'
+    ])->name('admin.templates.versions.publish');
+
 });
 
 
@@ -462,71 +436,53 @@ Route::middleware(['auth', 'role:teacher'])
     ->name('teacher.')
     ->group(function () {
 
-        Route::get('/dashboard', [
-            TeacherDashboardController::class,
-            'index'
-        ])->name('dashboard');
+        Route::get('/dashboard', [TeacherDashboardController::class, 'index'])
+            ->name('dashboard');
 
-        Route::get('/students', [
-            TeacherStudentController::class,
-            'index'
-        ])->name('students.index');
+        Route::get('/students', [TeacherStudentController::class, 'index'])
+            ->name('students.index');
 
-        Route::get('/reports', [
-            TeacherReportController::class,
-            'index'
-        ])->name('reports.index');
+        Route::get('/reports', [TeacherReportController::class, 'index'])
+            ->name('reports.index');
 
-        Route::get('/reports/{id}', [
-            TeacherReportController::class,
-            'show'
-        ])->name('reports.show');
+        Route::get('/reports/{id}', [TeacherReportController::class, 'show'])
+            ->name('reports.show');
 
         // Pemeriksaan laporan
-        Route::post('/reports/{submissionId}/review', [
-            ReviewController::class,
-            'store'
-        ])->name('reports.review');
+        Route::post('/reports/{submissionId}/review', [ReviewController::class, 'store'])
+            ->name('reports.review');
 
         // Komentar pemeriksaan
-        Route::post('/reports/{submissionId}/review/comments', [
-            ReviewController::class,
-            'comment'
-        ])->name('reports.review.comments');
+        Route::post('/reports/{submissionId}/review/comments', [ReviewController::class, 'comment'])
+            ->name('reports.review.comments');
 
-        Route::get('/comments', [
-            TeacherCommentController::class,
-            'index'
-        ])->name('comments.index');
+        // Daftar komentar
+        Route::get('/comments', [TeacherCommentController::class, 'index'])
+            ->name('comments.index');
 
-        Route::post('/comments', [
-            TeacherCommentController::class,
-            'store'
-        ])->name('comments.store');
+        Route::post('/comments', [TeacherCommentController::class, 'store'])
+            ->name('comments.store');
 
-        Route::get('/revisions', [
-            TeacherRevisionController::class,
-            'index'
-        ])->name('revisions.index');
+        // Konfirmasi komentar yang sudah diperbaiki siswa
+        Route::patch('/comments/{id}/resolve', [TeacherCommentController::class, 'resolve'])
+            ->name('comments.resolve');
 
-        Route::get('/approvals', [
-            TeacherApprovalController::class,
-            'index'
-        ])->name('approvals.index');
+        // Revisi
+        Route::get('/revisions', [TeacherRevisionController::class, 'index'])
+            ->name('revisions.index');
 
-        Route::get('/notifications', [
-            TeacherNotificationController::class,
-            'index'
-        ])->name('notifications.index');
+        // Persetujuan
+        Route::get('/approvals', [TeacherApprovalController::class, 'index'])
+            ->name('approvals.index');
 
-        Route::patch('/notifications/{id}/read', [
-            TeacherNotificationController::class,
-            'markAsRead'
-        ])->name('notifications.read');
+        // Notifikasi
+        Route::get('/notifications', [TeacherNotificationController::class, 'index'])
+            ->name('notifications.index');
 
-        Route::patch('/notifications/read-all', [
-            TeacherNotificationController::class,
-            'markAllAsRead'
-        ])->name('notifications.read-all');
+        Route::patch('/notifications/{id}/read', [TeacherNotificationController::class, 'markAsRead'])
+            ->name('notifications.read');
+
+        Route::patch('/notifications/read-all', [TeacherNotificationController::class, 'markAllAsRead'])
+            ->name('notifications.read-all');
 
     });

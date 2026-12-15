@@ -211,7 +211,7 @@
 
         .table {
             width: 100%;
-            min-width: 750px;
+            min-width: 900px;
             margin-bottom: 0;
         }
 
@@ -262,6 +262,28 @@
         .reopened {
             background: #fde8e8;
             color: #b42318;
+        }
+
+        /* ACTION */
+        .action-button {
+            border: none;
+            background: var(--blue);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .action-button:hover {
+            background: var(--navy);
+        }
+
+        .action-empty {
+            color: #9aa5b3;
         }
 
         .empty {
@@ -428,6 +450,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div style="background:#fde8e8;color:#b42318;padding:14px;border-radius:10px;margin-bottom:20px;">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <section class="summary">
         <p>Total komentar pemeriksaan laporan</p>
         <h2>{{ $comments->total() }} Komentar</h2>
@@ -451,6 +479,7 @@
                         <th>Isi Komentar</th>
                         <th>Status</th>
                         <th>Tanggal</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
@@ -470,22 +499,26 @@
                             </td>
 
                             <td>
-                                @switch($comment->comment_type)
-                                    @case('general')
-                                        Umum
-                                        @break
+                                @if($comment->parent_comment_id !== null)
+                                    Reply
+                                @else
+                                    @switch($comment->comment_type)
+                                        @case('general')
+                                            Umum
+                                            @break
 
-                                    @case('correction')
-                                        Koreksi
-                                        @break
+                                        @case('correction')
+                                            Koreksi
+                                            @break
 
-                                    @case('suggestion')
-                                        Saran
-                                        @break
+                                        @case('suggestion')
+                                            Saran
+                                            @break
 
-                                    @default
-                                        {{ ucfirst($comment->comment_type) }}
-                                @endswitch
+                                        @default
+                                            {{ ucfirst($comment->comment_type) }}
+                                    @endswitch
+                                @endif
                             </td>
 
                             <td>
@@ -512,11 +545,30 @@
                             <td>
                                 {{ $comment->created_at?->format('d/m/Y') ?? '-' }}
                             </td>
+
+                            <td>
+                                @if($comment->resolution_status === 'student_fixed')
+                                    <form
+                                        action="{{ route('teacher.comments.resolve', $comment->id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Konfirmasi bahwa perbaikan komentar ini sudah selesai?')"
+                                    >
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button type="submit" class="action-button">
+                                            Konfirmasi Selesai
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="action-empty">-</span>
+                                @endif
+                            </td>
                         </tr>
 
                     @empty
                         <tr>
-                            <td colspan="7" class="empty">
+                            <td colspan="8" class="empty">
                                 <strong>Belum Ada Komentar</strong>
                                 <br>
                                 Komentar pemeriksaan laporan siswa akan muncul di halaman ini.

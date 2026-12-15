@@ -102,4 +102,30 @@ class CommentController extends Controller
             'Komentar berhasil dikirim.'
         );
     }
+
+    public function resolve($id)
+    {
+        $teacher = TeacherProfile::where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $comment = ReviewComment::where('id', $id)
+            ->where('resolution_status', 'student_fixed')
+            ->whereHas('review', function ($query) use ($teacher) {
+                $query->where('reviewer_id', Auth::id())
+                    ->whereHas('submission', function ($submissionQuery) use ($teacher) {
+                        $submissionQuery->where('teacher_id', $teacher->id);
+                    });
+            })
+            ->firstOrFail();
+
+        $comment->update([
+            'resolution_status' => 'resolved',
+            'resolved_at' => now(),
+        ]);
+
+        return back()->with(
+            'success',
+            'Perbaikan komentar berhasil dikonfirmasi.'
+        );
+    }
 }
