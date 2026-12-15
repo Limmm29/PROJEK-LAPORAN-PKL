@@ -43,9 +43,16 @@ class ReportController extends Controller
             ->where('teacher_id', $teacher->id)
             ->findOrFail($id);
 
+        // Ambil jawaban formulir beserta nama pertanyaannya.
+        $fieldValues = $submission->report
+            ->fieldValues()
+            ->with('templateField')
+            ->get();
+
         return view('teacher.reports.show', compact(
             'teacher',
-            'submission'
+            'submission',
+            'fieldValues'
         ));
     }
 }

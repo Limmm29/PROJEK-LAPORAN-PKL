@@ -985,33 +985,6 @@
 
     </section>
 
-    {{-- DATA ISIAN LAPORAN --}}
-    <section class="content-card field-panel">
-
-        <div class="card-header">Data Isian Laporan</div>
-
-        @forelse ($fieldValues as $field)
-
-            <div class="field-item">
-
-                <div class="field-label">
-                    ID Field: {{ $field['template_field_id'] ?? '-' }}
-                </div>
-
-                <div class="field-value">
-                    {{ $field['field_value'] ?? '-' }}
-                </div>
-
-            </div>
-
-        @empty
-
-            <p class="empty">Belum ada data isian formulir.</p>
-
-        @endforelse
-
-    </section>
-
     {{-- LAMPIRAN --}}
     @if (!empty($snapshot['attachments']))
 
