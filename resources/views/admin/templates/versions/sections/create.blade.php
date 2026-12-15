@@ -188,8 +188,18 @@
 
             <div class="mb-3">
                 <label class="form-label">Isi Default</label>
-                <textarea name="default_content" class="form-control"
-                          rows="4">{{ old('default_content') }}</textarea>
+                <textarea name="default_content"
+                        id="default_content"
+                        class="form-control"
+                        rows="12">{{ old('default_content') }}</textarea>
+
+                <small class="text-muted">
+                    Atur isi dan format laporan menggunakan editor di bawah ini.
+                </small>
+
+                @error('default_content')
+                    <div class="text-danger small">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="form-check mb-3">
@@ -237,5 +247,81 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+
+<script>
+tinymce.init({
+    selector: '#default_content',
+    license_key: 'gpl',
+    height: 650,
+    menubar: true,
+    resize: true,
+    elementpath: false,
+
+    plugins: 'lists link table code',
+
+    toolbar: [
+        'undo redo | blocks | fontfamily fontsize',
+        'bold italic underline | alignleft aligncenter alignright alignjustify',
+        'bullist numlist | outdent indent',
+        'table link | removeformat | code'
+    ].join(' | '),
+
+    font_family_formats:
+        'Times New Roman=Times New Roman,Times,serif;' +
+        'Arial=Arial,Helvetica,sans-serif;' +
+        'Calibri=Calibri,sans-serif',
+
+    fontsize_formats: '10pt 11pt 12pt 14pt 16pt 18pt 20pt 24pt',
+
+    promotion: false,
+    branding: false,
+
+    content_style: `
+        html {
+            background: #e7ebf1;
+        }
+
+        body {
+            width: 794px;
+            min-height: 1123px;
+            box-sizing: border-box;
+            margin: 20px auto;
+            padding: 113px 113px 113px 151px;
+            background: white;
+            color: black;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            box-shadow: 0 2px 12px rgba(0,0,0,.12);
+        }
+
+        p {
+            text-align: justify;
+            margin-bottom: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        td, th {
+            border: 1px solid black;
+            padding: 5px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    `
+});
+
+document.querySelector('form').addEventListener('submit', function () {
+    tinymce.triggerSave();
+});
+</script>
 </body>
 </html>

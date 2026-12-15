@@ -7,25 +7,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        body { background: #f4f6fa; font-family: Arial, sans-serif; }
-        .sidebar { min-height: 100vh; background: #142d4e; padding: 25px 15px; }
-        .sidebar a {
-            display: block;
-            color: #dce6f2;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 5px;
+    body {
+        background: #f4f7fb;
+        font-family: Arial, sans-serif;
+        margin: 0;
+    }
+
+    .main-content {
+        margin-left: 250px;
+        padding: 30px;
+        width: calc(100% - 250px);
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    @media (max-width: 767px) {
+        .main-content {
+            margin-left: 0;
+            width: 100%;
+            padding: 20px 15px;
         }
-        .sidebar a:hover, .sidebar a.active {
-            background: #285889;
-            color: white;
-        }
-        .main-content { padding: 30px; }
-        @media(max-width: 767px) {
-            .sidebar { min-height: auto; }
-            .main-content { padding: 20px 15px; }
-        }
+    }
     </style>
 </head>
 <body>
@@ -114,8 +120,25 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Isi Default</label>
-                            <textarea name="default_content" class="form-control" rows="4">{{ old('default_content', $section->default_content) }}</textarea>
+                            <label for="default_content" class="form-label">
+                                Isi Default
+                            </label>
+
+                            <textarea
+                                name="default_content"
+                                id="default_content"
+                                class="form-control wysiwyg"
+                                rows="12"
+                            >{{ old('default_content', $section->default_content) }}</textarea>
+
+                            <small class="text-muted">
+                                Isi ini akan menjadi konten awal ketika siswa menyusun laporan.
+                                Admin dapat mengatur format tulisan menggunakan toolbar.
+                            </small>
+
+                            @error('default_content')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-check mb-3">
@@ -166,5 +189,88 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="{{ asset('vendor/tinymce/tinymce.min.js') }}"></script>
+
+<script>
+    tinymce.init({
+        selector: '#default_content',
+        license_key: 'gpl',
+
+        height: 500,
+        menubar: true,
+        resize: true,
+        elementpath: false,
+
+        plugins: 'lists link table code',
+
+        toolbar: [
+            'undo redo | blocks | fontfamily fontsize',
+            'bold italic underline | alignleft aligncenter alignright alignjustify',
+            'bullist numlist | outdent indent',
+            'table link | removeformat | code'
+        ].join(' | '),
+
+        font_family_formats:
+            'Times New Roman=Times New Roman,Times,serif;' +
+            'Arial=Arial,Helvetica,sans-serif;' +
+            'Calibri=Calibri,sans-serif',
+
+        fontsize_formats: '10pt 11pt 12pt 14pt 16pt 18pt 20pt 24pt',
+
+        promotion: false,
+        branding: false,
+
+        content_style: `
+            html {
+                background: #e7ebf1;
+            }
+
+            body {
+                width: 794px;
+                min-height: 1123px;
+                box-sizing: border-box;
+                margin: 20px auto;
+                padding: 113px 113px 113px 151px;
+                background: white;
+                color: #000;
+                font-family: "Times New Roman", serif;
+                font-size: 12pt;
+                line-height: 1.5;
+                box-shadow: 0 2px 12px rgba(0,0,0,.12);
+            }
+
+            p {
+                margin-top: 0;
+                margin-bottom: 10px;
+                text-align: justify;
+            }
+
+            h1, h2, h3, h4, h5 {
+                font-family: "Times New Roman", serif;
+                color: #000;
+            }
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+            }
+
+            td, th {
+                border: 1px solid #000;
+                padding: 5px;
+            }
+
+            img {
+                max-width: 100%;
+                height: auto;
+            }
+        `,
+            });
+
+    document.querySelector('form').addEventListener('submit', function () {
+        tinymce.triggerSave();
+    });
+</script>
 </body>
 </html>
