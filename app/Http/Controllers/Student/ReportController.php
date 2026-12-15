@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Report;
 use App\Models\Template;
 use App\Models\TemplateVersion;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -64,25 +65,19 @@ class ReportController extends Controller
         $validated = $request->validate([
             'template_version_id' => ['required', 'exists:template_versions,id'],
             'report_title' => ['required', 'string', 'max:200'],
-
             'method' => ['required', 'in:ai,manual'],
-
             'company_name' => ['required', 'string', 'max:200'],
             'company_address' => ['nullable', 'string'],
             'school_year' => ['nullable', 'string', 'max:20'],
-
             'ai_job_field' => ['nullable', 'string', 'max:1000'],
             'ai_activities' => ['nullable', 'string', 'max:10000'],
             'ai_tools' => ['nullable', 'string', 'max:5000'],
             'ai_results' => ['nullable', 'string', 'max:10000'],
             'ai_additional_info' => ['nullable', 'string', 'max:5000'],
-
             'field_values' => ['nullable', 'array'],
             'field_values.*' => ['nullable', 'string', 'max:10000'],
-
             'section_contents' => ['nullable', 'array'],
             'section_contents.*' => ['nullable', 'string', 'max:50000'],
-
             'attachments' => ['nullable', 'array'],
             'attachments.*' => [
                 'nullable',
@@ -90,7 +85,6 @@ class ReportController extends Controller
                 'mimes:jpg,jpeg,png,pdf,doc,docx',
                 'max:10240'
             ],
-
             'attachment_descriptions' => ['nullable', 'array'],
             'attachment_descriptions.*' => ['nullable', 'string', 'max:255'],
         ]);
@@ -138,7 +132,6 @@ class ReportController extends Controller
                 'tools' => $validated['ai_tools'] ?? null,
                 'results' => $validated['ai_results'] ?? null,
                 'additional_info' => $validated['ai_additional_info'] ?? null,
-
                 'company_name' => $validated['company_name'],
                 'company_address' => $validated['company_address'] ?? null,
                 'school_year' => $validated['school_year'] ?? null,
@@ -161,7 +154,7 @@ class ReportController extends Controller
             }
 
             try {
-                $aiGeneratedContent = app(\App\Services\ReportAiService::class)
+                $aiGeneratedContent = app(ReportAiService::class)
                     ->generateReport($aiInformation);
             } catch (\Throwable $e) {
                 return back()
@@ -192,9 +185,7 @@ class ReportController extends Controller
                 'company_name' => $validated['company_name'],
                 'company_address' => $validated['company_address'] ?? null,
                 'school_year' => $validated['school_year'] ?? '2027',
-
                 'ai_information' => $aiInformation,
-
                 'school_snapshot' => [
                     'school_name' => $school->school_name,
                     'school_code' => $school->school_code,
@@ -205,7 +196,6 @@ class ReportController extends Controller
                     'logo' => $school->logo,
                     'principal_name' => $school->principal_name,
                 ],
-
                 'status' => 'draft',
             ]);
 
@@ -224,7 +214,6 @@ class ReportController extends Controller
                 ]);
             }
 
-            // Susun jawaban generator ke dalam isi setiap subbab.
             foreach ($sections as $section) {
                 if (in_array($section->section_code, [
                     'BAB_I',
@@ -239,7 +228,6 @@ class ReportController extends Controller
                 }
             }
 
-            
             foreach ($sectionContents as $sectionId => $content) {
                 $reportSection = $report->sections()
                     ->where('template_section_id', $sectionId)
@@ -254,21 +242,17 @@ class ReportController extends Controller
                 }
             }
 
-            // Simpan hasil tulisan AI ke setiap subbagian.
             if ($aiGeneratedContent) {
                 $aiSectionMap = [
                     'preface' => 'PREFACE',
-
                     'bab_i_a' => 'BAB_I_A',
                     'bab_i_b' => 'BAB_I_B',
                     'bab_i_c' => 'BAB_I_C',
                     'bab_i_d' => 'BAB_I_D',
-
                     'bab_ii_a' => 'BAB_II_A',
                     'bab_ii_b' => 'BAB_II_B',
                     'bab_ii_c' => 'BAB_II_C',
                     'bab_ii_d' => 'BAB_II_D',
-
                     'bab_iii_a' => 'BAB_III_A',
                     'bab_iii_b' => 'BAB_III_B',
                 ];
@@ -294,7 +278,6 @@ class ReportController extends Controller
                 }
             }
 
-
             $this->saveAttachments($request, $report);
 
             return $report;
@@ -305,7 +288,6 @@ class ReportController extends Controller
             ->with('success', 'Laporan berhasil dibuat. Silakan mulai menyusun laporan.');
     }
 
-    
     private function syncChapterFieldContents($report, $templateSection, $fieldValues)
     {
         $contentParts = [];
@@ -345,15 +327,11 @@ class ReportController extends Controller
         }
     }
 
-
-
     private function copySections($report, $sections, $parentId = null)
     {
         foreach ($sections as $section) {
-
             $defaultContent = $section->default_content;
 
-            // Hilangkan judul BAB lama yang tersimpan sebagai isi awal.
             if (in_array($section->section_code, [
                 'IDENTITAS_SISWA',
                 'BAB_I',
@@ -392,9 +370,7 @@ class ReportController extends Controller
         abort_unless($student, 403, 'Profil siswa belum tersedia.');
 
         $report = Report::where('student_id', $student->id)
-            ->with([
-                'sections.children.children',
-            ])
+            ->with(['sections.children.children'])
             ->findOrFail($id);
 
         $sections = $report->sections()
@@ -408,7 +384,6 @@ class ReportController extends Controller
         ));
     }
 
-    
     public function show($id)
     {
         $student = auth()->user()->studentProfile;
@@ -442,7 +417,6 @@ class ReportController extends Controller
         ));
     }
 
-
     public function replyComment(Request $request, $id, $commentId)
     {
         $validated = $request->validate([
@@ -475,7 +449,7 @@ class ReportController extends Controller
             'Komentar ini tidak dapat dibalas lagi.'
         );
 
-        ReviewComment::create([
+        $reply = ReviewComment::create([
             'review_id' => $comment->review_id,
             'report_section_id' => $comment->report_section_id,
             'parent_comment_id' => $comment->id,
@@ -485,9 +459,34 @@ class ReportController extends Controller
             'resolution_status' => 'open',
         ]);
 
+        $assignment = TeacherAssignment::with('teacher')
+            ->where('student_id', $student->id)
+            ->where('is_active', true)
+            ->first();
+
+        $teacherUserId = $assignment?->teacher?->user_id;
+
+        if ($teacherUserId) {
+            Notification::create([
+                'user_id' => $teacherUserId,
+                'sender_id' => auth()->id(),
+                'notification_type' => 'student_comment_reply',
+                'title' => 'Balasan Komentar Baru',
+                'message' => $student->full_name .
+                    ' membalas komentar pada laporan "' .
+                    $report->report_title . '".',
+                'related_type' => 'review_comment',
+                'related_id' => $reply->id,
+                'data' => [
+                    'report_id' => $report->id,
+                    'comment_id' => $comment->id,
+                    'reply_id' => $reply->id,
+                ],
+            ]);
+        }
+
         return back()->with('success', 'Balasan berhasil dikirim.');
     }
-
 
     public function markCommentFixed($id, $commentId)
     {
