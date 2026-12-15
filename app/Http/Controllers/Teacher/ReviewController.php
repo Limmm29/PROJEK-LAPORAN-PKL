@@ -17,8 +17,14 @@ class ReviewController extends Controller
     public function store(Request $request, $submissionId)
     {
         $validated = $request->validate([
-            'decision' => ['required', 'in:revision_requested,approved,rejected'],
-            'general_comment' => ['nullable', 'string'],
+            'decision' => [
+                'required',
+                'in:revision_requested,approved,rejected',
+            ],
+            'general_comment' => [
+                'nullable',
+                'string',
+            ],
         ]);
 
         $teacher = TeacherProfile::where('user_id', Auth::id())
@@ -29,7 +35,10 @@ class ReviewController extends Controller
             $submissionId,
             $teacher
         ) {
-            $submission = ReportSubmission::where('teacher_id', $teacher->id)
+            $submission = ReportSubmission::where(
+                'teacher_id',
+                $teacher->id
+            )
                 ->lockForUpdate()
                 ->findOrFail($submissionId);
 
@@ -91,62 +100,86 @@ class ReviewController extends Controller
     public function comment(Request $request, $submissionId)
     {
         $validated = $request->validate([
-            'report_section_id' => ['nullable', 'exists:report_sections,id'],
-            'comment_type' => ['required', 'in:general,correction,suggestion'],
-            'comment_content' => ['required', 'string'],
+            'report_section_id' => [
+                'nullable',
+                'integer',
+            ],
+            'comment_type' => [
+                'required',
+                'in:general,correction,suggestion',
+            ],
+            'comment_content' => [
+                'required',
+                'string',
+            ],
         ]);
 
         $teacher = TeacherProfile::where('user_id', Auth::id())
             ->firstOrFail();
 
-        $submission = ReportSubmission::where('teacher_id', $teacher->id)
-            ->findOrFail($submissionId);
+        DB::transaction(function () use (
+            $validated,
+            $submissionId,
+            $teacher
+        ) {
+            $submission = ReportSubmission::where(
+                'teacher_id',
+                $teacher->id
+            )
+                ->lockForUpdate()
+                ->findOrFail($submissionId);
 
-        if (in_array($submission->status, ['approved', 'rejected'])) {
-            return back()->with(
-                'error',
-                'Pengajuan ini sudah mendapatkan keputusan akhir.'
-            );
-        }
+            if (in_array($submission->status, ['approved', 'rejected'])) {
+                abort(422, 'Pengajuan ini sudah mendapatkan keputusan akhir.');
+            }
 
-        if (!ReportReview::where('submission_id', $submission->id)->exists()) {
-            return back()->with(
-                'error',
-                'Simpan hasil pemeriksaan terlebih dahulu sebelum memberi komentar.'
-            );
-        }
+            $review = ReportReview::where(
+                'submission_id',
+                $submission->id
+            )
+                ->latest('review_number')
+                ->first();
 
-        if (!empty($validated['report_section_id'])) {
-            $snapshot = $submission->reportVersion?->snapshot_data ?? [];
-            $sections = $snapshot['sections'] ?? [];
-
-            $sectionExists = collect($sections)->contains(
-                fn ($section) => (int) ($section['id'] ?? 0) ===
-                    (int) $validated['report_section_id']
-            );
-
-            if (!$sectionExists) {
-                return back()->with(
-                    'error',
-                    'Bagian laporan tidak valid atau tidak termasuk dalam versi pengajuan.'
+            if (!$review) {
+                abort(
+                    422,
+                    'Simpan hasil pemeriksaan terlebih dahulu sebelum memberi komentar.'
                 );
             }
-        }
 
-        $review = ReportReview::where('submission_id', $submission->id)
-            ->latest('review_number')
-            ->firstOrFail();
+            $sectionId = $validated['report_section_id'] ?? null;
 
-        ReviewComment::create([
-            'review_id' => $review->id,
-            'report_section_id' => $validated['report_section_id'] ?? null,
-            'parent_comment_id' => null,
-            'commented_by' => Auth::id(),
-            'comment_type' => $validated['comment_type'],
-            'comment_content' => $validated['comment_content'],
-            'resolution_status' => 'open',
-        ]);
+            if ($sectionId !== null) {
+                $snapshot = $submission->reportVersion?->snapshot_data ?? [];
 
-        return back()->with('success', 'Komentar berhasil ditambahkan.');
+                $sections = collect($snapshot['sections'] ?? []);
+
+                $sectionExists = $sections->contains(
+                    fn ($section) =>
+                        (int) ($section['id'] ?? 0) === (int) $sectionId
+                );
+
+                if (!$sectionExists) {
+                    abort(
+                        422,
+                        'Bagian laporan tidak valid atau tidak termasuk dalam versi pengajuan.'
+                    );
+                }
+            }
+
+            ReviewComment::create([
+                'review_id' => $review->id,
+                'report_section_id' => $sectionId,
+                'parent_comment_id' => null,
+                'commented_by' => Auth::id(),
+                'comment_type' => $validated['comment_type'],
+                'comment_content' => $validated['comment_content'],
+                'resolution_status' => 'open',
+            ]);
+        });
+
+        return redirect()
+            ->route('teacher.reports.show', $submissionId)
+            ->with('success', 'Komentar berhasil ditambahkan.');
     }
 }
