@@ -387,6 +387,75 @@
             padding: 25px 0;
         }
 
+        /* HASIL PEMERIKSAAN GURU */
+        .review-item {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .review-comment {
+            background: #f8fafc;
+            border-left: 3px solid var(--blue);
+            border-radius: 8px;
+            padding: 13px;
+            margin-top: 12px;
+        }
+
+        .review-comment p {
+            font-size: 13px;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .review-meta {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .review-reply {
+            background: #eef4fb;
+            border-radius: 9px;
+            padding: 12px;
+            margin: 12px 0 0 20px;
+            border-left: 3px solid #9bb8d8;
+        }
+
+        .review-reply-form {
+            margin: 12px 0 0 20px;
+        }
+
+        .review-reply-form textarea {
+            font-size: 12px;
+            border-color: #dce5ef;
+        }
+
+        .btn-review {
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .btn-review:hover {
+            background: var(--navy);
+            color: white;
+        }
+
+        .btn-fixed {
+            background: #e3f5eb;
+            color: #21834e;
+            border: 1px solid #c8e9d5;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
         @media(max-width: 768px) {
             .navbar {
                 padding: 10px 0;
@@ -609,6 +678,211 @@
                 </div>
             </div>
         </div>
+
+    </div>
+
+    {{-- HASIL PEMERIKSAAN GURU --}}
+    <div class="panel">
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="info-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <div>
+                <h5 class="section-title mb-1">Hasil Pemeriksaan Guru</h5>
+                <p class="section-subtitle mb-0">
+                    Keputusan dan catatan pemeriksaan laporan PKL.
+                </p>
+            </div>
+        </div>
+
+        @if($latestSubmission && $latestSubmission->reviews->isNotEmpty())
+
+            @php
+                $decisionLabels = [
+                    'revision_requested' => 'Perlu Revisi',
+                    'approved' => 'Disetujui',
+                    'rejected' => 'Ditolak',
+                ];
+
+                $latestReview = $latestSubmission->reviews
+                    ->sortByDesc('review_number')
+                    ->first();
+            @endphp
+
+            <div class="review-item">
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+                    <strong class="info-value">
+                        Keputusan Guru
+                    </strong>
+
+                    <span class="status-badge
+                        {{ $latestReview->decision === 'approved'
+                            ? 'status-approved'
+                            : 'status-revision' }}">
+                        {{ $decisionLabels[$latestReview->decision] ?? $latestReview->decision }}
+                    </span>
+                </div>
+
+                <div class="review-meta mb-3">
+                    Pemeriksa:
+                    {{ $latestReview->reviewer->name ?? 'Guru' }}
+
+                    ·
+                    {{ $latestReview->reviewed_at?->format('d-m-Y H:i') ?? '-' }}
+                </div>
+
+                <div class="info-label">Catatan Umum Guru</div>
+
+                <p class="info-value mb-0" style="font-weight: 500;">
+                    {{ $latestReview->general_comment ?: 'Tidak ada catatan umum.' }}
+                </p>
+
+            </div>
+
+ 
+            <h6 class="section-title mt-4 mb-3">
+                Catatan Per Bagian
+            </h6>
+
+            @php
+                $comments = $latestSubmission->reviews
+                    ->sortBy('review_number')
+                    ->flatMap(fn($review) => $review->comments)
+                    ->whereNull('parent_comment_id')
+                    ->sortBy('created_at');
+            @endphp
+
+            @forelse($comments as $comment)
+
+                <div class="review-comment">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <strong class="info-value">
+                            {{ $comment->reportSection->section_title ?? 'Komentar Umum' }}
+                        </strong>
+
+                        <span class="review-meta">
+                            {{ $comment->commenter->name ?? 'Guru' }}
+                        </span>
+                    </div>
+
+                    <p class="mt-2">
+                        {{ $comment->comment_content }}
+                    </p>
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <span class="review-meta">
+                            Jenis: {{ ucfirst($comment->comment_type) }}
+                        </span>
+
+                        <span class="review-meta">
+                            Status:
+                            @switch($comment->resolution_status)
+                                @case('open')
+                                    Belum diperbaiki
+                                    @break
+                                @case('student_fixed')
+                                    Sudah diperbaiki
+                                    @break
+                                @case('resolved')
+                                    Sudah diperiksa guru
+                                    @break
+                                @case('reopened')
+                                    Perlu diperbaiki kembali
+                                    @break
+                                @default
+                                    {{ $comment->resolution_status }}
+                            @endswitch
+                        </span>
+                    </div>
+
+                    {{-- BALASAN --}}
+                    @foreach($comment->replies->sortBy('created_at') as $reply)
+
+                        <div class="review-reply">
+                            <strong class="info-value">
+                                {{ $reply->commenter->name ?? 'Siswa' }}
+                            </strong>
+
+                            <p class="mt-2 mb-1">
+                                {{ $reply->comment_content }}
+                            </p>
+
+                            <span class="review-meta">
+                                {{ $reply->created_at?->format('d-m-Y H:i') }}
+                            </span>
+                        </div>
+
+                    @endforeach
+
+                    {{-- AKSI SISWA --}}
+                    @if(in_array($comment->resolution_status, ['open', 'reopened']))
+
+                        <div class="review-reply-form">
+
+                            <form method="POST"
+                                action="{{ route('student.reports.comments.reply', [$report->id, $comment->id]) }}">
+
+                                @csrf
+
+                                <textarea name="comment_content"
+                                        class="form-control mb-2"
+                                        rows="2"
+                                        placeholder="Tulis balasan untuk guru..."
+                                        required></textarea>
+
+                                <button type="submit" class="btn-review">
+                                    Kirim Balasan
+                                </button>
+
+                            </form>
+
+                            <form method="POST"
+                                action="{{ route('student.reports.comments.fixed', [$report->id, $comment->id]) }}"
+                                class="mt-2">
+
+                                @csrf
+                                @method('PATCH')
+
+                                <button type="submit" class="btn-fixed">
+                                    Tandai Sudah Diperbaiki
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    @elseif($comment->resolution_status === 'student_fixed')
+
+                        <div class="review-reply-form">
+                            <span class="review-meta">
+                                Kamu sudah menandai komentar ini sebagai diperbaiki.
+                                Menunggu pemeriksaan guru.
+                            </span>
+                        </div>
+
+                    @endif
+
+                </div>
+
+            @empty
+
+                <p class="section-subtitle mb-0">
+                    Belum ada komentar dari guru.
+                </p>
+
+            @endforelse
+
+        @else
+
+            <p class="section-subtitle mb-0">
+                Belum ada hasil pemeriksaan dari guru.
+            </p>
+
+        @endif
 
     </div>
 

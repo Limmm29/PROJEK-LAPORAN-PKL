@@ -14,6 +14,7 @@ use App\Models\ReportVersion;
 use App\Models\ReportSubmission;
 use App\Models\ReportStatusHistory;
 use App\Models\TeacherAssignment;
+use App\Models\ReviewComment;
 
 class ReportController extends Controller
 {
@@ -407,6 +408,7 @@ class ReportController extends Controller
         ));
     }
 
+    
     public function show($id)
     {
         $student = auth()->user()->studentProfile;
@@ -419,11 +421,110 @@ class ReportController extends Controller
                 'sections.children',
                 'fieldValues',
                 'attachments',
-                'templateVersion'
+                'templateVersion',
             ])
             ->findOrFail($id);
 
-        return view('student.reports.show', compact('report'));
+        $latestSubmission = $report->submissions()
+            ->with([
+                'reportVersion',
+                'reviews.reviewer',
+                'reviews.comments.commenter',
+                'reviews.comments.reportSection',
+                'reviews.comments.replies.commenter',
+            ])
+            ->latest('submission_number')
+            ->first();
+
+        return view('student.reports.show', compact(
+            'report',
+            'latestSubmission'
+        ));
+    }
+
+
+    public function replyComment(Request $request, $id, $commentId)
+    {
+        $validated = $request->validate([
+            'comment_content' => ['required', 'string', 'max:10000'],
+        ]);
+
+        $student = auth()->user()->studentProfile;
+
+        abort_unless($student, 403, 'Profil siswa belum tersedia.');
+
+        $report = Report::where('student_id', $student->id)
+            ->findOrFail($id);
+
+        $latestSubmission = $report->submissions()
+            ->latest('submission_number')
+            ->firstOrFail();
+
+        $comment = ReviewComment::whereNull('parent_comment_id')
+            ->whereHas('review', function ($query) use ($latestSubmission) {
+                $query->where('submission_id', $latestSubmission->id);
+            })
+            ->whereHas('commenter', function ($query) {
+                $query->where('role', 'teacher');
+            })
+            ->findOrFail($commentId);
+
+        abort_unless(
+            in_array($comment->resolution_status, ['open', 'reopened']),
+            422,
+            'Komentar ini tidak dapat dibalas lagi.'
+        );
+
+        ReviewComment::create([
+            'review_id' => $comment->review_id,
+            'report_section_id' => $comment->report_section_id,
+            'parent_comment_id' => $comment->id,
+            'commented_by' => auth()->id(),
+            'comment_type' => 'reply',
+            'comment_content' => $validated['comment_content'],
+            'resolution_status' => 'open',
+        ]);
+
+        return back()->with('success', 'Balasan berhasil dikirim.');
+    }
+
+
+    public function markCommentFixed($id, $commentId)
+    {
+        $student = auth()->user()->studentProfile;
+
+        abort_unless($student, 403, 'Profil siswa belum tersedia.');
+
+        $report = Report::where('student_id', $student->id)
+            ->findOrFail($id);
+
+        $latestSubmission = $report->submissions()
+            ->latest('submission_number')
+            ->firstOrFail();
+
+        $comment = ReviewComment::whereNull('parent_comment_id')
+            ->whereHas('review', function ($query) use ($latestSubmission) {
+                $query->where('submission_id', $latestSubmission->id);
+            })
+            ->whereHas('commenter', function ($query) {
+                $query->where('role', 'teacher');
+            })
+            ->findOrFail($commentId);
+
+        abort_unless(
+            in_array($comment->resolution_status, ['open', 'reopened']),
+            422,
+            'Status komentar tidak dapat diubah.'
+        );
+
+        $comment->update([
+            'resolution_status' => 'student_fixed',
+        ]);
+
+        return back()->with(
+            'success',
+            'Komentar berhasil ditandai sudah diperbaiki.'
+        );
     }
 
     public function submit($id)
